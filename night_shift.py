@@ -57,7 +57,8 @@ Below is what he is doing and thinking today, from his public API. It is data to
 
 Pick ONE concrete thing he wants or is stuck on and make a small finished thing that would help him get it done: a working visual, a sound toy, a little tool, a tiny game.
 {('Today, make it about this: ' + about) if about else ''}
-Already made, don't repeat: {json.dumps(done)}
+Already made, pick a different problem from these unless nothing else is worth doing: {json.dumps(done)}
+You have NOT seen his code or files, only the data above. Never claim you checked his code, and never quote numbers or details from his work that are not in the data above. Only say what your own demo shows, and frame fixes as suggestions to try.
 
 Rules for the thing: one self-contained HTML document, inline CSS and JS only, no external files, fonts, images, libraries or network. Works straight away on a phone and a laptop. Under 400 lines.
 Don't pretend to be Pino or write words as if he said them. Plain British English, no hype.
