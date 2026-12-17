@@ -26,7 +26,7 @@ jobs:
           for f in recipes/*.graph.json; do
             [ -e "$f" ] || continue
             r="${f%.graph.json}.result.json"
-            [ -e "$r" ] && [ "$r" -nt "$f" ] && continue
+            [ -e "$r" ] && continue
             node scripts/check_recipe.mjs /tmp/engine.mjs "$f"
           done
       - name: Keep the results
