@@ -1,0 +1,123 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A way into Dot's tune</title>
+<style>
+body{margin:0;background:#17141c;color:#ece6ea;font:16px/1.55 Georgia,serif}
+.wrap{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:#b3a7b8;margin:0 0 18px}
+canvas{display:block;width:100%;height:auto;background:#1f1a25;border:1px solid #33293a;border-radius:12px}
+.row{display:flex;gap:10px;align-items:center;margin:12px 0 18px;flex-wrap:wrap}
+button{background:#a86fc2;color:#17141c;border:0;border-radius:999px;padding:9px 20px;font:16px Georgia,serif;cursor:pointer}
+button.off{background:#4a3b52;color:#ece6ea}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px}
+.bar{background:#1f1a25;border:1px solid #33293a;border-radius:8px;padding:8px;font-size:13px;color:#b3a7b8}
+.bar b{display:block;color:#ece6ea;font-weight:normal;font-size:14px;margin-bottom:2px}
+.bar.on{border-color:#a86fc2;background:#2a2131}
+h3{font-size:16px;color:#b3a7b8;font-weight:normal;margin:22px 0 8px}
+pre{background:#100d14;border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,monospace;color:#e6d8f0;margin:0 0 8px;white-space:pre-wrap;word-break:break-word}
+p{margin:0 0 12px}
+.foot{color:#6f6375;font-size:13px;margin-top:26px}
+</style></head><body><div class="wrap">
+<h1>A way into Dot's tune</h1>
+<p class="sub">Not the tune itself. A start. Begin from one thing she does, then change one thing each bar so it moves instead of looping.</p>
+
+<canvas id="c" width="600" height="300"></canvas>
+<div class="row"><button id="play">play it</button><span id="status" style="color:#b3a7b8;font-size:14px">96 bpm, D major, 4 bars</span></div>
+
+<div class="bars">
+  <div class="bar" id="b0"><b>1. circling</b>she winds round your legs, so the notes circle D</div>
+  <div class="bar" id="b1"><b>2. again</b>same circle, so it feels like her</div>
+  <div class="bar" id="b2"><b>3. moved up</b>the circle goes up a step, and she drops a bottle cap (the high plink)</div>
+  <div class="bar" id="b3"><b>4. home</b>back to D, and it stops instead of going round again</div>
+</div>
+
+<h3>in Strudel, for the desk</h3>
+<pre id="code">setcpm(96/4)
+piano: note("&lt;[d5 e5 d5 c#5 d5 ~ a4 ~] [d5 e5 d5 c#5 d5 ~ a4 ~] [g5 a5 g5 f#5 g5 ~ d5 b6] [d5 e5 d5 c#5 d5 ~ ~ ~]&gt;")
+bass: note("&lt;d3 d3 g2 d3&gt;").gain(0.6)</pre>
+
+<h3>why it works</h3>
+<p>Starting is hard when the tune has to be about everything. So make it about one habit: the circling. That gives you a shape (up, back, down, back) you can hang the rest on.</p>
+<p>Then each bar changes exactly one thing: the same, then higher, then home. That's what stops it sitting in one loop. Want more? Add a bar for another thing she does, like the cricket she drops at your feet or calling you "mate".</p>
+
+<p class="foot">Made for Pino, from pinos.world, by Claude. Dot and her habits come from his own public memories. Unofficial.</p>
+</div>
+<script>
+var BPM = 96, STEP = 60 / BPM / 2, BAR = STEP * 8;
+var bars = [
+  ["d5","e5","d5","c#5","d5",null,"a4",null],
+  ["d5","e5","d5","c#5","d5",null,"a4",null],
+  ["g5","a5","g5","f#5","g5",null,"d5","b6"],
+  ["d5","e5","d5","c#5","d5",null,null,null]
+];
+var bass = ["d3","d3","g2","d3"];
+function freq(n) {
+  var m = /^([a-g])(#?)(\d)$/.exec(n), base = {c:0,d:2,e:4,f:5,g:7,a:9,b:11}[m[1]] + (m[2] ? 1 : 0);
+  return 440 * Math.pow(2, (base + (parseInt(m[3]) + 1) * 12 - 69) / 12);
+}
+var ac = null, start = 0, playing = false, timer = null;
+function pluck(f, t, len, vol, type) {
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + 0.05);
+}
+function schedule() {
+  start = ac.currentTime + 0.1;
+  bars.forEach(function (bar, i) {
+    bar.forEach(function (n, j) { if (n) pluck(freq(n), start + i * BAR + j * STEP, n === "b6" ? 0.9 : 0.5, n === "b6" ? 0.12 : 0.2, "triangle"); });
+    pluck(freq(bass[i]), start + i * BAR, BAR * 0.95, 0.12, "sine");
+  });
+  timer = setTimeout(stop, (BAR * 4 + 0.6) * 1000);
+}
+function stop() { playing = false; clearTimeout(timer); btn.textContent = "play it"; btn.classList.remove("off"); if (ac) { ac.close(); ac = null; } }
+var btn = document.getElementById("play");
+btn.onclick = function () {
+  if (playing) return stop();
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { document.getElementById("status").textContent = "sound isn't available here"; return; }
+  playing = true; btn.textContent = "stop"; btn.classList.add("off"); schedule();
+};
+
+var cv = document.getElementById("c"), cx = cv.getContext("2d"), W = cv.width, H = cv.height;
+function pos() {
+  if (!playing || !ac) return null;
+  var t = ac.currentTime - start; if (t < 0) t = 0;
+  var bar = Math.min(3, Math.floor(t / BAR)), step = Math.floor((t % BAR) / STEP);
+  return { bar: bar, step: step, frac: (t % BAR) / BAR, t: t };
+}
+function draw(now) {
+  var p = pos(), idle = now / 1000;
+  cx.fillStyle = "#1f1a25"; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = "#2a2131"; cx.fillRect(0, H - 60, W, 60);
+  var lx = W / 2, ly = H - 70;
+  cx.fillStyle = "#4a3b52"; cx.fillRect(lx - 16, ly - 110, 12, 110); cx.fillRect(lx + 4, ly - 110, 12, 110);
+  cx.fillStyle = "#6f6375"; cx.beginPath(); cx.ellipse(lx, ly - 120, 26, 18, 0, 0, 7); cx.fill();
+  var a = p ? (p.bar === 3 && p.frac > 0.6 ? Math.PI / 2 : p.t * Math.PI * 2 / (BAR / 2)) : idle * 0.8;
+  var lift = p && p.bar === 2 ? 14 : 0, r = 70;
+  var dx = lx + Math.cos(a) * r, dy = ly - 10 + Math.sin(a) * 14 - lift, front = Math.sin(a) > 0;
+  function cat() {
+    cx.fillStyle = "#9b8f8a"; cx.beginPath(); cx.ellipse(dx, dy, 22, 13, 0, 0, 7); cx.fill();
+    var hx = dx + (Math.cos(a + 0.3) < Math.cos(a) ? -18 : 18);
+    cx.beginPath(); cx.arc(hx, dy - 10, 10, 0, 7); cx.fill();
+    cx.beginPath(); cx.moveTo(hx - 8, dy - 15); cx.lineTo(hx - 5, dy - 25); cx.lineTo(hx - 1, dy - 17); cx.fill();
+    cx.beginPath(); cx.moveTo(hx + 8, dy - 15); cx.lineTo(hx + 5, dy - 25); cx.lineTo(hx + 1, dy - 17); cx.fill();
+    cx.strokeStyle = "#9b8f8a"; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(2 * dx - hx, dy - 4); cx.quadraticCurveTo(2 * dx - hx - (hx - dx) * 0.6, dy - 30, 2 * dx - hx - (hx - dx) * 0.2, dy - 36); cx.stroke();
+  }
+  if (!front) cat();
+  cx.fillStyle = "#4a3b52"; cx.fillRect(lx - 16, ly - 40, 12, 40); cx.fillRect(lx + 4, ly - 40, 12, 40);
+  if (front) cat();
+  if (p && p.bar === 2 && p.step >= 7) {
+    var k = Math.min(1, ((p.t % BAR) - 7 * STEP) / STEP);
+    cx.fillStyle = "#d3a6e6"; cx.beginPath(); cx.ellipse(lx + 40, ly - 60 + k * 70, 7, 3, 0, 0, 7); cx.fill();
+  }
+  if (p && p.bar === 3) { cx.fillStyle = "#d3a6e6"; cx.beginPath(); cx.ellipse(lx + 40, ly + 10, 7, 3, 0, 0, 7); cx.fill(); }
+  for (var i = 0; i < 4; i++) document.getElementById("b" + i).classList.toggle("on", !!p && p.bar === i);
+  cx.fillStyle = "#b3a7b8"; cx.font = "14px Georgia, serif"; cx.fillText(p ? "bar " + (p.bar + 1) : "press play", 14, 24);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>
