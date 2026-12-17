@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths: ["recipes/*.graph.json"]
+  schedule:
+    - cron: "20 17 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,6 +22,7 @@ jobs:
       - name: Run each new recipe on Pino's real engine (downloaded fresh, not saved)
         run: |
           curl -sSf -A "pinos-workbench (recipe check)" https://pinos.world/nodes/engine.js -o /tmp/engine.mjs
+          node scripts/node_list.mjs /tmp/engine.mjs
           for f in recipes/*.graph.json; do
             [ -e "$f" ] || continue
             r="${f%.graph.json}.result.json"
@@ -31,4 +34,4 @@ jobs:
           git config user.name "night shift"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add recipes
-          git diff --cached --quiet || (git commit -m "recipe checked" && git push)
+          git diff --cached --quiet || (git commit -m "recipe checked" && git pull --rebase -q && git push)
