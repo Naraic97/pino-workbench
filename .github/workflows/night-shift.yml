@@ -1,7 +1,7 @@
 name: night shift
 on:
   schedule:
-    - cron: "41 17 * * *"
+    - cron: "41 21 * * *"
   workflow_dispatch:
     inputs:
       about:
