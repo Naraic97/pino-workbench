@@ -1,0 +1,83 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seam Debugger</title>
+<style>
+  body { margin: 0; background: #111; color: #ccc; font-family: monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+  canvas { background: #1a1a1a; border: 1px solid #333; touch-action: none; }
+  .controls { margin-top: 10px; display: flex; gap: 15px; font-size: 12px; }
+  label { display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="320" height="320"></canvas>
+<div class="controls">
+  <label>Overlap Margin <input type="range" id="margin" min="0" max="0.1" step="0.005" value="0.04"></label>
+  <label>Breath Speed <input type="range" id="speed" min="0" max="5" step="0.1" value="1.5"></label>
+</div>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const marginInput = document.getElementById('margin');
+const speedInput = document.getElementById('speed');
+
+let rot = 0;
+let isDragging = false;
+let lastX = 0;
+
+canvas.addEventListener('pointerdown', e => { isDragging = true; lastX = e.clientX; });
+window.addEventListener('pointermove', e => {
+  if (!isDragging) return;
+  rot += (e.clientX - lastX) * 0.01;
+  lastX = e.clientX;
+});
+window.addEventListener('pointerup', () => { isDragging = false; });
+
+function frame(t) {
+  requestAnimationFrame(frame);
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(0, 0, 320, 320);
+
+  const margin = parseFloat(marginInput.value);
+  const speed = parseFloat(speedInput.value);
+  const breath = Math.sin(t * 0.002 * speed) * 0.1;
+
+  // Draw simulated cylindrical wrap
+  const cx = 160, cy = 160, r = 90;
+  for (let x = 70; x <= 250; x++) {
+    // Map screen x to cylinder angle
+    let nx = (x - cx) / r;
+    if (Math.abs(nx) <= 1) {
+      let theta = Math.asin(nx) + rot;
+      // Normalize theta to 0..1 UV space
+      let u = (theta / (Math.PI * 2)) % 1;
+      if (u < 0) u += 1;
+
+      // Seam detection and smoothstep blending logic
+      let alpha = 1.0;
+      let distFromSeam = Math.min(u, 1 - u);
+      if (distFromSeam < margin) {
+        alpha = distFromSeam / margin;
+      }
+
+      ctx.strokeStyle = `rgba(100, 200, ${150 + Math.floor(breath * 500)}, ${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(x, cy - r + (breath * 20));
+      ctx.lineTo(x, cy + r - (breath * 20));
+      ctx.stroke();
+    }
+  }
+
+  // Draw seam indicator line for debug
+  ctx.strokeStyle = '#ff4444';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r - 10);
+  ctx.lineTo(cx, cy + r + 10);
+  ctx.stroke();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

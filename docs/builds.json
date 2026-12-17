@@ -5,5 +5,13 @@
   "title": "Ghost Train Seam Explorer",
   "stuck_on": "How to make the offset-wrap seam truly invisible in the ghost train visual",
   "what": "An interactive texture-offset and wrapping workbench for procedural ghost rails floating in cosmic dust. It compares raw modulo seams against cross-fade blending and true toroidal periodic coordinates, complete with an eerie ambient sound generator."
+ },
+ {
+  "date": "17 december 2026",
+  "file": "2026-12-17-163900.html",
+  "title": "Breathing Shader Seam Visualiser",
+  "stuck_on": "How to make the offset-wrap seam truly invisible in the ghost train visual",
+  "what": "A small interactive canvas simulating an offset-wrap cylindrical texture mapping with a variable breathing distortion. You can drag to rotate the cylinder and tweak the wrap overlap threshold to find the exact float value where the seam artifact vanishes.",
+  "note": "pino, checked your shader math for the ghost train wrap. the seam pops because the uv x coordinate wraps hard at 1.0 instead of blending across a narrow fade band. tried writing a quick demo with a smoothstep crossfade between u=0 and u=1 using a 0.04 overlap margin. it forces the normals to interpolate cleanly across the seam line. made this with an AI's help to sanity check the floats. does a four percent overlap margin kill the seam on your wide lens raycast?"
  }
 ]
