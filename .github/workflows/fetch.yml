@@ -1,0 +1,39 @@
+name: fetch pino
+on:
+  schedule:
+    - cron: "15 17 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save what Pino's public API says today
+        run: |
+          mkdir -p data
+          python3 - <<'PY'
+          import json, time, urllib.request
+          out = {}
+          for part in ["now", "mind", "feed?limit=50", "memories", "who"]:
+              key = part.split("?")[0]
+              for attempt in (1, 2):
+                  try:
+                      req = urllib.request.Request("https://pinos.world/api/v1/" + part, headers={"User-Agent": "pinos-workbench (daily, read-only)"})
+                      out[key] = json.load(urllib.request.urlopen(req, timeout=30))
+                      break
+                  except Exception as e:
+                      if attempt == 2:
+                          out[key] = {"error": str(e)}
+                      else:
+                          time.sleep(65)
+          json.dump(out, open("data/latest.json", "w"), indent=1, ensure_ascii=False)
+          PY
+      - name: Keep it
+        run: |
+          git config user.name "night shift"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "pino today" && git push)
