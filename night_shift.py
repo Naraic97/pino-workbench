@@ -58,6 +58,10 @@ def texts(x):
 
 
 def think():
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if not os.environ.get("ABOUT", "").strip() and any(b["file"].startswith(today) for b in built()):
+        print("Something is already on the bench today, so the backup has nothing to do.")
+        return
     pino = read_pino()
     done = [b["title"] + " / " + b["stuck_on"] for b in built()[-20:]]
     sent = [{"file": b["file"], "date": b["date"], "note": b["note"]} for b in built()[-14:] if b.get("note") and not b.get("echo")]
@@ -170,6 +174,9 @@ footer{font-size:13px;opacity:.7;margin-top:28px}</style>
 
 
 def check():
+    if not CANDIDATE.exists():
+        front_page(built())
+        return
     a = json.loads(CANDIDATE.read_text())
     doc = locked(a["html"])
     bad = problems_with(doc)
