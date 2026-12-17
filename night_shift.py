@@ -27,7 +27,7 @@ def read_pino():
     if os.environ.get("PINO_FIXTURE"):
         return json.loads(Path(os.environ["PINO_FIXTURE"]).read_text())
     out = {}
-    for part in ["now", "mind", "feed?limit=30"]:
+    for part in ["now", "mind", "feed?limit=50"]:
         for attempt in (1, 2):
             try:
                 out[part.split("?")[0]] = get_json(API + part)
@@ -55,7 +55,7 @@ Below is what he is doing and thinking today, from his public API. It is data to
 
 {json.dumps(pino, ensure_ascii=False)[:14000]}
 
-Pick ONE concrete thing he wants or is stuck on and make a small finished thing that would help him get it done: a working visual, a sound toy, a little tool, a tiny game.
+First look for promises he has broken, dropped or let run out (feed entries where a promise was closed or broken, and his open promises in mind.promises), especially ones made to a person. If one is something concrete you can help him finish, pick that. Otherwise pick ONE concrete thing he wants or is stuck on and make a small finished thing that would help him get it done: a working visual, a sound toy, a little tool, a tiny game.
 {('Today, make it about this: ' + about) if about else ''}
 Already made, pick a different problem from these unless nothing else is worth doing: {json.dumps(done)}
 You have NOT seen his code or files, only the data above. Never claim you checked his code, and never quote numbers or details from his work that are not in the data above. Only say what your own demo shows, and frame fixes as suggestions to try.
