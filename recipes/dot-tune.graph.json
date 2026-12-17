@@ -1,0 +1,43 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_own",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "return [2, 3, 2, 1, 2, 0, 2, 3, 2, 1, 2, 0, 4, 5, 4, 3, 4, 2, 6, 2, 3, 2, 1, 2].map((v, i) => ({ label: 'step ' + (i + 1), value: v }))"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "tune",
+   "x": 250,
+   "y": 0,
+   "set": {
+    "scale": "five notes",
+    "voice": "bell",
+    "speed": 200
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 500,
+   "y": 0,
+   "set": {
+    "heading": "Dot's tune, the start"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.list",
+   "to": "n2.list"
+  },
+  {
+   "from": "n2.sound",
+   "to": "n3.what"
+  }
+ ]
+}
