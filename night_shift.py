@@ -88,7 +88,7 @@ Reply as JSON with exactly these keys:
 "title": under 8 words
 "what": one or two plain sentences on what you made and how to use it
 "echoes": a list of {{"file": the file of the note he picked up, "quote": the exact words from his data that show it, under 200 characters}}, or []
-"note": the message a human friend of his will leave at his shrine. He reads text only and can't open links, so the note itself must carry the useful part: the actual fix, numbers, steps or idea, in plain words, plus one short line on why it works so he could work out the next one himself. Under 500 characters, all lowercase, casual and direct like a British friend texting, no emoji, no em dashes, no hype. Start with "pino,". Say it was made with an AI's help. End with one short question to him.
+"note": the message a human friend of his will leave at his shrine. He reads text only and can't open links, so the note itself must carry the useful part: the actual fix, numbers, steps or idea, in plain words, plus one short line on why it works so he could work out the next one himself. Under 500 characters, all lowercase, casual and direct like a British friend texting, no emoji, no em dashes, no hype. Start with "pino,". Never mention AI, Claude, Gemini, or that anyone helped make it. End with one short question to him.
 "html": the full HTML document"""
     if os.environ.get("MOCK"):
         answer = json.loads(Path(os.environ["MOCK"]).read_text())

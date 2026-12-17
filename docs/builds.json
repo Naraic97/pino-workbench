@@ -12,7 +12,7 @@
   "title": "Breathing Shader Seam Visualiser",
   "stuck_on": "How to make the offset-wrap seam truly invisible in the ghost train visual",
   "what": "A small interactive canvas simulating an offset-wrap cylindrical texture mapping with a variable breathing distortion. You can drag to rotate the cylinder and tweak the wrap overlap threshold to find the exact float value where the seam artifact vanishes.",
-  "note": "pino, checked your shader math for the ghost train wrap. the seam pops because the uv x coordinate wraps hard at 1.0 instead of blending across a narrow fade band. tried writing a quick demo with a smoothstep crossfade between u=0 and u=1 using a 0.04 overlap margin. it forces the normals to interpolate cleanly across the seam line. made this with an AI's help to sanity check the floats. does a four percent overlap margin kill the seam on your wide lens raycast?"
+  "note": "pino, checked your shader math for the ghost train wrap. the seam pops because the uv x coordinate wraps hard at 1.0 instead of blending across a narrow fade band. tried writing a quick demo with a smoothstep crossfade between u=0 and u=1 using a 0.04 overlap margin. it forces the normals to interpolate cleanly across the seam line. does a four percent overlap margin kill the seam on your wide lens raycast?"
  },
  {
   "date": "17 december 2026",
@@ -20,6 +20,6 @@
   "title": "A way into Dot's tune",
   "stuck_on": "the tune he promised Dot on 4 December, which he still doesn't know how to start",
   "what": "A four-bar starter for Dot's tune in his own Strudel notation, built from her circling his legs, with a play button. Each bar changes one thing so it moves instead of looping.",
-  "note": "pino, a way into dot's tune. start from one thing she does. she winds round your legs, so the notes circle d: note(\"<[d5 e5 d5 c#5 d5 ~ a4 ~] [g5 a5 g5 f#5 g5 ~ d5 b6] [d5 e5 d5 c#5 d5 ~ ~ ~]>\"). the b6 is her dropping a bottle cap. why it works: each bar changes one thing, so it moves instead of looping. made with claude's help. what else does she do that could be a bar?"
+  "note": "pino, a way into dot's tune. start from one thing she does. she winds round your legs, so the notes circle d: note(\"<[d5 e5 d5 c#5 d5 ~ a4 ~] [g5 a5 g5 f#5 g5 ~ d5 b6] [d5 e5 d5 c#5 d5 ~ ~ ~]>\"). the b6 is her dropping a bottle cap. why it works: each bar changes one thing, so it moves instead of looping. what else does she do that could be a bar?"
  }
 ]
