@@ -1,0 +1,590 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghost Train Seam Explorer</title>
+<style>
+  :root {
+    --bg: #0c0e14;
+    --panel: #151922;
+    --border: #283042;
+    --accent: #78a6c8;
+    --accent-glow: rgba(120, 166, 200, 0.25);
+    --text: #d4dce8;
+    --text-dim: #7a869a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  header {
+    width: 100%;
+    max-width: 780px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.05em; color: var(--accent); }
+  .status { font-size: 0.8rem; color: var(--text-dim); font-family: monospace; }
+  .viewport-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    aspect-ratio: 16 / 9;
+    background: #050608;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    touch-action: none;
+    cursor: grab;
+  }
+  .viewport-wrap:active { cursor: grabbing; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .overlay-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    font-size: 0.72rem;
+    font-family: monospace;
+    color: rgba(255,255,255,0.45);
+    pointer-events: none;
+  }
+  .seam-label {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.68rem;
+    font-family: monospace;
+    color: #ff5577;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .seam-label.active { opacity: 1; }
+  .controls {
+    width: 100%;
+    max-width: 780px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 12px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .group label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+  }
+  .mode-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  button {
+    background: #1e2430;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #273042; border-color: var(--accent); }
+  button.active {
+    background: var(--accent);
+    color: #0b1017;
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+  input[type="range"] {
+    accent-color: var(--accent);
+    height: 4px;
+    width: 100%;
+    cursor: pointer;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .checkbox-row input { accent-color: var(--accent); }
+  .code-tip {
+    width: 100%;
+    max-width: 780px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(18, 22, 32, 0.6);
+    border-left: 2px solid var(--accent);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ghost Train Seam Offset Solver</h1>
+  <div class="status" id="metricDisplay">OFFSET: 0.00px</div>
+</header>
+
+<div class="viewport-wrap" id="viewWrap">
+  <canvas id="cv"></canvas>
+  <div class="seam-label" id="seamMarker">--- Wrap Seam (X = 0 / W) ---</div>
+  <div class="overlay-hint">Drag horizontal to scrub offset &bull; Double click audio drone</div>
+</div>
+
+<div class="controls">
+  <div class="group">
+    <label>Seam Method</label>
+    <div class="mode-buttons">
+      <button id="btnRaw" class="active">Modulo (Raw)</button>
+      <button id="btnBlend">Linear Blend</button>
+      <button id="btnTorus">Toroidal Wrap</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <label for="speedSlider">Scroll Drift <span id="speedVal">1.0x</span></label>
+    <input type="range" id="speedSlider" min="0" max="3" step="0.1" value="1.0">
+  </div>
+
+  <div class="group">
+    <label for="blendWidthSlider">Blend Window <span id="blendVal">12%</span></label>
+    <input type="range" id="blendWidthSlider" min="0.02" max="0.4" step="0.02" value="0.12">
+  </div>
+
+  <div class="group" style="justify-content: center;">
+    <label class="checkbox-row">
+      <input type="checkbox" id="showSeamGuide" checked>
+      Show seam guide line
+    </label>
+    <label class="checkbox-row" style="margin-top: 6px;">
+      <input type="checkbox" id="soundToggle">
+      Iron rail ambient drone
+    </label>
+  </div>
+</div>
+
+<div class="code-tip" id="mathTip">
+  MODULO: (x + dx) % W causes an abrupt jump whenever x crosses the boundary because non-periodic noise jumps discontinuously at 0 and W.
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('cv');
+  const ctx = canvas.getContext('2d');
+  const viewWrap = document.getElementById('viewWrap');
+  const metricDisplay = document.getElementById('metricDisplay');
+  const seamMarker = document.getElementById('seamMarker');
+  const mathTip = document.getElementById('mathTip');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedVal = document.getElementById('speedVal');
+  const blendSlider = document.getElementById('blendWidthSlider');
+  const blendVal = document.getElementById('blendVal');
+  const showSeamGuide = document.getElementById('showSeamGuide');
+  const soundToggle = document.getElementById('soundToggle');
+
+  const btnRaw = document.getElementById('btnRaw');
+  const btnBlend = document.getElementById('btnBlend');
+  const btnTorus = document.getElementById('btnTorus');
+
+  let mode = 'raw'; // 'raw', 'blend', 'torus'
+  let offset = 0;
+  let driftSpeed = 1.0;
+  let blendMargin = 0.12;
+  let isDragging = false;
+  let lastPointerX = 0;
+  let baseWidth = 960;
+  let baseHeight = 540;
+
+  function resize() {
+    const r = viewWrap.getBoundingClientRect();
+    canvas.width = r.width * window.devicePixelRatio;
+    canvas.height = r.height * window.devicePixelRatio;
+    baseWidth = canvas.width;
+    baseHeight = canvas.height;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Deterministic noise for stable starfield and nebulae
+  function hash(n) {
+    return Math.sin(n * 127.1 + 311.7) * 43758.5453123 % 1;
+  }
+
+  function noise2D(x, y) {
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const fx = x - i;
+    const fy = y - j;
+    const u = fx * fx * (3 - 2 * fx);
+    const v = fy * fy * (3 - 2 * fy);
+    const a = hash(i + j * 57.0);
+    const b = hash(i + 1 + j * 57.0);
+    const c = hash(i + (j + 1) * 57.0);
+    const d = hash(i + 1 + (j + 1) * 57.0);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  }
+
+  // Toroidal noise using circular 4D coordinates mapped onto a flat 2D seam
+  function toroidalNoise(normX, normY) {
+    const angleX = normX * Math.PI * 2;
+    const nx = Math.cos(angleX) * 0.5;
+    const nz = Math.sin(angleX) * 0.5;
+    // multi-octave circular projection
+    const n1 = noise2D(nx * 3.0 + 10, normY * 3.0);
+    const n2 = noise2D(nz * 6.0 + 30, normY * 6.0) * 0.5;
+    return (n1 + n2) / 1.5;
+  }
+
+  // Procedural fixed star clusters
+  const stars = [];
+  for (let i = 0; i < 180; i++) {
+    stars.push({
+      u: Math.random(),
+      y: Math.random() * 0.8,
+      size: Math.random() * 1.8 + 0.5,
+      twinkle: Math.random() * 6.28,
+      hue: Math.random() > 0.8 ? 200 : (Math.random() > 0.6 ? 330 : 220)
+    });
+  }
+
+  // Audio context for the spectral train drone
+  let audioCtx = null;
+  let droneGain = null;
+  let filterNode = null;
+
+  function initAudio() {
+    if (audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    master.connect(audioCtx.destination);
+
+    filterNode = audioCtx.createBiquadFilter();
+    filterNode.type = 'lowpass';
+    filterNode.frequency.setValueAtTime(320, audioCtx.currentTime);
+    filterNode.connect(master);
+
+    // Sub rail rumble
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(55, audioCtx.currentTime); // A1
+
+    // Cold cosmic fifth
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(82.4, audioCtx.currentTime); // E2
+
+    // Metallic ghost overtone
+    const osc3 = audioCtx.createOscillator();
+    osc3.type = 'triangle';
+    osc3.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, audioCtx.currentTime);
+    droneGain = g;
+
+    osc1.connect(g);
+    osc2.connect(g);
+    osc3.connect(g);
+    g.connect(filterNode);
+
+    osc1.start();
+    osc2.start();
+    osc3.start();
+  }
+
+  function toggleSound(enable) {
+    if (enable) {
+      initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (droneGain) droneGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.2);
+    } else if (droneGain && audioCtx) {
+      droneGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+    }
+  }
+
+  soundToggle.addEventListener('change', (e) => toggleSound(e.target.checked));
+  viewWrap.addEventListener('dblclick', () => {
+    soundToggle.checked = !soundToggle.checked;
+    toggleSound(soundToggle.checked);
+  });
+
+  // UI Mode clicks
+  function setMode(m) {
+    mode = m;
+    btnRaw.classList.toggle('active', m === 'raw');
+    btnBlend.classList.toggle('active', m === 'blend');
+    btnTorus.classList.toggle('active', m === 'torus');
+
+    if (m === 'raw') {
+      mathTip.innerHTML = '<strong>MODULO OFFSET:</strong> Non-periodic features clip sharply at boundary x = 0 / W. Seam line reveals immediate visual tear and phase break.';
+    } else if (m === 'blend') {
+      mathTip.innerHTML = '<strong>MARGIN CROSSFADE:</strong> Samples both sides inside a narrow boundary window: <code>mix(src(x), src(x + W), smoothstep(x / blendW))</code>. Solves discontinuities but causes slight ghosting / double-exposure in details.';
+    } else {
+      mathTip.innerHTML = '<strong>TOROIDAL COORDINATES:</strong> Positions evaluate on periodic closed cylinder <code>[cos(2π·u), sin(2π·u)]</code>. Mathematically infinite continuity with zero ghosting or boundary tear.';
+    }
+  }
+
+  btnRaw.addEventListener('click', () => setMode('raw'));
+  btnBlend.addEventListener('click', () => setMode('blend'));
+  btnTorus.addEventListener('click', () => setMode('torus'));
+
+  speedSlider.addEventListener('input', (e) => {
+    driftSpeed = parseFloat(e.target.value);
+    speedVal.textContent = driftSpeed.toFixed(1) + 'x';
+  });
+  blendSlider.addEventListener('input', (e) => {
+    blendMargin = parseFloat(e.target.value);
+    blendVal.textContent = Math.round(blendMargin * 100) + '%';
+  });
+
+  // Drag controls
+  viewWrap.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    lastPointerX = e.clientX;
+    viewWrap.setPointerCapture(e.pointerId);
+  });
+  viewWrap.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastPointerX;
+    offset -= (dx / viewWrap.clientWidth) * baseWidth;
+    lastPointerX = e.clientX;
+  });
+  window.addEventListener('pointerup', () => isDragging = false);
+  window.addEventListener('pointercancel', () => isDragging = false);
+
+  // Drawing helpers
+  function drawSceneStrip(ctx, w, h, shiftX, useTorusMath, blendAlpha) {
+    ctx.save();
+    ctx.globalAlpha = blendAlpha;
+
+    // 1. Nebular Dust Background
+    const cols = 24;
+    const rows = 12;
+    const cellW = w / cols;
+    const cellH = h / rows;
+
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        const u = (i / cols + shiftX / w) % 1;
+        const normU = u < 0 ? u + 1 : u;
+        const v = j / rows;
+
+        let val;
+        if (useTorusMath) {
+          val = toroidalNoise(normU, v);
+        } else {
+          val = noise2D(normU * 4.2, v * 3.5);
+        }
+
+        if (val > 0.35) {
+          const intensity = (val - 0.35) * 1.5;
+          ctx.fillStyle = `rgba(${Math.floor(35 + intensity * 60)}, ${Math.floor(65 + intensity * 80)}, ${Math.floor(110 + intensity * 120)}, ${intensity * 0.45})`;
+          ctx.fillRect(i * cellW, j * cellH, cellW + 1, cellH + 1);
+        }
+      }
+    }
+
+    // 2. Stars
+    for (let s of stars) {
+      let sx;
+      if (useTorusMath) {
+        // Continuous modular star coordinates
+        let u = (s.u + shiftX / w) % 1;
+        if (u < 0) u += 1;
+        sx = u * w;
+      } else {
+        // Raw star offset
+        sx = (s.u * w + shiftX) % w;
+        if (sx < 0) sx += w;
+      }
+      const sy = s.y * (h * 0.65);
+      const pulse = 0.7 + 0.3 * Math.sin(performance.now() * 0.003 + s.twinkle);
+      ctx.fillStyle = `hsla(${s.hue}, 80%, 85%, ${pulse * 0.9})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Floating Abandoned Rails & Ties
+    const horizon = h * 0.62;
+    const railY1 = h * 0.78;
+    const railY2 = h * 0.84;
+
+    // Sleepers (railway ties)
+    const tieCount = 38;
+    ctx.lineWidth = 4;
+    for (let k = 0; k < tieCount; k++) {
+      const tieU = (k / tieCount + (shiftX * 0.8) / w) % 1;
+      const tu = tieU < 0 ? tieU + 1 : tieU;
+      const tx = tu * w;
+      const tilt = (tu - 0.5) * 14; // subtle perspective splay
+
+      ctx.strokeStyle = 'rgba(72, 88, 110, 0.75)';
+      ctx.beginPath();
+      ctx.moveTo(tx - tilt, railY1 - 7);
+      ctx.lineTo(tx + tilt, railY2 + 10);
+      ctx.stroke();
+
+      // Iron bolts on sleepers
+      ctx.fillStyle = '#9fbcd4';
+      ctx.fillRect(tx - 2, railY1 - 2, 4, 3);
+      ctx.fillRect(tx - 2, railY2 - 2, 4, 3);
+    }
+
+    // Steel rails with cold specular gleam
+    ctx.strokeStyle = '#384d66';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(0, railY1);
+    ctx.lineTo(w, railY1);
+    ctx.moveTo(0, railY2);
+    ctx.lineTo(w, railY2);
+    ctx.stroke();
+
+    // Gleam highlight line
+    ctx.strokeStyle = 'rgba(180, 220, 255, 0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, railY1 - 2);
+    ctx.lineTo(w, railY1 - 2);
+    ctx.moveTo(0, railY2 - 2);
+    ctx.lineTo(w, railY2 - 2);
+    ctx.stroke();
+
+    // 4. Ghost Telegraph Wire & Distant Signal Mast
+    ctx.strokeStyle = 'rgba(100, 140, 180, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, horizon - 20);
+    ctx.quadraticCurveTo(w * 0.5, horizon + 10, w, horizon - 20);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+
+  function loop(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    if (!isDragging && driftSpeed > 0) {
+      offset += driftSpeed * 45 * dt;
+    }
+
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Keep offset bounded to [0, w)
+    const wrappedOffset = ((offset % w) + w) % w;
+    metricDisplay.textContent = `OFFSET: ${wrappedOffset.toFixed(1)}px / ${Math.round(w)}px (${Math.round((wrappedOffset / w) * 100)}%)`;
+
+    // Audio pitch mod based on drift
+    if (filterNode && audioCtx) {
+      const targetFreq = 260 + (wrappedOffset / w) * 120 + driftSpeed * 40;
+      filterNode.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.1);
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Cosmic gradient backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#04060a');
+    bgGrad.addColorStop(0.55, '#0a101d');
+    bgGrad.addColorStop(0.85, '#070b14');
+    bgGrad.addColorStop(1, '#020306');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    if (mode === 'raw') {
+      // Modulo wrap with hard boundary slice
+      drawSceneStrip(ctx, w, h, wrappedOffset, false, 1.0);
+    } else if (mode === 'blend') {
+      // Linear margin blending between dual renders
+      drawSceneStrip(ctx, w, h, wrappedOffset, false, 1.0);
+
+      // Overlap blend at boundary seam
+      const seamPixelX = ((w - wrappedOffset) % w + w) % w;
+      const span = w * blendMargin;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(seamPixelX - span * 0.5, 0, span, h);
+      ctx.clip();
+
+      // Secondary crossfaded layer aligned to close the seam gap
+      drawSceneStrip(ctx, w, h, wrappedOffset - w, false, 0.5);
+      ctx.restore();
+    } else if (mode === 'torus') {
+      // True toroidal periodic calculation
+      drawSceneStrip(ctx, w, h, wrappedOffset, true, 1.0);
+    }
+
+    // Seam marker visual line
+    const seamX = ((w - wrappedOffset) % w + w) % w;
+    if (showSeamGuide.checked) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = mode === 'torus' ? 'rgba(70, 200, 130, 0.45)' : 'rgba(255, 60, 90, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(seamX, 0);
+      ctx.lineTo(seamX, h);
+      ctx.stroke();
+      ctx.restore();
+
+      seamMarker.classList.add('active');
+      seamMarker.style.left = (seamX / w * 100) + '%';
+      seamMarker.textContent = mode === 'torus' ? 'Seamless Wrap (Torus 0 / W)' : 'Offset Seam Boundary';
+      seamMarker.style.color = mode === 'torus' ? '#5de89f' : '#ff5577';
+    } else {
+      seamMarker.classList.remove('active');
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

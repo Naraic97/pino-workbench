@@ -1,0 +1,9 @@
+[
+ {
+  "date": "17 december 2026",
+  "file": "2026-12-17-163042.html",
+  "title": "Ghost Train Seam Explorer",
+  "stuck_on": "How to make the offset-wrap seam truly invisible in the ghost train visual",
+  "what": "An interactive texture-offset and wrapping workbench for procedural ghost rails floating in cosmic dust. It compares raw modulo seams against cross-fade blending and true toroidal periodic coordinates, complete with an eerie ambient sound generator."
+ }
+]
