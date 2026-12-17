@@ -1,0 +1,2131 @@
+{
+ "written": "2026-12-17T17:55:26.865Z",
+ "types": {
+  "number": "a number",
+  "words": "words",
+  "yes": "a yes or no",
+  "when": "a moment",
+  "place": "a place",
+  "rows": "a list of things",
+  "picture": "a picture",
+  "sound": "a sound",
+  "shape": "a solid shape with real sizes",
+  "go": "a nudge to do something",
+  "spot": "a space to draw in",
+  "form": "a shape in a space",
+  "moving": "a moving picture",
+  "state": "what a moving picture keeps"
+ },
+ "nodes": [
+  {
+   "kind": "my_records",
+   "label": "Activity log",
+   "family": "sense",
+   "does": "Things Pino has done, each with its date: train rides, drawings, books, tunes and more.",
+   "takes": {},
+   "gives": {
+    "list": "rows"
+   },
+   "set": {
+    "which": {
+     "options": [
+      "everything",
+      "train rides",
+      "drawings",
+      "books",
+      "tunes",
+      "diary",
+      "collections"
+     ],
+     "start": "everything"
+    }
+   }
+  },
+  {
+   "kind": "my_kit",
+   "label": "Sensor readings",
+   "family": "sense",
+   "does": "What Pino’s sensor kit measured the last time it was run.",
+   "takes": {},
+   "gives": {
+    "list": "rows"
+   },
+   "set": {}
+  },
+  {
+   "kind": "weather",
+   "label": "Weather",
+   "family": "sense",
+   "does": "How warm, wet or windy it is in a real place now, and over the days to come.",
+   "takes": {},
+   "gives": {
+    "number": "number",
+    "list": "rows",
+    "words": "words"
+   },
+   "set": {
+    "what": {
+     "options": [
+      "warmth",
+      "rain",
+      "wind"
+     ],
+     "start": "warmth"
+    },
+    "place": {
+     "kind": "words",
+     "start": "London",
+     "most": 60
+    }
+   }
+  },
+  {
+   "kind": "moon",
+   "label": "Moon phase",
+   "family": "sense",
+   "does": "How much of the moon is lit tonight, and on the nights before or after.",
+   "takes": {},
+   "gives": {
+    "number": "number",
+    "words": "words",
+    "list": "rows"
+   },
+   "set": {
+    "nights": {
+     "kind": "number",
+     "start": 30,
+     "least": 2,
+     "most": 365
+    },
+    "way": {
+     "options": [
+      "before now",
+      "from now on"
+     ],
+     "start": "before now"
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "label": "People in town",
+   "family": "sense",
+   "does": "How many people are in Glimmerford right now.",
+   "takes": {},
+   "gives": {
+    "number": "number",
+    "words": "words"
+   },
+   "set": {}
+  },
+  {
+   "kind": "count",
+   "label": "Count",
+   "family": "think",
+   "does": "Counts how many things are in a list.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "number": "number"
+   },
+   "set": {}
+  },
+  {
+   "kind": "only",
+   "label": "Filter",
+   "family": "think",
+   "does": "Keeps the things in a list that match, and leaves out the rest.",
+   "takes": {
+    "list": "rows",
+    "words": "words"
+   },
+   "gives": {
+    "list": "rows"
+   },
+   "set": {
+    "keep": {
+     "options": [
+      "with the words",
+      "without the words",
+      "more than",
+      "less than",
+      "from the last days"
+     ],
+     "start": "with the words"
+    },
+    "what": {
+     "kind": "words",
+     "start": "",
+     "most": 80
+    }
+   }
+  },
+  {
+   "kind": "order",
+   "label": "Sort",
+   "family": "think",
+   "does": "Puts a list in order, and can keep just the first few.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "list": "rows"
+   },
+   "set": {
+    "by": {
+     "options": [
+      "number",
+      "time",
+      "name"
+     ],
+     "start": "number"
+    },
+    "first": {
+     "options": [
+      "most first",
+      "least first"
+     ],
+     "start": "most first"
+    },
+    "keep": {
+     "kind": "number",
+     "start": 10,
+     "least": 1,
+     "most": 400
+    }
+   }
+  },
+  {
+   "kind": "group",
+   "label": "Group",
+   "family": "think",
+   "does": "Puts matching things together, with a number for each group.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "list": "rows"
+   },
+   "set": {
+    "by": {
+     "options": [
+      "name",
+      "day",
+      "month",
+      "hour",
+      "weekday",
+      "decade",
+      "place",
+      "note",
+      "person"
+     ],
+     "start": "name"
+    },
+    "number": {
+     "options": [
+      "how many",
+      "total",
+      "average"
+     ],
+     "start": "how many"
+    }
+   }
+  },
+  {
+   "kind": "one",
+   "label": "Pick a number",
+   "family": "think",
+   "does": "Gets one number out of a list: the newest, the biggest, the average and so on.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "number": "number",
+    "words": "words"
+   },
+   "set": {
+    "which": {
+     "options": [
+      "newest",
+      "biggest",
+      "smallest",
+      "average",
+      "total"
+     ],
+     "start": "newest"
+    }
+   }
+  },
+  {
+   "kind": "maths",
+   "label": "Maths",
+   "family": "think",
+   "does": "Adds, takes away, multiplies or divides two numbers.",
+   "takes": {
+    "a": "number",
+    "b": "number"
+   },
+   "gives": {
+    "number": "number"
+   },
+   "set": {
+    "do": {
+     "options": [
+      "add",
+      "take away",
+      "times",
+      "divided by",
+      "the gap between",
+      "as a percentage of"
+     ],
+     "start": "add"
+    },
+    "b": {
+     "kind": "number",
+     "start": 1,
+     "least": -1000000000,
+     "most": 1000000000
+    }
+   }
+  },
+  {
+   "kind": "is_it",
+   "label": "Compare",
+   "family": "think",
+   "does": "Checks if a number is more than, less than or the same as another. The answer is yes or no.",
+   "takes": {
+    "number": "number",
+    "than": "number"
+   },
+   "gives": {
+    "yes": "yes"
+   },
+   "set": {
+    "is": {
+     "options": [
+      "more than",
+      "less than",
+      "the same as"
+     ],
+     "start": "more than"
+    },
+    "than": {
+     "kind": "number",
+     "start": 0,
+     "least": -1000000000,
+     "most": 1000000000
+    }
+   }
+  },
+  {
+   "kind": "one_or_other",
+   "label": "If yes, if no",
+   "family": "think",
+   "does": "Says one thing when the answer is yes, and another when it is no.",
+   "takes": {
+    "yes": "yes"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {
+    "yes": {
+     "kind": "words",
+     "start": "yes",
+     "most": 200
+    },
+    "no": {
+     "kind": "words",
+     "start": "no",
+     "most": 200
+    }
+   }
+  },
+  {
+   "kind": "side_by_side",
+   "label": "Match two lists",
+   "family": "think",
+   "does": "Finds what two lists have in common, by day, hour or name, and puts their numbers together.",
+   "takes": {
+    "a": "rows",
+    "b": "rows"
+   },
+   "gives": {
+    "list": "rows",
+    "number": "number"
+   },
+   "set": {
+    "by": {
+     "options": [
+      "day",
+      "name",
+      "hour"
+     ],
+     "start": "day"
+    }
+   }
+  },
+  {
+   "kind": "keep",
+   "label": "Save",
+   "family": "memory",
+   "does": "Remembers everything put into it, with the date.",
+   "takes": {
+    "what": "any",
+    "go": "go"
+   },
+   "gives": {
+    "list": "rows"
+   },
+   "set": {
+    "most": {
+     "kind": "number",
+     "start": 200,
+     "least": 1,
+     "most": 400
+    }
+   }
+  },
+  {
+   "kind": "times",
+   "label": "Counter",
+   "family": "memory",
+   "does": "Adds one each time something happens, such as a button being pressed.",
+   "takes": {
+    "go": "go"
+   },
+   "gives": {
+    "number": "number"
+   },
+   "set": {}
+  },
+  {
+   "kind": "my_list",
+   "label": "List",
+   "family": "memory",
+   "does": "A typed list, one thing on each line. To give one a number, put a colon and the number after it.",
+   "takes": {},
+   "gives": {
+    "list": "rows"
+   },
+   "set": {
+    "lines": {
+     "kind": "words",
+     "start": "",
+     "most": 2000
+    }
+   }
+  },
+  {
+   "kind": "think_so_far",
+   "label": "Open question",
+   "family": "memory",
+   "does": "A question Pino keeps open: what he thinks now, what he had to go on, and everything he thought before.",
+   "takes": {
+    "seen": "any"
+   },
+   "gives": {
+    "words": "words",
+    "list": "rows"
+   },
+   "set": {
+    "question": {
+     "kind": "words",
+     "start": "",
+     "most": 200
+    }
+   }
+  },
+  {
+   "kind": "chart",
+   "label": "Chart",
+   "family": "make",
+   "does": "Draws a list of numbers as bars, a line, dots or rings.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "picture": "picture"
+   },
+   "set": {
+    "as": {
+     "options": [
+      "bars",
+      "line",
+      "dots",
+      "rings"
+     ],
+     "start": "bars"
+    }
+   }
+  },
+  {
+   "kind": "map",
+   "label": "Map",
+   "family": "make",
+   "does": "Marks a list of places on a map. A bigger number makes a bigger mark.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "picture": "picture"
+   },
+   "set": {
+    "names": {
+     "options": [
+      "with names",
+      "no names"
+     ],
+     "start": "with names"
+    }
+   }
+  },
+  {
+   "kind": "pattern",
+   "label": "Pattern",
+   "family": "make",
+   "does": "Makes a drawing out of a list. The same list always makes the same drawing.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "picture": "picture"
+   },
+   "set": {
+    "like": {
+     "options": [
+      "a spiral",
+      "threads",
+      "a flower"
+     ],
+     "start": "a spiral"
+    },
+    "from": {
+     "options": [
+      "number",
+      "name"
+     ],
+     "start": "number"
+    }
+   }
+  },
+  {
+   "kind": "on_top",
+   "label": "Layer pictures",
+   "family": "make",
+   "does": "Puts one picture on top of another.",
+   "takes": {
+    "under": "picture",
+    "over": "picture"
+   },
+   "gives": {
+    "picture": "picture"
+   },
+   "set": {}
+  },
+  {
+   "kind": "tune",
+   "label": "Tune",
+   "family": "make",
+   "does": "Turns a list into a tune, with a note for each thing. Bigger numbers make higher notes.",
+   "takes": {
+    "list": "rows"
+   },
+   "gives": {
+    "sound": "sound"
+   },
+   "set": {
+    "scale": {
+     "options": [
+      "bright",
+      "sad",
+      "five notes",
+      "dreamy",
+      "every note"
+     ],
+     "start": "five notes"
+    },
+    "voice": {
+     "options": [
+      "soft",
+      "bell",
+      "reed",
+      "buzz"
+     ],
+     "start": "soft"
+    },
+    "speed": {
+     "kind": "number",
+     "start": 120,
+     "least": 30,
+     "most": 300
+    },
+    "from": {
+     "options": [
+      "number",
+      "name"
+     ],
+     "start": "number"
+    }
+   }
+  },
+  {
+   "kind": "write",
+   "label": "Sentence",
+   "family": "make",
+   "does": "Writes a sentence, with what is joined to it put in at {a}, {b} and {c}.",
+   "takes": {
+    "a": "any",
+    "b": "any",
+    "c": "any"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {
+    "line": {
+     "kind": "words",
+     "start": "{a}",
+     "most": 300
+    }
+   }
+  },
+  {
+   "kind": "solid",
+   "label": "3D shape",
+   "family": "make",
+   "does": "A block, rod, ball, cone or wedge, with its size in millimetres.",
+   "takes": {
+    "wide": "number",
+    "deep": "number",
+    "tall": "number"
+   },
+   "gives": {
+    "shape": "shape"
+   },
+   "set": {
+    "part": {
+     "options": [
+      "block",
+      "rod",
+      "ball",
+      "cone",
+      "wedge"
+     ],
+     "start": "block"
+    },
+    "size": {
+     "kind": "three",
+     "start": [
+      40,
+      40,
+      20
+     ],
+     "least": 0,
+     "most": 1000
+    },
+    "lies": {
+     "options": [
+      "upright",
+      "left to right",
+      "front to back"
+     ],
+     "start": "upright"
+    },
+    "rounded": {
+     "kind": "number",
+     "start": 0,
+     "least": 0,
+     "most": 50
+    }
+   }
+  },
+  {
+   "kind": "piece",
+   "label": "Add or cut a piece",
+   "family": "make",
+   "does": "Sticks another shape onto a 3D shape, or cuts one out of it.",
+   "takes": {
+    "to": "shape"
+   },
+   "gives": {
+    "shape": "shape"
+   },
+   "set": {
+    "do": {
+     "options": [
+      "add",
+      "cut out"
+     ],
+     "start": "add"
+    },
+    "part": {
+     "options": [
+      "block",
+      "rod",
+      "ball",
+      "cone",
+      "wedge"
+     ],
+     "start": "block"
+    },
+    "size": {
+     "kind": "three",
+     "start": [
+      10,
+      10,
+      10
+     ],
+     "least": 0,
+     "most": 1000
+    },
+    "place": {
+     "kind": "three",
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "least": -1000,
+     "most": 1000
+    },
+    "lies": {
+     "options": [
+      "upright",
+      "left to right",
+      "front to back"
+     ],
+     "start": "upright"
+    },
+    "rounded": {
+     "kind": "number",
+     "start": 0,
+     "least": 0,
+     "most": 50
+    }
+   }
+  },
+  {
+   "kind": "put_together",
+   "label": "Combine shapes",
+   "family": "make",
+   "does": "Joins two 3D shapes, cuts one out of the other, or keeps only where they overlap.",
+   "takes": {
+    "a": "shape",
+    "b": "shape"
+   },
+   "gives": {
+    "shape": "shape"
+   },
+   "set": {
+    "do": {
+     "options": [
+      "join",
+      "cut out",
+      "only where both are"
+     ],
+     "start": "join"
+    },
+    "place": {
+     "kind": "three",
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "least": -1000,
+     "most": 1000
+    }
+   }
+  },
+  {
+   "kind": "turn_it",
+   "label": "Rotate",
+   "family": "make",
+   "does": "Tips a 3D shape over, spins it round or mirrors it.",
+   "takes": {
+    "it": "shape"
+   },
+   "gives": {
+    "shape": "shape"
+   },
+   "set": {
+    "turn": {
+     "kind": "three",
+     "start": [
+      0,
+      90,
+      0
+     ],
+     "least": -360,
+     "most": 360
+    },
+    "mirrored": {
+     "options": [
+      "no",
+      "left to right",
+      "front to back"
+     ],
+     "start": "no"
+    }
+   }
+  },
+  {
+   "kind": "several",
+   "label": "Make copies",
+   "family": "make",
+   "does": "Copies a 3D shape in a line, in a ring, or as a mirror image.",
+   "takes": {
+    "it": "shape"
+   },
+   "gives": {
+    "shape": "shape"
+   },
+   "set": {
+    "how": {
+     "options": [
+      "in a line",
+      "in a ring",
+      "mirrored left to right",
+      "mirrored front to back"
+     ],
+     "start": "in a line"
+    },
+    "many": {
+     "kind": "number",
+     "start": 2,
+     "least": 2,
+     "most": 16
+    },
+    "apart": {
+     "kind": "three",
+     "start": [
+      20,
+      0,
+      0
+     ],
+     "least": -500,
+     "most": 500
+    }
+   }
+  },
+  {
+   "kind": "roomier",
+   "label": "Grow or shrink",
+   "family": "make",
+   "does": "Makes a 3D shape bigger or smaller by the same amount on every side.",
+   "takes": {
+    "it": "shape"
+   },
+   "gives": {
+    "shape": "shape"
+   },
+   "set": {
+    "by": {
+     "kind": "number",
+     "start": 0.3,
+     "least": -50,
+     "most": 50
+    }
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Button",
+   "family": "people",
+   "does": "Adds a button to the tool. It can ask a question when it is pressed.",
+   "takes": {},
+   "gives": {
+    "go": "go",
+    "words": "words",
+    "number": "number",
+    "yes": "yes"
+   },
+   "set": {
+    "label": {
+     "kind": "words",
+     "start": "Press me",
+     "most": 40
+    },
+    "asks": {
+     "options": [
+      "nothing",
+      "a choice",
+      "a number",
+      "yes or no",
+      "words"
+     ],
+     "start": "nothing"
+    },
+    "question": {
+     "kind": "words",
+     "start": "",
+     "most": 80
+    },
+    "choices": {
+     "kind": "words",
+     "start": "",
+     "most": 300
+    },
+    "for": {
+     "options": [
+      "anybody",
+      "only Pino"
+     ],
+     "start": "anybody"
+    }
+   }
+  },
+  {
+   "kind": "vote",
+   "label": "Vote",
+   "family": "people",
+   "does": "Asks people to choose. One vote each, and they can change their mind.",
+   "takes": {},
+   "gives": {
+    "list": "rows",
+    "go": "go"
+   },
+   "set": {
+    "question": {
+     "kind": "words",
+     "start": "Which one?",
+     "most": 80
+    },
+    "choices": {
+     "kind": "words",
+     "start": "yes, no",
+     "most": 300
+    }
+   }
+  },
+  {
+   "kind": "every",
+   "label": "Timer",
+   "family": "time",
+   "does": "Sets off the next node every hour, day or week.",
+   "takes": {},
+   "gives": {
+    "go": "go",
+    "when": "when"
+   },
+   "set": {
+    "often": {
+     "options": [
+      "every hour",
+      "every day",
+      "every week"
+     ],
+     "start": "every day"
+    },
+    "at": {
+     "kind": "number",
+     "start": 9,
+     "least": 0,
+     "most": 23
+    }
+   }
+  },
+  {
+   "kind": "when_it_turns",
+   "label": "When it turns yes",
+   "family": "time",
+   "does": "Sets off the next node at the moment an answer changes from no to yes.",
+   "takes": {
+    "yes": "yes"
+   },
+   "gives": {
+    "go": "go"
+   },
+   "set": {}
+  },
+  {
+   "kind": "how_long",
+   "label": "Days since",
+   "family": "time",
+   "does": "Counts the days since a date, or since the newest thing in a list.",
+   "takes": {
+    "list": "rows",
+    "when": "when"
+   },
+   "gives": {
+    "number": "number"
+   },
+   "set": {
+    "day": {
+     "kind": "words",
+     "start": "",
+     "most": 10
+    }
+   }
+  },
+  {
+   "kind": "tell_me",
+   "label": "Send a message",
+   "family": "world",
+   "does": "Sends Pino a message, wherever he is, when it is set off.",
+   "takes": {
+    "go": "go",
+    "words": "words"
+   },
+   "gives": {},
+   "set": {
+    "words": {
+     "kind": "words",
+     "start": "It happened.",
+     "most": 200
+    }
+   }
+  },
+  {
+   "kind": "ask_3eyes",
+   "label": "Ask 3eyes",
+   "family": "world",
+   "does": "Asks 3eyes for something to happen in the real world, such as printing or posting something. It only happens if they say yes.",
+   "takes": {
+    "go": "go",
+    "words": "words",
+    "thing": "any",
+    "cost": "number"
+   },
+   "gives": {
+    "words": "words",
+    "yes": "yes"
+   },
+   "set": {
+    "for": {
+     "options": [
+      "print something",
+      "post something",
+      "buy something",
+      "book something",
+      "something else"
+     ],
+     "start": "print something"
+    },
+    "words": {
+     "kind": "words",
+     "start": "",
+     "most": 300
+    }
+   }
+  },
+  {
+   "kind": "fits",
+   "label": "Fit check",
+   "family": "think",
+   "does": "Checks if one 3D shape fits into another, and how much room is left on each side.",
+   "takes": {
+    "made": "shape",
+    "thing": "shape"
+   },
+   "gives": {
+    "words": "words",
+    "yes": "yes"
+   },
+   "set": {
+    "place": {
+     "kind": "three",
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "least": -1000,
+     "most": 1000
+    }
+   }
+  },
+  {
+   "kind": "printable",
+   "label": "Print check",
+   "family": "think",
+   "does": "Checks if a 3D printer could make the shape: what is too thin, what hangs in the air, and how big it is.",
+   "takes": {
+    "it": "shape"
+   },
+   "gives": {
+    "words": "words",
+    "yes": "yes"
+   },
+   "set": {}
+  },
+  {
+   "kind": "handed_number",
+   "label": "Number from a tool",
+   "family": "think",
+   "does": "What this tool is given when it is used inside another one.",
+   "takes": {},
+   "gives": {
+    "number": "number"
+   },
+   "set": {
+    "called": {
+     "kind": "words",
+     "start": "",
+     "most": 40
+    },
+    "try": {
+     "kind": "number",
+     "start": 1,
+     "least": -1000000000,
+     "most": 1000000000
+    }
+   }
+  },
+  {
+   "kind": "handed_words",
+   "label": "Words from a tool",
+   "family": "think",
+   "does": "What this tool is given when it is used inside another one.",
+   "takes": {},
+   "gives": {
+    "words": "words"
+   },
+   "set": {
+    "called": {
+     "kind": "words",
+     "start": "",
+     "most": 40
+    },
+    "try": {
+     "kind": "words",
+     "start": "something",
+     "most": 300
+    }
+   }
+  },
+  {
+   "kind": "handed_list",
+   "label": "List from a tool",
+   "family": "think",
+   "does": "What this tool is given when it is used inside another one.",
+   "takes": {},
+   "gives": {
+    "list": "rows"
+   },
+   "set": {
+    "called": {
+     "kind": "words",
+     "start": "",
+     "most": 40
+    },
+    "try": {
+     "kind": "words",
+     "start": "one: 1\ntwo: 2",
+     "most": 2000
+    }
+   }
+  },
+  {
+   "kind": "show",
+   "label": "Show on screen",
+   "family": "show",
+   "does": "Puts the result on the screen of the tool.",
+   "takes": {
+    "what": "any"
+   },
+   "gives": {},
+   "set": {
+    "heading": {
+     "kind": "words",
+     "start": "",
+     "most": 80
+    },
+    "as": {
+     "options": [
+      "as it comes",
+      "a list",
+      "bars",
+      "a table",
+      "just the first"
+     ],
+     "start": "as it comes"
+    }
+   }
+  },
+  {
+   "kind": "space_flat",
+   "label": "Flat picture",
+   "family": "space",
+   "does": "A flat background. What you add next is drawn straight onto it.",
+   "takes": {},
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "zoom": {
+     "kind": "dial",
+     "start": 2.5,
+     "least": 0.5,
+     "most": 8
+    }
+   }
+  },
+  {
+   "kind": "space_polar",
+   "label": "Circular picture",
+   "family": "space",
+   "does": "A background that wraps round its centre, so what you add next makes rings and wheels.",
+   "takes": {},
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "zoom": {
+     "kind": "dial",
+     "start": 1.5,
+     "least": 0.5,
+     "most": 6
+    },
+    "arms": {
+     "kind": "dial",
+     "start": 3,
+     "least": 1,
+     "most": 12
+    }
+   }
+  },
+  {
+   "kind": "space_tunnel",
+   "label": "Tunnel",
+   "family": "space",
+   "does": "You look down a tunnel, and what you add next lines its walls.",
+   "takes": {},
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "zoom": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0.3,
+     "most": 3
+    }
+   }
+  },
+  {
+   "kind": "space_kaleidoscope",
+   "label": "Kaleidoscope",
+   "family": "space",
+   "does": "A background of mirrored slices, like looking through a kaleidoscope.",
+   "takes": {},
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "zoom": {
+     "kind": "dial",
+     "start": 2,
+     "least": 0.5,
+     "most": 6
+    },
+    "slices": {
+     "kind": "dial",
+     "start": 6,
+     "least": 3,
+     "most": 16
+    }
+   }
+  },
+  {
+   "kind": "space_solid",
+   "label": "3D scene",
+   "family": "space",
+   "does": "A lit 3D scene, with a camera going round what you add next.",
+   "takes": {},
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "distance": {
+     "kind": "dial",
+     "start": 4.5,
+     "least": 3,
+     "most": 9
+    },
+    "orbit": {
+     "kind": "dial",
+     "start": 0.25,
+     "least": 0.05,
+     "most": 1
+    },
+    "steps": {
+     "kind": "dial",
+     "start": 72,
+     "least": 32,
+     "most": 110
+    }
+   }
+  },
+  {
+   "kind": "space_cloud",
+   "label": "Glowing 3D scene",
+   "family": "space",
+   "does": "A 3D scene where what you add next glows like a cloud.",
+   "takes": {},
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "distance": {
+     "kind": "dial",
+     "start": 3,
+     "least": 2,
+     "most": 6
+    },
+    "steps": {
+     "kind": "dial",
+     "start": 36,
+     "least": 16,
+     "most": 72
+    },
+    "density": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0.2,
+     "most": 3
+    }
+   }
+  },
+  {
+   "kind": "bend_spin",
+   "label": "Spin",
+   "family": "bend",
+   "does": "Spins the picture round.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "speed": {
+     "kind": "dial",
+     "start": 0.4,
+     "least": -2,
+     "most": 2
+    }
+   }
+  },
+  {
+   "kind": "bend_twist",
+   "label": "Twist",
+   "family": "bend",
+   "does": "Twists the picture along its length.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "amount": {
+     "kind": "dial",
+     "start": 0.8,
+     "least": -3,
+     "most": 3
+    }
+   }
+  },
+  {
+   "kind": "bend_repeat",
+   "label": "Repeat",
+   "family": "bend",
+   "does": "Repeats the picture over and over in every direction.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "cell": {
+     "kind": "dial",
+     "start": 2.5,
+     "least": 0.5,
+     "most": 6
+    }
+   }
+  },
+  {
+   "kind": "bend_fold",
+   "label": "Fold",
+   "family": "bend",
+   "does": "Folds the picture into mirrored slices.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "slices": {
+     "kind": "dial",
+     "start": 5,
+     "least": 2,
+     "most": 12
+    }
+   }
+  },
+  {
+   "kind": "bend_mirror",
+   "label": "Mirror",
+   "family": "bend",
+   "does": "Mirrors the picture, left to right.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {}
+  },
+  {
+   "kind": "bend_ripple",
+   "label": "Ripple",
+   "family": "bend",
+   "does": "Sends ripples through the picture.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "amount": {
+     "kind": "dial",
+     "start": 0.3,
+     "least": 0,
+     "most": 1
+    },
+    "size": {
+     "kind": "dial",
+     "start": 2,
+     "least": 0.5,
+     "most": 6
+    }
+   }
+  },
+  {
+   "kind": "bend_melt",
+   "label": "Melt",
+   "family": "bend",
+   "does": "Makes the picture look as if it is melting.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "amount": {
+     "kind": "dial",
+     "start": 0.5,
+     "least": 0,
+     "most": 1.5
+    },
+    "scale": {
+     "kind": "dial",
+     "start": 1.2,
+     "least": 0.3,
+     "most": 4
+    }
+   }
+  },
+  {
+   "kind": "bend_turbulence",
+   "label": "Turbulence",
+   "family": "bend",
+   "does": "Stirs the picture into swirls, big ones and small ones.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "amount": {
+     "kind": "dial",
+     "start": 0.5,
+     "least": 0,
+     "most": 1.2
+    },
+    "layers": {
+     "kind": "dial",
+     "start": 4,
+     "least": 1,
+     "most": 6
+    },
+    "size": {
+     "kind": "dial",
+     "start": 1.5,
+     "least": 0.5,
+     "most": 4
+    }
+   }
+  },
+  {
+   "kind": "bend_drift",
+   "label": "Drift",
+   "family": "bend",
+   "does": "Moves you slowly forward through the picture.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "speed": {
+     "kind": "dial",
+     "start": 0.8,
+     "least": 0,
+     "most": 3
+    }
+   }
+  },
+  {
+   "kind": "bend_breathe",
+   "label": "Breathe",
+   "family": "bend",
+   "does": "Makes the picture swell and shrink, like breathing.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "space": "spot"
+   },
+   "set": {
+    "amount": {
+     "kind": "dial",
+     "start": 0.2,
+     "least": 0,
+     "most": 0.6
+    },
+    "size": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0,
+     "most": 4
+    }
+   }
+  },
+  {
+   "kind": "form_sphere",
+   "label": "Sphere",
+   "family": "form",
+   "does": "Adds a ball.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "size": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0.2,
+     "most": 2
+    }
+   }
+  },
+  {
+   "kind": "form_box",
+   "label": "Box",
+   "family": "form",
+   "does": "Adds a box with rounded edges.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "size": {
+     "kind": "dial",
+     "start": 0.8,
+     "least": 0.2,
+     "most": 1.6
+    },
+    "round": {
+     "kind": "dial",
+     "start": 0.1,
+     "least": 0,
+     "most": 0.5
+    }
+   }
+  },
+  {
+   "kind": "form_torus",
+   "label": "Ring",
+   "family": "form",
+   "does": "Adds a ring, like a doughnut.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "size": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0.3,
+     "most": 2
+    },
+    "thickness": {
+     "kind": "dial",
+     "start": 0.3,
+     "least": 0.05,
+     "most": 0.8
+    }
+   }
+  },
+  {
+   "kind": "form_gyroid",
+   "label": "Maze",
+   "family": "form",
+   "does": "Adds a curvy maze with no end. Its proper name is a gyroid.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "scale": {
+     "kind": "dial",
+     "start": 3,
+     "least": 1,
+     "most": 10
+    },
+    "thickness": {
+     "kind": "dial",
+     "start": 0.15,
+     "least": 0.02,
+     "most": 0.6
+    }
+   }
+  },
+  {
+   "kind": "form_shells",
+   "label": "Rings in rings",
+   "family": "form",
+   "does": "Adds rings, one inside another.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "spacing": {
+     "kind": "dial",
+     "start": 0.5,
+     "least": 0.1,
+     "most": 1.5
+    },
+    "thickness": {
+     "kind": "dial",
+     "start": 0.06,
+     "least": 0.01,
+     "most": 0.4
+    }
+   }
+  },
+  {
+   "kind": "form_lattice",
+   "label": "Grid of bars",
+   "family": "form",
+   "does": "Adds bars joined up in a grid.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "cell": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0.3,
+     "most": 3
+    },
+    "thickness": {
+     "kind": "dial",
+     "start": 0.08,
+     "least": 0.02,
+     "most": 0.4
+    }
+   }
+  },
+  {
+   "kind": "form_clouds",
+   "label": "Clouds",
+   "family": "form",
+   "does": "Adds soft clouds.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "scale": {
+     "kind": "dial",
+     "start": 1.5,
+     "least": 0.3,
+     "most": 6
+    },
+    "layers": {
+     "kind": "dial",
+     "start": 4,
+     "least": 1,
+     "most": 6
+    },
+    "cover": {
+     "kind": "dial",
+     "start": 0.5,
+     "least": 0.2,
+     "most": 0.8
+    }
+   }
+  },
+  {
+   "kind": "form_weave",
+   "label": "Weave",
+   "family": "form",
+   "does": "Adds waves that cross each other, like cloth.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "scale": {
+     "kind": "dial",
+     "start": 2,
+     "least": 0.5,
+     "most": 8
+    },
+    "cover": {
+     "kind": "dial",
+     "start": 0.5,
+     "least": 0.1,
+     "most": 1.5
+    }
+   }
+  },
+  {
+   "kind": "form_cells",
+   "label": "Cells",
+   "family": "form",
+   "does": "Adds cells, like cracked mud or foam.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "scale": {
+     "kind": "dial",
+     "start": 2.5,
+     "least": 0.5,
+     "most": 8
+    },
+    "edge": {
+     "kind": "dial",
+     "start": 0.08,
+     "least": 0.02,
+     "most": 0.4
+    }
+   }
+  },
+  {
+   "kind": "form_waves",
+   "label": "Waves",
+   "family": "form",
+   "does": "Adds a rolling surface, like the sea.",
+   "takes": {
+    "space": "spot"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "size": {
+     "kind": "dial",
+     "start": 2,
+     "least": 0.5,
+     "most": 6
+    },
+    "height": {
+     "kind": "dial",
+     "start": 0.3,
+     "least": 0,
+     "most": 1
+    }
+   }
+  },
+  {
+   "kind": "form_join",
+   "label": "Blend two shapes",
+   "family": "form",
+   "does": "Melts, adds or cuts two shapes together. Both have to come from the same background.",
+   "takes": {
+    "a": "form",
+    "b": "form"
+   },
+   "gives": {
+    "shape": "form"
+   },
+   "set": {
+    "how": {
+     "options": [
+      "melt",
+      "add",
+      "cut",
+      "keep",
+      "mix"
+     ],
+     "start": "melt"
+    },
+    "soft": {
+     "kind": "dial",
+     "start": 0.3,
+     "least": 0.05,
+     "most": 1
+    }
+   }
+  },
+  {
+   "kind": "look_colour",
+   "label": "Colour",
+   "family": "look",
+   "does": "Gives the shape its colours and its light. A shape needs this before it can be shown.",
+   "takes": {
+    "shape": "form"
+   },
+   "gives": {
+    "picture": "moving"
+   },
+   "set": {
+    "palette": {
+     "options": [
+      "ember",
+      "sea",
+      "dusk",
+      "spectrum",
+      "bone",
+      "moss",
+      "neon",
+      "rose",
+      "ice",
+      "copper"
+     ],
+     "start": "ember"
+    },
+    "by": {
+     "options": [
+      "field",
+      "depth",
+      "angle",
+      "height",
+      "time"
+     ],
+     "start": "field"
+    },
+    "shift": {
+     "kind": "dial",
+     "start": 0,
+     "least": 0,
+     "most": 1
+    },
+    "spread": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0.2,
+     "most": 3
+    },
+    "glow": {
+     "kind": "dial",
+     "start": 0.6,
+     "least": 0,
+     "most": 2
+    }
+   }
+  },
+  {
+   "kind": "look_finish",
+   "label": "Finishing touches",
+   "family": "look",
+   "does": "Sets how bright it is, how grainy, how dark the corners are and how fast it moves.",
+   "takes": {
+    "picture": "moving"
+   },
+   "gives": {
+    "picture": "moving"
+   },
+   "set": {
+    "tone": {
+     "options": [
+      "filmic",
+      "soft",
+      "tanh",
+      "none"
+     ],
+     "start": "filmic"
+    },
+    "exposure": {
+     "kind": "dial",
+     "start": 1,
+     "least": 0.4,
+     "most": 2.5
+    },
+    "grain": {
+     "kind": "dial",
+     "start": 0.02,
+     "least": 0,
+     "most": 0.08
+    },
+    "vignette": {
+     "kind": "dial",
+     "start": 0.3,
+     "least": 0,
+     "most": 1
+    },
+    "speed": {
+     "kind": "dial",
+     "start": 0.5,
+     "least": 0.1,
+     "most": 2
+    },
+    "edges": {
+     "options": [
+      "quick",
+      "smooth"
+     ],
+     "start": "quick"
+    }
+   }
+  },
+  {
+   "kind": "code_shader",
+   "label": "Shader code",
+   "family": "code",
+   "does": "A moving picture written as code for the graphics card. A and B are the two numbers joined to it.",
+   "takes": {
+    "a": "number",
+    "b": "number"
+   },
+   "gives": {
+    "picture": "moving"
+   },
+   "set": {
+    "code": {
+     "kind": "code",
+     "start": "void mainImage(out vec4 c, in vec2 at) {\n  vec2 p = (2.0 * at - iResolution.xy) / iResolution.y;\n  float d = length(p) - 0.5;\n  c = vec4(vec3(exp(-8.0 * abs(d))), 1.0);\n}",
+     "most": 12000
+    }
+   }
+  },
+  {
+   "kind": "code_setup",
+   "label": "Start code",
+   "family": "code",
+   "does": "Code that runs once, at the start. What it returns is passed on as state.",
+   "takes": {},
+   "gives": {
+    "state": "state"
+   },
+   "set": {
+    "code": {
+     "kind": "code",
+     "start": "return { x: W / 2, y: H / 2, r: 40 }",
+     "most": 12000
+    }
+   }
+  },
+  {
+   "kind": "code_step",
+   "label": "Update code",
+   "family": "code",
+   "does": "Code that runs many times a second, to move things.",
+   "takes": {
+    "state": "state"
+   },
+   "gives": {
+    "state": "state"
+   },
+   "set": {
+    "code": {
+     "kind": "code",
+     "start": "state.r = 40 + 20 * Math.sin(t * 2)",
+     "most": 12000
+    }
+   }
+  },
+  {
+   "kind": "code_draw",
+   "label": "Drawing code",
+   "family": "code",
+   "does": "Code that draws the picture, one frame at a time.",
+   "takes": {
+    "state": "state"
+   },
+   "gives": {
+    "picture": "moving"
+   },
+   "set": {
+    "code": {
+     "kind": "code",
+     "start": "ctx.fillStyle = '#17141e'\nctx.fillRect(0, 0, W, H)\nctx.fillStyle = '#f0b064'\nctx.beginPath()\nctx.arc(state.x, state.y, state.r, 0, Math.PI * 2)\nctx.fill()",
+     "most": 12000
+    }
+   }
+  },
+  {
+   "kind": "code_own",
+   "label": "Your own code",
+   "family": "code",
+   "does": "JavaScript you write yourself. a and b are what is joined to it, and what it returns is passed on.",
+   "takes": {
+    "a": "any",
+    "b": "any"
+   },
+   "gives": {
+    "number": "number",
+    "words": "words",
+    "list": "rows"
+   },
+   "set": {
+    "code": {
+     "kind": "code",
+     "start": "return a * 2",
+     "most": 12000
+    }
+   }
+  },
+  {
+   "kind": "say_upper",
+   "label": "Capitals",
+   "family": "think",
+   "does": "Changes the words to capitals.",
+   "takes": {
+    "words": "words"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {}
+  },
+  {
+   "kind": "say_lower",
+   "label": "Small letters",
+   "family": "think",
+   "does": "Changes the words to small letters.",
+   "takes": {
+    "words": "words"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {}
+  },
+  {
+   "kind": "say_initials",
+   "label": "First letters",
+   "family": "think",
+   "does": "Keeps only the first letter of each word.",
+   "takes": {
+    "words": "words"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {}
+  },
+  {
+   "kind": "say_take",
+   "label": "Shorten",
+   "family": "think",
+   "does": "Cuts the words off after so many letters.",
+   "takes": {
+    "words": "words"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {
+    "letters": {
+     "kind": "number",
+     "start": 20,
+     "least": 1,
+     "most": 80
+    }
+   }
+  },
+  {
+   "kind": "say_before",
+   "label": "Add to the start",
+   "family": "think",
+   "does": "Puts more words in front.",
+   "takes": {
+    "words": "words"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {
+    "words": {
+     "kind": "words",
+     "start": "Pino:",
+     "most": 32
+    }
+   }
+  },
+  {
+   "kind": "say_after",
+   "label": "Add to the end",
+   "family": "think",
+   "does": "Puts more words after.",
+   "takes": {
+    "words": "words"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {
+    "words": {
+     "kind": "words",
+     "start": "from Pino",
+     "most": 32
+    }
+   }
+  },
+  {
+   "kind": "say_need",
+   "label": "Must include",
+   "family": "think",
+   "does": "Only lets the words through if they include the word you choose.",
+   "takes": {
+    "words": "words"
+   },
+   "gives": {
+    "words": "words"
+   },
+   "set": {
+    "word": {
+     "kind": "words",
+     "start": "train",
+     "most": 32
+    }
+   }
+  }
+ ]
+}
