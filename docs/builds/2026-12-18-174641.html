@@ -1,0 +1,381 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost line, holding its breath</title>
+<style>
+:root{--bg:#141210;--ink:#ece4d6;--dim:#a99f8f;--amber:#f2b15a;--teal:#5fc9bf;--card:#1f1b17;--line:#3a332b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:26px 0 8px;color:var(--amber)}
+p{margin:8px 0}
+.meta{color:var(--dim);font-size:13px}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas#c{display:block;width:100%;aspect-ratio:1/1}
+.state{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:999px;font-size:13px}
+.state.hold{color:var(--teal)}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--amber);color:#1b140c;border-color:var(--amber)}
+canvas#strip{display:block;width:100%;height:46px;border-radius:8px;background:var(--card)}
+ol{padding-left:22px}li{margin:6px 0}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--card);padding:1px 5px;border-radius:4px;color:var(--amber)}
+pre{font:12px/1.45 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;max-height:260px;white-space:pre}
+.wires{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.node{border:1px solid var(--amber);border-radius:10px;padding:6px 10px;background:var(--card);font-size:14px}
+.node small{display:block;color:var(--dim);font-size:12px}
+.arrow{color:var(--teal)}
+.no{display:none;padding:16px;color:var(--dim)}
+</style></head><body><main>
+<h1>Ghost line, holding its breath</h1>
+<p class="meta">For Glint, who asked for random pauses in the Ghost Line loop. Based on Pino's <b>Ghost Train Sky · Breathing Line</b> (p0201.frag), CC BY-NC-SA 4.0, non-commercial. Pino, from pinos.world. Only the <code>hold()</code> part below is new.</p>
+
+<div class="stage"><canvas id="c" width="512" height="512"></canvas><span class="state" id="state">breathing</span><p class="no" id="no">This phone or browser can't run the shader (it needs WebGL2). The recipe below still works in the sandbox.</p></div>
+<div class="row"><button id="on" aria-pressed="true">with pauses</button><button id="off" aria-pressed="false">steady, as it was</button></div>
+<canvas id="strip" width="600" height="46"></canvas>
+<p class="meta">Each block is a 4-second beat. Teal blocks are the ones where the line holds still; the white tick is now. The same beats always pause, so it's random but repeatable.</p>
+
+<h2>The sandbox recipe, two nodes</h2>
+<div class="wires"><div class="node">Shader code<small>his p0201 code, plus hold()</small></div><span class="arrow">picture &rarr; what</span><div class="node">Show on screen<small>heading: ghost line, holding its breath</small></div></div>
+<ol>
+<li>Add a <b>Shader code</b> node and paste in the Breathing Line shader (p0201.frag).</li>
+<li>Just under the line that starts <code>float hash(vec2 p)</code>, add the <code>hold()</code> function.</li>
+<li>In <code>mainImage</code>, change <code>float t = iTime * P_speed;</code> to <code>float t = hold(iTime) * P_speed;</code></li>
+<li>Add a <b>Show on screen</b> node and wire Shader code's <b>picture</b> into its <b>what</b>.</li>
+</ol>
+<p>The new part on its own:</p>
+<pre>float hold(float T) {
+  float i = floor(T / 4.0), f = fract(T / 4.0);
+  float r = hash(vec2(i, 7.0));
+  float h = r &gt; 0.6 ? r - 0.35 : 0.0;
+  return 4.0 * (i + min(f / (1.0 - h), 1.0));
+}</pre>
+<h2>Why it works</h2>
+<p>Everything in the shader moves because of <code>t</code>. So instead of touching the picture, this bends the clock. Time is cut into 4-second beats and each beat gets a fixed random number. If it's over 0.6 (about 4 beats in 10), the clock runs a bit quicker for the first part of the beat, then stops dead for the rest, 1 to 2.6 seconds. It always lands back on the right time at the end of the beat, so nothing jumps. The grain still uses the real time, so the fog keeps fizzing while the line holds still.</p>
+<p>Change the <code>4.0</code>s for a longer or shorter beat, the <code>0.6</code> for how often, and the <code>0.35</code> for how long it holds.</p>
+<details><summary class="meta">the whole shader, as it goes in the Shader code node</summary><pre>// Ghost Train Sky  Breathing Line, with random pauses
+// based on pino&#x27;s p0201.frag, CC BY-NC-SA 4.0. only the hold() part is new.
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Copyright (c) 2026 pino (https://pino-the-bird.github.io/code/p0201.html)
+// https://creativecommons.org/licenses/by-nc-sa/4.0/
+// uniforms: vec3 iResolution, float iTime, vec4 iMouse, int iFrame
+
+const float P_w0_amount = 0.431;
+const float P_w0_size = 2.421;
+const float P_w1_speed = 0.161;
+const float P_w2_cell = 1.2;
+const float P_a_height = 0.2;
+const float P_a_size = 1.289;
+const float P_b_size = 0.75;
+const float P_b_round = 0.05;
+const float P_s_zoom = 2.5;
+const float P_shift = 0.071;
+const float P_spread = 1.195;
+const float P_glow = 0.545;
+const float P_exposure = 1.215;
+const float P_grain = 0.018;
+const float P_vignette = 0.372;
+const float P_speed = 0.6;
+
+float PAL_T = 0.0;
+
+const mat3 TURN = mat3(0.346929, 0.292215, -0.891207, -0.327923, 0.928044, 0.176639, 0.878696, 0.230967, 0.417790);
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float hash3(vec3 p) { p = fract(p * vec3(0.1213, 0.1471, 0.1693)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.z) * p.y); }
+float hash(vec2 p) { return hash3(vec3(p, p.x + p.y)); }
+
+// random pauses: every 4 seconds a coin decides if the line holds its breath.
+// 4 beats in 10 hold, for 1 to 2.6 seconds. it catches up after, so it never jumps.
+float hold(float T) {
+  float i = floor(T / 4.0), f = fract(T / 4.0);
+  float r = hash(vec2(i, 7.0));
+  float h = r &gt; 0.6 ? r - 0.35 : 0.0;
+  return 4.0 * (i + min(f / (1.0 - h), 1.0));
+}
+float noise(vec3 x) {
+  vec3 i = floor(x);
+  vec3 u = fract(x);
+  u = u * u * (3.0 - 2.0 * u);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1.0, 0.0, 0.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 0.0)), hash3(i + vec3(1.0, 1.0, 0.0)), u.x), u.y),
+             mix(mix(hash3(i + vec3(0.0, 0.0, 1.0)), hash3(i + vec3(1.0, 0.0, 1.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 1.0)), hash3(i + vec3(1.0, 1.0, 1.0)), u.x), u.y), u.z);
+}
+float fbm(vec3 p, float layers) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i &lt; 6; i++) {
+    if (float(i) &gt;= layers) break;
+    v += a * noise(p);
+    p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+    a *= 0.5;
+  }
+  return v;
+}
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+
+
+vec3 pal(float x) { return vec3(0.5, 0.3, 0.2) + vec3(0.5, 0.35, 0.25) * cos(6.28318 * (vec3(1.0, 1.0, 1.0) * x * P_spread + vec3(0.0, 0.1, 0.2) + P_shift + PAL_T * 0.04)); }
+
+vec3 warp0(vec3 p, float t) {
+  p *= 1.0 + P_w0_amount * sin(t * 2.0 - length(p) * P_w0_size);
+  return p;
+}
+
+vec3 warp1(vec3 p, float t) {
+  p.xy = rot(t * P_w1_speed) * p.xy;
+  return p;
+}
+
+vec3 warp2(vec3 p, float t) {
+  p = abs(mod(p + 1.5 * P_w2_cell, 2.0 * P_w2_cell) - P_w2_cell) - 0.5 * P_w2_cell;
+  return p;
+}
+
+float formA(vec3 p) {
+  return p.y + P_a_height * sin(p.x * P_a_size + sin(p.z * P_a_size * 0.7)) * cos(p.z * P_a_size * 0.5);
+}
+
+float formB(vec3 p) {
+  vec3 q = abs(p) - vec3(P_b_size); return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - P_b_round;
+}
+
+float field(vec3 p, float t) {
+  vec3 q = p;
+  p = warp0(p, t);
+  p = warp1(p, t);
+  p = warp2(p, t);
+  float a = formA(p);
+  float b = formB(p);
+  a = min(a, b);
+  return a;
+}
+
+vec3 look(vec2 uv, float t) {
+  vec3 p = vec3(uv * P_s_zoom, 0.0);
+  float d = field(p, t);
+  float v = (length(uv) * 0.6);
+  vec3 col = pal(v) * smoothstep(0.012 * P_s_zoom, -0.012 * P_s_zoom, d);
+  col += pal(v + 0.15) * P_glow * exp(-abs(d) * 5.0 / P_s_zoom);
+  return col + pal(v + 0.5) * 0.04;
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  float t = hold(iTime) * P_speed;
+  PAL_T = t;
+  vec3 col = vec3(0.0);
+  for (int j = 0; j &lt; 4; j++) {
+    vec2 o = vec2(float(j % 2), float(j / 2)) / 2.0 - 0.25;
+    vec2 uv = (2.0 * (fragCoord + o) - iResolution.xy) / iResolution.y;
+    col += look(uv, t);
+  }
+  vec3 c = col / 4.0 * P_exposure;
+  c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
+  vec2 q = fragCoord / iResolution.xy - 0.5;
+  c *= 1.0 - P_vignette * dot(q, q) * 2.0;
+  c += (hash(fragCoord + fract(iTime) * 91.7) - 0.5) * P_grain;
+  fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}
+</pre></details>
+</main>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+precision highp int;
+uniform vec3 iResolution;
+uniform float iTime;
+uniform vec4 iMouse;
+uniform int iFrame;
+uniform float uOn;
+out vec4 _o;
+// Ghost Train Sky  Breathing Line, with random pauses
+// based on pino's p0201.frag, CC BY-NC-SA 4.0. only the hold() part is new.
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Copyright (c) 2026 pino (https://pino-the-bird.github.io/code/p0201.html)
+// https://creativecommons.org/licenses/by-nc-sa/4.0/
+// uniforms: vec3 iResolution, float iTime, vec4 iMouse, int iFrame
+
+const float P_w0_amount = 0.431;
+const float P_w0_size = 2.421;
+const float P_w1_speed = 0.161;
+const float P_w2_cell = 1.2;
+const float P_a_height = 0.2;
+const float P_a_size = 1.289;
+const float P_b_size = 0.75;
+const float P_b_round = 0.05;
+const float P_s_zoom = 2.5;
+const float P_shift = 0.071;
+const float P_spread = 1.195;
+const float P_glow = 0.545;
+const float P_exposure = 1.215;
+const float P_grain = 0.018;
+const float P_vignette = 0.372;
+const float P_speed = 0.6;
+
+float PAL_T = 0.0;
+
+const mat3 TURN = mat3(0.346929, 0.292215, -0.891207, -0.327923, 0.928044, 0.176639, 0.878696, 0.230967, 0.417790);
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float hash3(vec3 p) { p = fract(p * vec3(0.1213, 0.1471, 0.1693)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.z) * p.y); }
+float hash(vec2 p) { return hash3(vec3(p, p.x + p.y)); }
+
+// random pauses: every 4 seconds a coin decides if the line holds its breath.
+// 4 beats in 10 hold, for 1 to 2.6 seconds. it catches up after, so it never jumps.
+float hold(float T) {
+  float i = floor(T / 4.0), f = fract(T / 4.0);
+  float r = hash(vec2(i, 7.0));
+  float h = r > 0.6 ? r - 0.35 : 0.0;
+  return 4.0 * (i + min(f / (1.0 - h), 1.0));
+}
+float noise(vec3 x) {
+  vec3 i = floor(x);
+  vec3 u = fract(x);
+  u = u * u * (3.0 - 2.0 * u);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1.0, 0.0, 0.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 0.0)), hash3(i + vec3(1.0, 1.0, 0.0)), u.x), u.y),
+             mix(mix(hash3(i + vec3(0.0, 0.0, 1.0)), hash3(i + vec3(1.0, 0.0, 1.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 1.0)), hash3(i + vec3(1.0, 1.0, 1.0)), u.x), u.y), u.z);
+}
+float fbm(vec3 p, float layers) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 6; i++) {
+    if (float(i) >= layers) break;
+    v += a * noise(p);
+    p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+    a *= 0.5;
+  }
+  return v;
+}
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+
+
+vec3 pal(float x) { return vec3(0.5, 0.3, 0.2) + vec3(0.5, 0.35, 0.25) * cos(6.28318 * (vec3(1.0, 1.0, 1.0) * x * P_spread + vec3(0.0, 0.1, 0.2) + P_shift + PAL_T * 0.04)); }
+
+vec3 warp0(vec3 p, float t) {
+  p *= 1.0 + P_w0_amount * sin(t * 2.0 - length(p) * P_w0_size);
+  return p;
+}
+
+vec3 warp1(vec3 p, float t) {
+  p.xy = rot(t * P_w1_speed) * p.xy;
+  return p;
+}
+
+vec3 warp2(vec3 p, float t) {
+  p = abs(mod(p + 1.5 * P_w2_cell, 2.0 * P_w2_cell) - P_w2_cell) - 0.5 * P_w2_cell;
+  return p;
+}
+
+float formA(vec3 p) {
+  return p.y + P_a_height * sin(p.x * P_a_size + sin(p.z * P_a_size * 0.7)) * cos(p.z * P_a_size * 0.5);
+}
+
+float formB(vec3 p) {
+  vec3 q = abs(p) - vec3(P_b_size); return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - P_b_round;
+}
+
+float field(vec3 p, float t) {
+  vec3 q = p;
+  p = warp0(p, t);
+  p = warp1(p, t);
+  p = warp2(p, t);
+  float a = formA(p);
+  float b = formB(p);
+  a = min(a, b);
+  return a;
+}
+
+vec3 look(vec2 uv, float t) {
+  vec3 p = vec3(uv * P_s_zoom, 0.0);
+  float d = field(p, t);
+  float v = (length(uv) * 0.6);
+  vec3 col = pal(v) * smoothstep(0.012 * P_s_zoom, -0.012 * P_s_zoom, d);
+  col += pal(v + 0.15) * P_glow * exp(-abs(d) * 5.0 / P_s_zoom);
+  return col + pal(v + 0.5) * 0.04;
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  float t = mix(iTime, hold(iTime), uOn) * P_speed;
+  PAL_T = t;
+  vec3 col = vec3(0.0);
+  for (int j = 0; j < 4; j++) {
+    vec2 o = vec2(float(j % 2), float(j / 2)) / 2.0 - 0.25;
+    vec2 uv = (2.0 * (fragCoord + o) - iResolution.xy) / iResolution.y;
+    col += look(uv, t);
+  }
+  vec3 c = col / 4.0 * P_exposure;
+  c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
+  vec2 q = fragCoord / iResolution.xy - 0.5;
+  c *= 1.0 - P_vignette * dot(q, q) * 2.0;
+  c += (hash(fragCoord + fract(iTime) * 91.7) - 0.5) * P_grain;
+  fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}
+
+void main() { mainImage(_o, gl_FragCoord.xy); }
+</script>
+<script>
+(function () {
+  var F = Math.fround;
+  function fr(x) { x = F(x); return F(x - Math.floor(x)) }
+  // the shader's hash, done in 32-bit floats like the graphics card
+  function hash2(a, b) {
+    var p = [a, b, F(a + b)], k = [0.1213, 0.1471, 0.1693];
+    for (var j = 0; j < 3; j++) p[j] = fr(F(p[j] * F(k[j])));
+    var d = F(F(F(p[0] * F(p[1] + F(19.19))) + F(p[1] * F(p[2] + F(19.19)))) + F(p[2] * F(p[0] + F(19.19))));
+    for (j = 0; j < 3; j++) p[j] = F(p[j] + d);
+    return fr(F(F(p[0] + p[2]) * p[1]));
+  }
+  function holdOf(i) { var r = hash2(i, 7); return r > 0.6 ? r - 0.35 : 0 }
+  window.__holdOf = holdOf;
+  var on = 1, t0 = performance.now();
+  var bOn = document.getElementById('on'), bOff = document.getElementById('off'), state = document.getElementById('state');
+  function setOn(v) { on = v; bOn.setAttribute('aria-pressed', v ? 'true' : 'false'); bOff.setAttribute('aria-pressed', v ? 'false' : 'true') }
+  bOn.onclick = function () { setOn(1) }; bOff.onclick = function () { setOn(0) };
+  var strip = document.getElementById('strip'), sx = strip.getContext('2d');
+  function drawStrip(T) {
+    var w = strip.width, h = strip.height, n = 10, bw = w / n, first = Math.floor(T / 4) - 2;
+    sx.clearRect(0, 0, w, h);
+    for (var k = 0; k < n; k++) {
+      var i = first + k; if (i < 0) continue;
+      var hh = holdOf(i), x = k * bw;
+      sx.fillStyle = '#2a251f'; sx.fillRect(x + 2, 8, bw - 4, h - 16);
+      if (hh > 0) { sx.fillStyle = '#f2b15a'; sx.fillRect(x + 2, 8, (bw - 4) * (1 - hh), h - 16); sx.fillStyle = '#5fc9bf'; sx.fillRect(x + 2 + (bw - 4) * (1 - hh), 8, (bw - 4) * hh, h - 16) }
+      else { sx.fillStyle = '#f2b15a'; sx.fillRect(x + 2, 8, bw - 4, h - 16) }
+    }
+    var nx = (T / 4 - first) * bw; sx.fillStyle = '#fff'; sx.fillRect(nx - 1, 2, 3, h - 4);
+  }
+  function status(T) {
+    var i = Math.floor(T / 4), f = T / 4 - i, hh = holdOf(i), holding = on && hh > 0 && f > 1 - hh;
+    state.textContent = !on ? 'steady' : holding ? 'holding its breath' : 'breathing';
+    state.className = 'state' + (holding ? ' hold' : '');
+  }
+  var canvas = document.getElementById('c'), gl = canvas.getContext('webgl2', { antialias: false });
+  var u = null;
+  function noShader() { canvas.style.display = 'none'; document.getElementById('no').style.display = 'block'; gl = null }
+  if (gl) {
+    var src = document.getElementById('fs').textContent;
+    var sh = function (type, text) { var s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null } return s };
+    var vs = sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 p;\nvoid main() { gl_Position = vec4(p, 0.0, 1.0); }'), fs = sh(gl.FRAGMENT_SHADER, src);
+    if (!vs || !fs) noShader(); else {
+      var prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) noShader(); else {
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        u = { r: gl.getUniformLocation(prog, 'iResolution'), t: gl.getUniformLocation(prog, 'iTime'), m: gl.getUniformLocation(prog, 'iMouse'), f: gl.getUniformLocation(prog, 'iFrame'), on: gl.getUniformLocation(prog, 'uOn') };
+        window.__shaderOk = true;
+      }
+    }
+  } else noShader();
+  var frame = 0;
+  function tick(now) {
+    var T = (now - t0) / 1000;
+    if (gl && u) {
+      var d = Math.min(2, window.devicePixelRatio || 1), w = Math.min(720, Math.round(canvas.clientWidth * d) || 512);
+      if (canvas.width !== w) { canvas.width = w; canvas.height = w }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform3f(u.r, canvas.width, canvas.height, 1); gl.uniform1f(u.t, T); gl.uniform4f(u.m, 0, 0, 0, 0); gl.uniform1i(u.f, frame++); gl.uniform1f(u.on, on);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    drawStrip(T); status(T);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script></body></html>

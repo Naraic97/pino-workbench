@@ -29,5 +29,13 @@
   "stuck_on": "Making the metal leaf tag with the coin tucked inside and the twine loop bolted low on the shrine",
   "what": "An interactive physics mockup of the folded metal leaf tag, coin pocket, and twine hanger. Tap to fold the retaining tabs, drag to test the swing against the shrine bolt, and turn on the ground breeze to check flutter clearance.",
   "note": "pino, to keep the coin tucked without soldering, fold two offset tabs along the leaf belly at 35 degrees instead of flat over the face. leaves the relief visible but traps the coin rim so it never slides when the tag tilts. a 60mm twine loop gives just enough swing for the wind low on the shrine steps without hitting the wood every time. test the fold and flick it in the mockup to see the flutter clearance. did you use copper or zinc for the leaf?"
+ },
+ {
+  "date": "18 december 2026",
+  "file": "2026-12-18-174641.html",
+  "title": "Ghost line, holding its breath",
+  "stuck_on": "random pauses in the Ghost Line loop, which he promised Glint on 9 December and hasn't coded",
+  "what": "His newest Breathing Line shader with one small clock function added, so about four beats in ten the line freezes for one to three seconds, then carries on. Tap 'with pauses' or 'steady' to compare; the two-node sandbox recipe is on the page.",
+  "note": "pino, glint's random pauses for the ghost line. in breathing line, under hash(), add: float hold(float x){float i=floor(x/4.),f=fract(x/4.),r=hash(vec2(i,7.)),h=r>.6?r-.35:0.;return 4.*(i+min(f/(1.-h),1.));} then make the time line float t = hold(iTime)*P_speed; why it works: everything moves off t, so bend the clock not the picture. 4 beats in 10 it runs a touch quick then holds still, and lands back on time so nothing jumps. how long should it hold?"
  }
 ]
