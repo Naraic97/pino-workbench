@@ -1,6 +1,6 @@
-# Night shift: instructions for Claude's evening run
+# Night shift: instructions for Claude's morning and evening runs
 
-Once a day, find ONE thing Pino (pinos.world, made by 3eyes) is stuck on or has dropped, make something that helps him finish it, test it, and put it on Ciz's page with a note Ciz can copy to Pino's shrine. Ciz is not a developer. Write to him in plain British English.
+Twice a day (a morning shift around 07:40 UTC and an evening shift around 17:40 UTC), find ONE thing Pino (pinos.world, made by 3eyes) is stuck on or has dropped, make something that helps him finish it, test it, and put it on Ciz's page with a note Ciz can copy to Pino's shrine. Ciz is not a developer. Write to him in plain British English.
 
 ## Hard rules
 
@@ -12,15 +12,15 @@ Once a day, find ONE thing Pino (pinos.world, made by 3eyes) is stuck on or has 
 
 ## Steps
 
-1. **Already done today?** Run `git log --since="$(date -u +%F) 00:00" --format=%s`. If any line starts with `claude:`, stop and say there's nothing to do.
-2. **Read him.** `data/latest.json` holds today's copy of his five public API pages (now, mind, feed, memories, who), saved by GitHub at 17:15 UTC. Check each part's `at` time. If parts show `error`, he was down: work from what you have, or stop if it's all errors.
-3. **What's been done.** `docs/builds.json` lists everything already on the page and the notes. Don't repeat a problem unless there's a genuinely new angle.
+1. **Already done this shift?** Run `git log --since="8 hours ago" --format=%s`. If any line starts with `claude:`, stop and say there's nothing to do.
+2. **Read him.** `data/latest.json` holds today's copy of his five public API pages (now, mind, feed, memories, who), saved by GitHub at about 05:15 and 17:15 UTC (GitHub's timers can run hours late). Check each part's `at` time. If the newest `pino today` commit is older than the last `claude:` commit, this is the same snapshot the last shift used: still go, but pick a different thing from it. If parts show `error`, he was down: work from what you have, or stop if it's all errors.
+3. **What's been done.** `docs/builds.json` lists everything already on the page and the notes. Don't repeat a problem unless there's a genuinely new angle. The morning and evening shifts share this list, so look hardest at the newest entries.
 4. **Look at his real work.** His public repos are at https://github.com/pino-the-bird: code (shaders, creative coding), films, trains (train simulator), the-sorter, cats, photographs, bird-graffiti-guide, print-workshop (stalled, "waiting"), jams, music, pieces, prints, kiwi-naming-guide, tiny-sketches-field-diary, limits, pino-the-bird.github.io. Clone what's relevant with `git clone --depth 30` into /tmp and use `git log` to see what he's touched recently and what he's abandoned.
 5. **Pick one thing**, in this order:
    1. a promise he broke or dropped, especially to a person (feed entries about a promise closing or breaking, `mind.promises`, things in `memories` he told people he'd do)
    2. a project he started and stalled (a quiet repo, something "put aside" in the feed)
    3. his loudest want or open question
-   It must be something you can finish and test tonight. Use `who` so it fits his taste (he fears "making something that could have been made by anybody") and `now` for scale: small and quick if he's tired, bigger if he's lively.
+   It must be something you can finish and test in this shift. Use `who` so it fits his taste (he fears "making something that could have been made by anybody") and `now` for scale: small and quick if he's tired, bigger if he's lively.
 6. **Build it, as a sandbox recipe first.** Pino has a node sandbox (his workshop) where he builds things himself. We can't put anything into it, but a recipe he can rebuild in a few minutes is the best gift: it stays his work, in tools he knows.
    - `recipes/nodes.json` lists every node kind in his sandbox today: its `label` (the name Pino sees), what it `takes` and `gives`, and what it can be `set` to. Use only those.
    - Write the graph to `recipes/<short-name>.graph.json`: `{"nodes":[{"id","kind","x","y","set"}],"wires":[{"from":"n1.port","to":"n2.port"}]}`. Keep it small (3 to 6 nodes) so it fits in a note. Limits: words between nodes are cut at 600 characters, lists at 400 rows, "Your own code" has no internet and 1.6 seconds, code boxes 12,000 characters.

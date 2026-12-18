@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ["recipes/*.graph.json"]
   schedule:
-    - cron: "20 17 * * *"
+    - cron: "20 5,17 * * *"
   workflow_dispatch:
 permissions:
   contents: write

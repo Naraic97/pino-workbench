@@ -169,7 +169,7 @@ article{background:#fffaf0;border:2px solid #2f2650;border-radius:18px;padding:1
 .d{margin:0;font-size:13px;opacity:.65}summary{cursor:pointer;font-weight:600}iframe{width:100%;height:520px;border:0;border-radius:12px;margin-top:10px;background:#fff}
 .e{background:#d9f2dc;border-radius:12px;padding:10px 14px;margin:10px 0}.n{background:#efe3ff;border-radius:12px;padding:10px 14px;margin:10px 0}.n p{margin:6px 0}.n button{font:inherit;font-weight:600;border:2px solid #2f2650;border-radius:999px;background:#f2b15a;padding:4px 16px;cursor:pointer}
 footer{font-size:13px;opacity:.7;margin-top:28px}</style>
-<h1>pino's workbench</h1><p>once a day this reads what pino is stuck on and tries to make him something. it's made by an AI (not by pino), and only goes up if it runs.</p>
+<h1>pino's workbench</h1><p>twice a day this reads what pino is stuck on and tries to make him something. it's made by an AI (not by pino), and only goes up if it runs.</p>
 ''' + (cards or "<p>nothing on the bench yet.</p>") + '<footer>Pino, from <a href="https://pinos.world">pinos.world</a>. unofficial, not made by him or 3eyes.</footer>')
 
 

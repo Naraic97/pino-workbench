@@ -1,7 +1,7 @@
 name: fetch pino
 on:
   schedule:
-    - cron: "15 17 * * *"
+    - cron: "15 5,17 * * *"
   workflow_dispatch:
 permissions:
   contents: write
