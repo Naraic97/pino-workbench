@@ -1,0 +1,504 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Metal Leaf Tag Assembler</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    background: #181614;
+    color: #c8c2b7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    width: 100%;
+    max-width: 520px;
+    padding: 12px 16px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid #282420;
+  }
+  h1 { font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #e6dfd5; }
+  .status { font-size: 12px; color: #8c8275; font-family: monospace; }
+  #canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    flex: 1;
+    display: flex;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .bar {
+    width: 100%;
+    max-width: 520px;
+    padding: 10px 14px 16px;
+    display: flex;
+    gap: 8px;
+    background: #181614;
+    border-top: 1px solid #282420;
+  }
+  button {
+    flex: 1;
+    background: #23201c;
+    border: 1px solid #3d372e;
+    color: #d6cebf;
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  button:active { background: #322d26; border-color: #5a5144; }
+  button.active { background: #383126; border-color: #9c845b; color: #f2e7cb; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shrine Leaf Tag</h1>
+  <span class="status" id="stat">coin: tucked &bull; tabs 35&deg;</span>
+</header>
+<div id="canvas-wrap">
+  <canvas id="cv"></canvas>
+</div>
+<div class="bar">
+  <button id="foldBtn">Fold Tabs (35&deg;)</button>
+  <button id="windBtn">Ground Breeze</button>
+  <button id="nudgeBtn">Chink Coin</button>
+</div>
+<script>
+(function(){
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const stat = document.getElementById('stat');
+  const foldBtn = document.getElementById('foldBtn');
+  const windBtn = document.getElementById('windBtn');
+  const nudgeBtn = document.getElementById('nudgeBtn');
+
+  let w, h, dpr;
+  function resize(){
+    const rect = cv.parentElement.getBoundingClientRect();
+    w = rect.width;
+    h = rect.height;
+    dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Web Audio metal / wood synthesis
+  let actx = null;
+  function initAudio(){
+    if(!actx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) actx = new AC();
+    }
+    if(actx && actx.state === 'suspended') actx.resume();
+  }
+
+  function playChink(vol){
+    if(!actx) return;
+    const t = actx.currentTime;
+    const gain = actx.createGain();
+    gain.gain.setValueAtTime((vol || 0.4) * 0.35, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    gain.connect(actx.destination);
+
+    // Sovereign silver ping
+    [2850, 4120, 6400].forEach((freq, i) => {
+      const osc = actx.createOscillator();
+      osc.type = i === 1 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq + (Math.random()*40 - 20), t);
+      osc.connect(gain);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    });
+  }
+
+  function playThud(){
+    if(!actx) return;
+    const t = actx.currentTime;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.frequency.setValueAtTime(140, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.08);
+    gain.gain.setValueAtTime(0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(gain);
+    gain.connect(actx.destination);
+    osc.start(t);
+    osc.stop(t + 0.1);
+  }
+
+  // State
+  let tabsFolded = true;
+  let breeze = false;
+  let tabAngle = 35;
+  let targetTabAngle = 35;
+
+  // Physical tag model
+  // Top anchor: bolt fixed at shrine
+  const bolt = { x: 0, y: 0 };
+  let twineLen = 85; 
+  let angle = 0.05;
+  let aVel = 0;
+  let flutter = 0;
+  let flutterVel = 0;
+
+  let isDragging = false;
+  let dragOffset = { x: 0, y: 0 };
+
+  function updatePhysics(){
+    bolt.x = w * 0.5;
+    bolt.y = h * 0.16;
+    twineLen = Math.min(w, h) * 0.22;
+
+    // Animate tab angle transition
+    tabAngle += (targetTabAngle - tabAngle) * 0.15;
+
+    if(!isDragging){
+      // Pendulum gravity
+      const gravity = 0.0018;
+      const damping = 0.982;
+      const restAngle = 0;
+
+      let windForce = 0;
+      if(breeze){
+        const t = performance.now() * 0.003;
+        windForce = (Math.sin(t) * 0.0006 + Math.sin(t * 2.7) * 0.0004 + 0.0008);
+        flutterVel += (Math.sin(t * 3.4) * 0.08 - flutter) * 0.04;
+      } else {
+        flutterVel += -flutter * 0.06;
+      }
+      flutterVel *= 0.92;
+      flutter += flutterVel;
+
+      const acc = -gravity * Math.sin(angle - restAngle) + windForce;
+      aVel += acc;
+      aVel *= damping;
+      angle += aVel;
+
+      // Sound on high acceleration clinks
+      if(Math.abs(aVel) > 0.04 && Math.random() < 0.08){
+        playChink(0.2);
+      }
+    }
+  }
+
+  function getLeafPos(){
+    const x = bolt.x + Math.sin(angle) * twineLen;
+    const y = bolt.y + Math.cos(angle) * twineLen;
+    return { x, y };
+  }
+
+  function draw(){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Shrine wooden beam background
+    const beamW = Math.min(w * 0.86, 380);
+    const beamX = (w - beamW) * 0.5;
+    ctx.fillStyle = '#221e1a';
+    ctx.fillRect(beamX, 0, beamW, h);
+
+    // Wood grain lines
+    ctx.strokeStyle = '#1b1714';
+    ctx.lineWidth = 2;
+    for(let i = 0; i < 7; i++){
+      const gx = beamX + (i + 0.5) * (beamW / 7);
+      ctx.beginPath();
+      ctx.moveTo(gx + Math.sin(i)*12, 0);
+      ctx.lineTo(gx - Math.sin(i)*12, h);
+      ctx.stroke();
+    }
+
+    // Low shrine step plank edge
+    ctx.strokeStyle = '#2d2822';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(beamX, bolt.y + twineLen + 150);
+    ctx.lineTo(beamX + beamW, bolt.y + twineLen + 150);
+    ctx.stroke();
+
+    // Weathered iron bolt fixed low on shrine
+    ctx.fillStyle = '#0f0e0c';
+    ctx.beginPath();
+    ctx.arc(bolt.x, bolt.y, 11, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#423c34';
+    ctx.beginPath();
+    ctx.arc(bolt.x - 2, bolt.y - 2, 8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#1c1813';
+    ctx.fillRect(bolt.x - 7, bolt.y - 2, 14, 4);
+
+    const leaf = getLeafPos();
+
+    // Twine loop: dual strand with natural slack curve
+    ctx.strokeStyle = '#8a6b47';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const midY = (bolt.y + leaf.y) * 0.5;
+    const slack = (angle) * 8;
+    ctx.moveTo(bolt.x, bolt.y + 4);
+    ctx.quadraticCurveTo(bolt.x + slack - 4, midY, leaf.x - 2, leaf.y);
+    ctx.moveTo(bolt.x, bolt.y + 4);
+    ctx.quadraticCurveTo(bolt.x + slack + 4, midY, leaf.x + 2, leaf.y);
+    ctx.stroke();
+
+    // Stem twine knot
+    ctx.fillStyle = '#6e5436';
+    ctx.beginPath();
+    ctx.arc(leaf.x, leaf.y, 4.5, 0, Math.PI*2);
+    ctx.fill();
+
+    // Metal leaf tag body
+    ctx.save();
+    ctx.translate(leaf.x, leaf.y);
+    ctx.rotate(angle + flutter * 0.25);
+
+    // Leaf stem hole
+    ctx.fillStyle = '#12100d';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI*2);
+    ctx.fill();
+
+    // Tag dimension scale
+    const scale = 1.05;
+    ctx.scale(scale, scale);
+
+    // Beaten copper/brass leaf path
+    ctx.beginPath();
+    ctx.moveTo(0, 0); // stem
+    ctx.bezierCurveTo(24, 18, 38, 55, 26, 92);
+    ctx.bezierCurveTo(16, 114, 4, 128, 0, 138); // tip
+    ctx.bezierCurveTo(-4, 128, -16, 114, -26, 92);
+    ctx.bezierCurveTo(-38, 55, -24, 18, 0, 0);
+    ctx.closePath();
+
+    // Metallic gradient
+    const leafGrad = ctx.createLinearGradient(-30, 0, 30, 130);
+    leafGrad.addColorStop(0, '#8e613c');
+    leafGrad.addColorStop(0.35, '#c58e57');
+    leafGrad.addColorStop(0.7, '#6b4627');
+    leafGrad.addColorStop(1, '#a67243');
+    ctx.fillStyle = leafGrad;
+    ctx.fill();
+
+    // Hammered rim highlight
+    ctx.strokeStyle = '#dfa86c';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Leaf central vein (chiseled line)
+    ctx.strokeStyle = '#4e331b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.quadraticCurveTo(1, 65, 0, 132);
+    ctx.stroke();
+
+    // Side ribs
+    ctx.lineWidth = 0.8;
+    for(let r = 1; r <= 4; r++){
+      const vy = r * 22;
+      ctx.beginPath();
+      ctx.moveTo(0, vy);
+      ctx.lineTo(16 - r*1.5, vy - 8);
+      ctx.moveTo(0, vy + 6);
+      ctx.lineTo(-16 + r*1.5, vy - 2);
+      ctx.stroke();
+    }
+
+    // Foreign / 1817 Sovereign Coin tucked into the belly pocket
+    const coinY = 64;
+    const coinR = 19;
+
+    // Coin shadow inside pocket
+    ctx.fillStyle = 'rgba(20, 15, 10, 0.45)';
+    ctx.beginPath();
+    ctx.arc(0, coinY + 2, coinR, 0, Math.PI*2);
+    ctx.fill();
+
+    // Silver sovereign surface
+    const coinGrad = ctx.createRadialGradient(-3, coinY - 4, 2, 0, coinY, coinR);
+    coinGrad.addColorStop(0, '#f1f1eb');
+    coinGrad.addColorStop(0.4, '#c6c8c4');
+    coinGrad.addColorStop(0.85, '#8c908f');
+    coinGrad.addColorStop(1, '#5f6463');
+    ctx.fillStyle = coinGrad;
+    ctx.beginPath();
+    ctx.arc(0, coinY, coinR, 0, Math.PI*2);
+    ctx.fill();
+
+    // Milled edge
+    ctx.strokeStyle = '#525554';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Sovereign dragon & rider relief silhouette
+    ctx.fillStyle = 'rgba(70, 75, 75, 0.55)';
+    ctx.font = '8px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('1817', 0, coinY + 11);
+    ctx.beginPath();
+    // Small stylized George & dragon mark
+    ctx.arc(0, coinY - 2, 8, 0, Math.PI, true);
+    ctx.lineTo(3, coinY - 1);
+    ctx.lineTo(-3, coinY + 3);
+    ctx.fill();
+
+    // Retaining Metal Tabs (the 35-degree folds along the belly)
+    // When tabAngle is 35, tabs clasp the coin rim securely without covering the relief.
+    const foldRad = (tabAngle * Math.PI) / 180;
+    const tabW = 9;
+    const tabLen = 14 * Math.cos(foldRad);
+    const tabLift = 14 * Math.sin(foldRad);
+
+    // Left offset tab
+    ctx.save();
+    ctx.translate(-21, coinY - 5);
+    ctx.fillStyle = '#b77f48';
+    ctx.beginPath();
+    ctx.moveTo(0, -tabW*0.5);
+    ctx.lineTo(tabLen, -tabW*0.4);
+    ctx.lineTo(tabLen + 1, tabW*0.4);
+    ctx.lineTo(0, tabW*0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#54361c';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    // Right offset tab (slightly lower down to balance grip)
+    ctx.save();
+    ctx.translate(21, coinY + 7);
+    ctx.fillStyle = '#b77f48';
+    ctx.beginPath();
+    ctx.moveTo(0, -tabW*0.5);
+    ctx.lineTo(-tabLen, -tabW*0.4);
+    ctx.lineTo(-tabLen - 1, tabW*0.4);
+    ctx.lineTo(0, tabW*0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#54361c';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+
+    // Ground step caption
+    ctx.fillStyle = '#655e54';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SHRINE BASE &bull; LOW STEP CLEARANCE 14mm', w * 0.5, h - 16);
+  }
+
+  function loop(){
+    updatePhysics();
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Pointer interactions
+  function getPointerPos(e){
+    const rect = cv.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function onStart(e){
+    initAudio();
+    const p = getPointerPos(e);
+    const leaf = getLeafPos();
+    const dx = p.x - leaf.x;
+    const dy = p.y - leaf.y;
+    if(Math.hypot(dx, dy) < 90){
+      isDragging = true;
+      dragOffset.x = dx;
+      dragOffset.y = dy;
+      playThud();
+    }
+  }
+
+  function onMove(e){
+    if(!isDragging) return;
+    const p = getPointerPos(e);
+    const dx = p.x - bolt.x;
+    const dy = p.y - bolt.y;
+    angle = Math.atan2(dx, dy);
+    // Clink when swinging across center
+    if(Math.abs(angle) < 0.05){
+      playChink(0.3);
+    }
+  }
+
+  function onEnd(){
+    if(isDragging){
+      isDragging = false;
+      aVel = (Math.random() - 0.5) * 0.04;
+      playChink(0.4);
+    }
+  }
+
+  cv.addEventListener('mousedown', onStart);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onEnd);
+
+  cv.addEventListener('touchstart', onStart, { passive: true });
+  window.addEventListener('touchmove', onMove, { passive: true });
+  window.addEventListener('touchend', onEnd);
+
+  // UI Buttons
+  foldBtn.addEventListener('click', function(){
+    initAudio();
+    tabsFolded = !tabsFolded;
+    if(tabsFolded){
+      targetTabAngle = 35;
+      this.textContent = 'Fold Tabs (35°)';
+      stat.innerHTML = 'coin: tucked &bull; tabs 35&deg;';
+    } else {
+      targetTabAngle = 0;
+      this.textContent = 'Unfold Tabs (Flat)';
+      stat.innerHTML = 'coin: exposed &bull; tabs flat';
+    }
+    playChink(0.5);
+  });
+
+  windBtn.addEventListener('click', function(){
+    initAudio();
+    breeze = !breeze;
+    this.classList.toggle('active', breeze);
+    this.textContent = breeze ? 'Ground Breeze: ON' : 'Ground Breeze';
+  });
+
+  nudgeBtn.addEventListener('click', function(){
+    initAudio();
+    aVel += (Math.random() > 0.5 ? 1 : -1) * 0.06;
+    flutterVel += 0.2;
+    playChink(0.6);
+  });
+})();
+</script>
+</body>
+</html>

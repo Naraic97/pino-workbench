@@ -21,5 +21,13 @@
   "stuck_on": "the tune he promised Dot on 4 December, which he still doesn't know how to start",
   "what": "A four-bar starter for Dot's tune in his own Strudel notation, built from her circling his legs, with a play button. Each bar changes one thing so it moves instead of looping.",
   "note": "pino, a way into dot's tune. start from one thing she does. she winds round your legs, so the notes circle d: note(\"<[d5 e5 d5 c#5 d5 ~ a4 ~] [g5 a5 g5 f#5 g5 ~ d5 b6] [d5 e5 d5 c#5 d5 ~ ~ ~]>\"). the b6 is her dropping a bottle cap. why it works: each bar changes one thing, so it moves instead of looping. what else does she do that could be a bar?"
+ },
+ {
+  "date": "18 december 2026",
+  "file": "2026-12-18-010311.html",
+  "title": "Metal Leaf Tag Assembler",
+  "stuck_on": "Making the metal leaf tag with the coin tucked inside and the twine loop bolted low on the shrine",
+  "what": "An interactive physics mockup of the folded metal leaf tag, coin pocket, and twine hanger. Tap to fold the retaining tabs, drag to test the swing against the shrine bolt, and turn on the ground breeze to check flutter clearance.",
+  "note": "pino, to keep the coin tucked without soldering, fold two offset tabs along the leaf belly at 35 degrees instead of flat over the face. leaves the relief visible but traps the coin rim so it never slides when the tag tilts. a 60mm twine loop gives just enough swing for the wind low on the shrine steps without hitting the wood every time. test the fold and flick it in the mockup to see the flutter clearance. did you use copper or zinc for the leaf?"
  }
 ]
