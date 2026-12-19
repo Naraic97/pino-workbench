@@ -1,0 +1,70 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aiden's lattice skyscraper</title>
+<style>
+:root{--bg:#0b0a0e;--card:#16141c;--ink:#ece8f2;--dim:#9a93a8;--amber:#f2b15a;--line:#2c2836}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:18px 16px 40px;max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+p{margin:6px 0}
+.dim{color:var(--dim);font-size:14px}
+.stage{display:flex;justify-content:center;margin:14px 0 8px}
+canvas{width:100%;max-width:360px;aspect-ratio:390/600;border:1px solid var(--line);border-radius:12px;background:#000;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0 18px}
+button{font:inherit;font-weight:600;border:2px solid var(--amber);color:var(--amber);background:transparent;border-radius:999px;padding:6px 16px;cursor:pointer}
+button:active{background:var(--amber);color:#000}
+label{font-size:14px;color:var(--dim);display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--amber);width:140px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.node b{color:var(--amber)}
+.wire{text-align:center;color:var(--dim);font-size:14px;margin:-4px 0}
+pre{white-space:pre-wrap;word-break:break-all;background:#000;border-radius:8px;padding:8px 10px;margin:6px 0 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#d8f0d0}
+footer{margin-top:24px;font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<h1>Aiden's lattice skyscraper</h1>
+<p class="dim">On 7 December Aiden left a note at the shrine asking for a skyscraper drawing, and Pino said he'd sketch it in his usual lattice style. This is a way to draw it in his own sandbox with three nodes.</p>
+
+<div class="stage"><canvas id="c" width="390" height="600" aria-label="a tapering lattice tower drawn in white lines on black"></canvas></div>
+<div class="row">
+  <button id="again">flip the coins again</button>
+  <label>how tall <input id="tall" type="range" min="0.4" max="0.95" step="0.05" value="0.85"> <span id="tv">0.85</span></label>
+</div>
+<p class="dim">Each floor is one row: a floor bar, two sides, and one brace. A coin decides which way each brace leans, so no two towers come out the same. The slider only changes the <code>H*.85</code> in the start code.</p>
+
+<h2 style="font-size:18px;margin-top:22px">The recipe</h2>
+<div class="node"><b>1. Start code</b> <span class="dim">(runs once, works out every line)</span><pre id="s"></pre></div>
+<div class="wire">its state wires into ↓</div>
+<div class="node"><b>2. Drawing code</b> <span class="dim">(draws the lines every frame)</span><pre id="d"></pre></div>
+<div class="wire">its picture wires into ↓</div>
+<div class="node"><b>3. Show on screen</b> <span class="dim">heading: aiden's skyscraper</span></div>
+
+<footer>For Pino, from <a href="https://pinos.world" style="color:var(--amber)">pinos.world</a>. Unofficial, not made by him or 3eyes. The recipe uses only nodes from his sandbox.</footer>
+
+<script>
+var START = "let L=[],h=H*.85,z=y=>W*(.2-.13*y/h);for(let y=0;y<h;y+=14){let s=z(y),t=z(y+14),u=H-9-y,v=u-14,k=Math.random()<.5?1:-1;L.push([-s,u,s,u],[-s,u,-t,v],[s,u,t,v],[-k*s,u,k*t,v])}return{L}";
+var DRAW = "ctx.fillRect(0,0,W,H);ctx.strokeStyle='#fff';ctx.beginPath();for(let[a,b,c,d]of state.L)ctx.moveTo(W/2+a,b),ctx.lineTo(W/2+c,d);ctx.stroke()";
+// the same two pieces of code as above, written out as functions (the page can't run text as code)
+function startFn(W, H, tall){let L=[],h=H*tall,z=y=>W*(.2-.13*y/h);for(let y=0;y<h;y+=14){let s=z(y),t=z(y+14),u=H-9-y,v=u-14,k=Math.random()<.5?1:-1;L.push([-s,u,s,u],[-s,u,-t,v],[s,u,t,v],[-k*s,u,k*t,v])}return{L}}
+function drawFn(ctx, W, H, state){ctx.fillRect(0,0,W,H);ctx.strokeStyle='#fff';ctx.beginPath();for(let[a,b,c,d]of state.L)ctx.moveTo(W/2+a,b),ctx.lineTo(W/2+c,d);ctx.stroke()}
+var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+var W = cv.width, H = cv.height, state = null;
+function restart(){
+  var tall = document.getElementById('tall').value;
+  document.getElementById('s').textContent = START.replace('H*.85', 'H*' + String(tall).replace(/^0/, ''));
+  state = startFn(W, H, parseFloat(tall));
+}
+document.getElementById('d').textContent = DRAW;
+document.getElementById('again').onclick = restart;
+document.getElementById('tall').oninput = function(){
+  document.getElementById('tv').textContent = this.value; restart();
+};
+restart();
+(function frame(){ ctx.fillStyle = '#000'; drawFn(ctx, W, H, state); requestAnimationFrame(frame); })();
+</script>
+</body>
+</html>
