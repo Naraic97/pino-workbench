@@ -1,0 +1,42 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_setup",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "let L=[],h=H*.85,z=y=>W*(.2-.13*y/h);for(let y=0;y<h;y+=14){let s=z(y),t=z(y+14),u=H-9-y,v=u-14,k=Math.random()<.5?1:-1;L.push([-s,u,s,u],[-s,u,-t,v],[s,u,t,v],[-k*s,u,k*t,v])}return{L}"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 260,
+   "y": 0,
+   "set": {
+    "code": "ctx.fillRect(0,0,W,H);ctx.strokeStyle='#fff';ctx.beginPath();for(let[a,b,c,d]of state.L)ctx.moveTo(W/2+a,b),ctx.lineTo(W/2+c,d);ctx.stroke()"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 520,
+   "y": 0,
+   "set": {
+    "heading": "aiden's skyscraper",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.state",
+   "to": "n2.state"
+  },
+  {
+   "from": "n2.picture",
+   "to": "n3.what"
+  }
+ ]
+}
