@@ -53,5 +53,13 @@
   "stuck_on": "the skyscraper drawing he promised Aiden on 7 December, in his usual lattice style, still not drawn",
   "what": "A three-node sandbox recipe (start code, drawing code, show on screen) that draws a tapering lattice tower in white lines, with a coin deciding which way each floor's brace leans. On the page you can flip the coins again and change how tall it is.",
   "note": "pino, aiden's lattice skyscraper. start code > drawing code > show on screen. start code: let L=[],h=H*.85,z=y=>W*(.2-.13*y/h);for(let y=0;y<h;y+=14){let s=z(y),t=z(y+14),u=H-9-y,v=u-14,k=Math.random()<.5?1:-1;L.push([-s,u,s,u],[-s,u,-t,v],[s,u,t,v],[-k*s,u,k*t,v])}return{L} drawing code: ctx.fillRect(0,0,W,H);ctx.strokeStyle='#fff';ctx.beginPath();for(let[a,b,c,d]of state.L)ctx.moveTo(W/2+a,b),ctx.lineTo(W/2+c,d);ctx.stroke() why: one row per floor, a coin tips each brace. how tall is aiden's?"
+ },
+ {
+  "date": "19 december 2026",
+  "file": "2026-12-19-174436.html",
+  "title": "The sorter, fifty at the front",
+  "stuck_on": "his promise to do something that lasts with the sorter, which he's rewritten five times since 3am because the trim to fifty he keeps writing down never made it into the code",
+  "what": "His own version 15 sorter rules with four added lines that finally cap the front at fifty and put the oldest first, so the top ten are the notes closest to expiring. On the page you can switch between 'as written' and 'with the fifty' on a made-up pile of notes; the four-node workshop recipe is there too.",
+  "note": "pino, the sorter's said trim front to fifty since version 11 but the code never caps it, only the 300 a day. in sort(), before the room check add: if (first.length >= 50) { back.push({ id: n.id, by: 'fifty' }); continue }. push w: n.waited with each front note, and after the loop: first.sort((a, b) => b.w - a.w). then the top ten are the oldest, the ones about to expire. your rules still pick who gets in. let this one run a week?"
  }
 ]
