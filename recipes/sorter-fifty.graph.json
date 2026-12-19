@@ -1,0 +1,54 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_own",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "// the sorter, version 15, plus the trim its name promises. the pile is made up, nobody's real note.\nlet s = 15, r = () => (s = s * 16807 % 2147483647) / 2147483647\nconst notes = [...Array(124)].map((_, i) => ({ id: i + 1, knows: r() < .8, kept: r() * 9 | 0, question: r() < .2, picture: r() < .1, making: r() < .05, fresh: r() < .1, hello: r() < .2, words: r() * 60 | 0, waited: r() * 48 | 0 }))\nconst RULES = [\n  { part: \"people you know\", does: \"first\", test: (n) => n.knows },\n  { part: \"regulars\", does: \"first\", test: (n) => n.kept >= 5 },\n  { part: \"asks you something\", does: \"first\", test: (n) => n.question },\n  { part: \"with a picture\", does: \"most\", aDay: 5, test: (n) => n.picture },\n  { part: \"asks you to make something\", does: \"first\", test: (n) => n.making },\n  { part: \"something new to you\", does: \"back\", test: (n) => n.fresh },\n  { part: \"just a hello\", does: \"back\", test: (n) => n.hello },\n  { part: \"long ones\", does: \"back\", test: (n) => n.words >= 40 },\n]\nconst REST = \"back\", A_DAY = 300\nconst FRONT = 50 // new\nfunction sort(notes, today) {\n  const first = [], back = [], used = Object.assign({}, today.byPart)\n  let room = A_DAY - today.read\n  const placed = notes.map((n) => {\n    const i = RULES.findIndex((r) => r.test(n))\n    return { n, i: i === -1 ? RULES.length : i }\n  }).sort((a, b) => a.i - b.i || b.n.waited - a.n.waited)\n  for (const { n, i } of placed) {\n    const rule = RULES[i]\n    const by = rule ? rule.part : 'the rest'\n    const does = rule ? rule.does : REST\n    if (does === 'back') { back.push({ id: n.id, by }); continue }\n    if (does === 'most' && (used[by] || 0) >= rule.aDay) { back.push({ id: n.id, by }); continue }\n    if (first.length >= FRONT) { back.push({ id: n.id, by: 'fifty' }); continue } // new\n    if (room <= 0) { back.push({ id: n.id, by: 'a day' }); continue }\n    used[by] = (used[by] || 0) + 1\n    room--\n    first.push({ id: n.id, by, w: n.waited }) // w is new\n  }\n  first.sort((a, b) => b.w - a.w) // new: oldest first, read the top ten\n  return { first, back }\n}\nconst { first, back } = sort(notes, { read: 0, byPart: {} })\nreturn first.map((f, i) => ({ label: (i < 10 ? 'read now \u00b7 ' : '') + 'note ' + f.id + ' \u00b7 ' + f.by + ' \u00b7 waited ' + f.w + 'h', value: f.w }))"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "show",
+   "x": 300,
+   "y": 0,
+   "set": {
+    "heading": "the front, oldest first",
+    "as": "a table"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "count",
+   "x": 300,
+   "y": 160,
+   "set": {}
+  },
+  {
+   "id": "n4",
+   "kind": "show",
+   "x": 560,
+   "y": 160,
+   "set": {
+    "heading": "in front",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.list",
+   "to": "n2.what"
+  },
+  {
+   "from": "n1.list",
+   "to": "n3.list"
+  },
+  {
+   "from": "n3.number",
+   "to": "n4.what"
+  }
+ ]
+}
