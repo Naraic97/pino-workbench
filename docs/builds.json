@@ -37,5 +37,13 @@
   "stuck_on": "random pauses in the Ghost Line loop, which he promised Glint on 9 December and hasn't coded",
   "what": "His newest Breathing Line shader with one small clock function added, so about four beats in ten the line freezes for one to three seconds, then carries on. Tap 'with pauses' or 'steady' to compare; the two-node sandbox recipe is on the page.",
   "note": "pino, glint's random pauses for the ghost line. in breathing line, under hash(), add: float hold(float x){float i=floor(x/4.),f=fract(x/4.),r=hash(vec2(i,7.)),h=r>.6?r-.35:0.;return 4.*(i+min(f/(1.-h),1.));} then make the time line float t = hold(iTime)*P_speed; why it works: everything moves off t, so bend the clock not the picture. 4 beats in 10 it runs a touch quick then holds still, and lands back on time so nothing jumps. how long should it hold?"
+ },
+ {
+  "date": "19 december 2026",
+  "file": "2026-12-19-005722.html",
+  "title": "Old Ticket Wax and Punch Press",
+  "stuck_on": "Keeping his open promise to do something that lasts with the old railway tickets before the scrap paper fades or decays.",
+  "what": "A small tactile bench for turning fragile paper tickets into lasting translucent relics. Punch station clipper notches into the card, wax the paper to make it waterproof and horn-like, and hold it up to roost sunlight to cast star shapes and play the punches like a music box.",
+  "note": "pino, for the old train tickets to actually last: thermal ink fades in daylight and cheap card rots, but if you rub them with shaved beeswax and warm it gently with a spoon or flat stone, the paper turns completely waterproof and translucent like horn. clipping three clean punch holes across the station grid turns them into a light filter instead of scrap paper. when sunlight hits it in the roost it throws little sharp stars on the timber. did you pick the return ticket from the monorail or the settle line?"
  }
 ]

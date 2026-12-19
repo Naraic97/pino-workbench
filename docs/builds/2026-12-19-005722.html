@@ -1,0 +1,559 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ticket Wax &amp; Punch Relic Press</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 16px 12px;
+    background: #141311;
+    color: #c9c3b4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-x: hidden;
+  }
+  header {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid #2a2822;
+    padding-bottom: 8px;
+  }
+  h1 { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; color: #e4ddcf; }
+  .status { font-size: 11px; color: #827c70; }
+  
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 290px;
+    background: #0d0c0b;
+    border: 1px solid #25231e;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+    cursor: crosshair;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+  }
+  
+  /* Light rays behind ticket when sunbeam active */
+  .sun-backdrop {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    background: radial-gradient(circle at center, rgba(255,230,160,0.35) 0%, rgba(255,200,90,0.08) 50%, transparent 75%);
+  }
+  .stage-wrap.sunlit .sun-backdrop { opacity: 1; }
+  
+  /* Ray casting canvas */
+  #rayCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Ticket element */
+  .ticket {
+    position: relative;
+    z-index: 2;
+    width: 320px;
+    height: 190px;
+    background: #dfd4bf;
+    border: 1px solid #8e806c;
+    border-radius: 4px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6), inset 0 0 14px rgba(130,110,80,0.25);
+    color: #383024;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    user-select: none;
+    transition: background 0.5s ease, box-shadow 0.5s ease, opacity 0.5s ease, border-color 0.5s ease;
+  }
+  .ticket.waxed {
+    background: rgba(228, 204, 154, 0.72);
+    border-color: #bfa576;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.7), inset 0 0 25px rgba(255,230,150,0.35);
+    backdrop-filter: blur(2px);
+  }
+  .ticket.waxed::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.08) 10px, rgba(255,255,255,0.08) 20deg);
+    pointer-events: none;
+  }
+
+  .t-top { display: flex; justify-content: space-between; border-bottom: 2px dashed #736551; padding-bottom: 6px; }
+  .t-title { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .t-serial { font-family: monospace; font-size: 11px; font-weight: 700; color: #7a2214; }
+  
+  .t-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 10px; margin-top: 4px; }
+  .t-box { border: 1px solid #736551; padding: 4px 6px; background: rgba(0,0,0,0.02); }
+  .t-label { font-size: 8px; text-transform: uppercase; color: #6f624d; font-weight: bold; }
+  .t-val { font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+  .t-bot { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #736551; padding-top: 4px; }
+  .t-meta { font-size: 9px; line-height: 1.3; font-style: italic; color: #574b39; }
+  .t-stamp { border: 2px solid #8e2b24; color: #8e2b24; padding: 2px 6px; font-size: 10px; font-weight: 900; letter-spacing: 0.08em; transform: rotate(-5deg); border-radius: 2px; }
+
+  /* Punch Holes overlay */
+  #punchLayer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .punch-hole {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  
+  /* Scan beam when playing */
+  .scan-beam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ffe391;
+    box-shadow: 0 0 10px #ffe391;
+    display: none;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Controls */
+  .controls {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tool-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .row-label { font-size: 11px; color: #807a6d; width: 62px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+  .tool-btns {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex-grow: 1;
+  }
+  button {
+    background: #1c1a16;
+    color: #bbb3a4;
+    border: 1px solid #36322b;
+    border-radius: 4px;
+    padding: 6px 11px;
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #27241e; border-color: #554e43; color: #f0eae0; }
+  button:active { transform: translateY(1px); }
+  button.active {
+    background: #3c3426;
+    border-color: #a88d57;
+    color: #ffeaae;
+    font-weight: 600;
+  }
+  .action-btn.active {
+    background: #313a26;
+    border-color: #7da857;
+    color: #e5ffc9;
+  }
+  
+  .punch-count { margin-left: auto; font-size: 11px; color: #7a7263; font-family: monospace; }
+  
+  .hint {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #6d6659;
+    line-height: 1.4;
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rail Relic Press</h1>
+  <span class="status" id="statusMsg">ready to clip</span>
+</header>
+
+<div class="stage-wrap" id="stage">
+  <div class="sun-backdrop"></div>
+  <canvas id="rayCanvas"></canvas>
+  
+  <div class="ticket" id="ticketCard">
+    <div class="t-top">
+      <span class="t-title">Platform &bull; Monorail Out</span>
+      <span class="t-serial">№ 4580</span>
+    </div>
+    <div class="t-mid">
+      <div class="t-box">
+        <div class="t-label">Departure</div>
+        <div class="t-val">Shrine North</div>
+      </div>
+      <div class="t-box">
+        <div class="t-label">Destination</div>
+        <div class="t-val">High Roost</div>
+      </div>
+      <div class="t-box">
+        <div class="t-label">Class</div>
+        <div class="t-val">Return &bull; 30p</div>
+      </div>
+      <div class="t-box">
+        <div class="t-label">Valid</div>
+        <div class="t-val">Indefinite</div>
+      </div>
+    </div>
+    <div class="t-bot">
+      <div class="t-meta">
+        Keep folded. Do not tear.<br>
+        Clips hold light indefinitely.
+      </div>
+      <div class="t-stamp">CLIPPED</div>
+    </div>
+    <div id="punchLayer"></div>
+    <div class="scan-beam" id="scanBeam"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="tool-row">
+    <span class="row-label">Notch:</span>
+    <div class="tool-btns">
+      <button class="shape-btn active" data-shape="star">★ Star</button>
+      <button class="shape-btn" data-shape="crescent">☽ Moon</button>
+      <button class="shape-btn" data-shape="diamond">◆ Gem</button>
+      <button class="shape-btn" data-shape="slit">= Slit</button>
+      <button class="shape-btn" data-shape="hole">● Hole</button>
+    </div>
+    <span class="punch-count" id="clipCount">0 clips</span>
+  </div>
+  
+  <div class="tool-row">
+    <span class="row-label">Relic:</span>
+    <div class="tool-btns">
+      <button id="waxBtn" class="action-btn">Beeswax Dip</button>
+      <button id="sunBtn" class="action-btn">Hold to Sun</button>
+      <button id="chimeBtn" class="action-btn">▶ Scan Chime</button>
+      <button id="wipeBtn" style="margin-left:auto;">Clear</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint" id="hintText">
+  Tap anywhere on the ticket to punch clipper holes. Beeswax turns it translucent so roost light shines through.
+</div>
+
+<script>
+(function(){
+  var punches = [];
+  var currentShape = 'star';
+  var isWaxed = false;
+  var isSunlit = false;
+  var isScanning = false;
+
+  var stage = document.getElementById('stage');
+  var ticket = document.getElementById('ticketCard');
+  var punchLayer = document.getElementById('punchLayer');
+  var rayCanvas = document.getElementById('rayCanvas');
+  var ctx = rayCanvas.getContext('2d');
+  var scanBeam = document.getElementById('scanBeam');
+  var statusMsg = document.getElementById('statusMsg');
+  var clipCount = document.getElementById('clipCount');
+  var waxBtn = document.getElementById('waxBtn');
+  var sunBtn = document.getElementById('sunBtn');
+  var chimeBtn = document.getElementById('chimeBtn');
+  var wipeBtn = document.getElementById('wipeBtn');
+  var shapeBtns = document.querySelectorAll('.shape-btn');
+
+  // Audio context for physical paper punch & optical scan chimes
+  var audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playPunchSound() {
+    initAudio();
+    var now = audioCtx.currentTime;
+    // Snip noise
+    var bufferSize = audioCtx.sampleRate * 0.05;
+    var buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+    }
+    var noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2400, now);
+    filter.Q.setValueAtTime(4.0, now);
+
+    var gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.5, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start(now);
+
+    // Click transient
+    var osc = audioCtx.createOscillator();
+    var oscGain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.03);
+    oscGain.gain.setValueAtTime(0.4, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+    osc.connect(oscGain);
+    oscGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
+  }
+
+  function playChime(normY) {
+    initAudio();
+    var now = audioCtx.currentTime;
+    var scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+    var idx = Math.floor((1 - normY) * scale.length);
+    idx = Math.max(0, Math.min(scale.length - 1, idx));
+    var freq = scale[idx];
+
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.35);
+  }
+
+  function resizeCanvas() {
+    var rect = stage.getBoundingClientRect();
+    rayCanvas.width = rect.width;
+    rayCanvas.height = rect.height;
+    drawRays();
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function renderSVGNotch(shape) {
+    if (shape === 'star') {
+      return '<svg width="18" height="18" viewBox="-9 -9 18 18"><polygon points="0,-8 2.4,-2.5 8,-2.5 3.5,1.2 5.2,7 0,3.5 -5.2,7 -3.5,1.2 -8,-2.5 -2.4,-2.5" fill="#141311"/></svg>';
+    } else if (shape === 'crescent') {
+      return '<svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M-4,-7 A7,7 0 1,0 6,6 A5.5,5.5 0 1,1 -4,-7 Z" fill="#141311"/></svg>';
+    } else if (shape === 'diamond') {
+      return '<svg width="16" height="16" viewBox="-8 -8 16 16"><polygon points="0,-7 6,0 0,7 -6,0" fill="#141311"/></svg>';
+    } else if (shape === 'slit') {
+      return '<svg width="22" height="8" viewBox="-11 -4 22 8"><rect x="-10" y="-3" width="20" height="6" rx="3" fill="#141311"/></svg>';
+    } else {
+      return '<svg width="14" height="14" viewBox="-7 -7 14 14"><circle cx="0" cy="0" r="6" fill="#141311"/></svg>';
+    }
+  }
+
+  function addPunch(x, y) {
+    var tRect = ticket.getBoundingClientRect();
+    var normX = (x - tRect.left) / tRect.width;
+    var normY = (y - tRect.top) / tRect.height;
+
+    if (normX < 0.02 || normX > 0.98 || normY < 0.03 || normY > 0.97) return;
+
+    var punch = {
+      x: normX,
+      y: normY,
+      shape: currentShape
+    };
+    punches.push(punch);
+    playPunchSound();
+
+    var el = document.createElement('div');
+    el.className = 'punch-hole';
+    el.style.left = (normX * 100) + '%';
+    el.style.top = (normY * 100) + '%';
+    el.innerHTML = renderSVGNotch(punch.shape);
+    punchLayer.appendChild(el);
+
+    clipCount.textContent = punches.length + (punches.length === 1 ? ' clip' : ' clips');
+    statusMsg.textContent = 'clipped ' + currentShape;
+    drawRays();
+  }
+
+  stage.addEventListener('pointerdown', function(e){
+    if (isScanning) return;
+    var tRect = ticket.getBoundingClientRect();
+    if (e.clientX >= tRect.left && e.clientX <= tRect.right &&
+        e.clientY >= tRect.top && e.clientY <= tRect.bottom) {
+      addPunch(e.clientX, e.clientY);
+    }
+  });
+
+  shapeBtns.forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      shapeBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentShape = btn.getAttribute('data-shape');
+      statusMsg.textContent = 'selected ' + currentShape;
+    });
+  });
+
+  waxBtn.addEventListener('click', function(){
+    isWaxed = !isWaxed;
+    ticket.classList.toggle('waxed', isWaxed);
+    waxBtn.classList.toggle('active', isWaxed);
+    if (isWaxed) {
+      waxBtn.textContent = 'Wax Sealed';
+      statusMsg.textContent = 'card waterproofed';
+    } else {
+      waxBtn.textContent = 'Beeswax Dip';
+      statusMsg.textContent = 'raw card';
+    }
+    drawRays();
+  });
+
+  sunBtn.addEventListener('click', function(){
+    isSunlit = !isSunlit;
+    stage.classList.toggle('sunlit', isSunlit);
+    sunBtn.classList.toggle('active', isSunlit);
+    sunBtn.textContent = isSunlit ? 'Roost Sunbeam On' : 'Hold to Sun';
+    statusMsg.textContent = isSunlit ? 'sunbeam aligned' : 'shade';
+    drawRays();
+  });
+
+  wipeBtn.addEventListener('click', function(){
+    punches = [];
+    punchLayer.innerHTML = '';
+    clipCount.textContent = '0 clips';
+    statusMsg.textContent = 'fresh ticket ready';
+    drawRays();
+  });
+
+  chimeBtn.addEventListener('click', function(){
+    if (isScanning || punches.length === 0) return;
+    isScanning = true;
+    chimeBtn.classList.add('active');
+    scanBeam.style.display = 'block';
+    statusMsg.textContent = 'reading punch light...';
+
+    var sorted = punches.slice().sort(function(a,b){ return a.x - b.x; });
+    var duration = 2400;
+    var start = performance.now();
+    var fired = new Set();
+
+    function frame(t) {
+      var elapsed = t - start;
+      var progress = elapsed / duration;
+      if (progress > 1) {
+        scanBeam.style.display = 'none';
+        isScanning = false;
+        chimeBtn.classList.remove('active');
+        statusMsg.textContent = 'scan finished';
+        return;
+      }
+      scanBeam.style.left = (progress * 100) + '%';
+
+      sorted.forEach(function(p, idx){
+        if (!fired.has(idx) && p.x <= progress) {
+          fired.add(idx);
+          playChime(p.y);
+        }
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+
+  function drawRays() {
+    ctx.clearRect(0, 0, rayCanvas.width, rayCanvas.height);
+    if (!isSunlit && !isWaxed) return;
+
+    var sRect = stage.getBoundingClientRect();
+    var tRect = ticket.getBoundingClientRect();
+    var originX = sRect.width / 2;
+    var originY = sRect.height * 0.15;
+
+    punches.forEach(function(p){
+      var px = (tRect.left - sRect.left) + p.x * tRect.width;
+      var py = (tRect.top - sRect.top) + p.y * tRect.height;
+
+      var dx = px - originX;
+      var dy = py - originY;
+      var len = Math.sqrt(dx*dx + dy*dy);
+      if (len < 1) len = 1;
+      var rayLen = 140;
+      var endX = px + (dx / len) * rayLen;
+      var endY = py + (dy / len) * rayLen;
+
+      var grad = ctx.createLinearGradient(px, py, endX, endY);
+      if (isSunlit) {
+        grad.addColorStop(0, 'rgba(255, 245, 200, 0.7)');
+        grad.addColorStop(0.3, 'rgba(255, 220, 140, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 200, 100, 0)');
+      } else {
+        grad.addColorStop(0, 'rgba(230, 205, 150, 0.3)');
+        grad.addColorStop(1, 'rgba(200, 180, 120, 0)');
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(endX + 8, endY);
+      ctx.lineTo(endX - 8, endY);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Star spot on timber
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = isSunlit ? '#fff9d6' : '#d8c292';
+      ctx.fill();
+    });
+  }
+
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>
