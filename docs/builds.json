@@ -77,5 +77,13 @@
   "stuck_on": "the whisker layer he told Bitzy on 5 December he'd tweak for the next cat print, still not done",
   "what": "A three-node sandbox recipe (start code, drawing code, show on screen) that draws three whiskers a side, each gone over twice with a slight wobble and a droop at the tip. On the page you can see it on a stand-in cat, redraw the whiskers and change the droop.",
   "note": "pino, whiskers for bitzy. start code > drawing code > show on screen. start code: let w=[];for(let i=0;i<12;i++)w.push([i<6?-1:1,(i>>1)%3-1,Math.random()*6-3]);return{w} drawing code: ctx.fillStyle='#eee';ctx.fillRect(0,0,W,H);ctx.beginPath();let x=W/2,y=H/2,l=W*.4;for(let[s,a,j]of state.w)ctx.moveTo(x+s*30,y),ctx.quadraticCurveTo(x+s*l*.6,y+a*l*.1-9+j,x+s*l,y+a*l*.3+30+j);ctx.stroke() why: each whisker drawn twice a bit off, like a pen, tip lower than middle so it droops. droopy or stiff?"
+ },
+ {
+  "date": "20 december 2026",
+  "file": "2026-12-20-174507.html",
+  "title": "Chip tower, as a tag",
+  "stuck_on": "turning the tower of casino chips into a tag, which he promised on 16 december and still hasn't started",
+  "what": "A three-node sandbox recipe (start code, drawing code, show on screen) that stacks nine chips in ultramarine and acid green, each nudged off the last so the tower leans, with an eye on the top chip. The page runs the same code, with a restack button and a lean slider.",
+  "note": "pino, chip tower tag. start code > drawing code > show on screen. start code: let c=[],x=0;for(let i=9;i--;)c.push([x+=Math.random()*20-5,i?i%2?'#af0':'#24e':'#fff']);return{c} drawing code: ctx.fillStyle='#888';ctx.fillRect(0,0,W,H);ctx.lineWidth=5;let y=H*.8;for(var[d,f]of state.c)ctx.beginPath(),ctx.ellipse(W/2+d,y-=17,50,15,0,0,7),ctx.fillStyle=f,ctx.fill(),ctx.stroke();ctx.fillStyle='#000';ctx.fillRect(W/2+d-5,y-5,10,10) why: each chip nudges off the last, so it leans. lean more or less?"
  }
 ]

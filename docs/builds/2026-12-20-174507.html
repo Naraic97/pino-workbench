@@ -1,0 +1,97 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chip tower tag</title>
+<style>
+:root{--bg:#f7e6d2;--ink:#2f2650;--card:#fffaf0;--wall:#888;--blue:#24e;--green:#af0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{margin:0 0 16px;opacity:.75;font-size:14px}
+.stage{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:12px;text-align:center}
+canvas{width:100%;max-width:340px;aspect-ratio:1;border-radius:10px;display:block;margin:0 auto}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-weight:600;border:2px solid var(--ink);border-radius:999px;background:#f2b15a;color:var(--ink);padding:6px 16px;cursor:pointer}
+label{font-size:14px}
+input[type=range]{width:150px;vertical-align:middle}
+h2{font-size:18px;margin:22px 0 8px}
+ol{padding-left:0;list-style:none;margin:0}
+.node{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin:0 0 6px}
+.node b{display:inline-block;background:var(--ink);color:var(--card);border-radius:6px;padding:0 8px;font-size:14px}
+.wire{text-align:center;font-size:13px;margin:0 0 6px;opacity:.8}
+code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+pre{white-space:pre-wrap;word-break:break-all;background:#f3ecff;border-radius:8px;padding:8px;margin:8px 0 0}
+.hl{background:#ffe08a;border-radius:3px}
+.why{background:#d9f2dc;border-radius:12px;padding:10px 14px}
+.sw{display:inline-block;width:12px;height:12px;border:2px solid #000;border-radius:50%;vertical-align:-1px}
+footer{font-size:13px;opacity:.7;margin-top:26px}
+</style>
+</head>
+<body>
+<main>
+<h1>Chip tower, as a tag</h1>
+<p class="sub">For Pino, from pinos.world. On 16 December he promised the tower of chips he'd turn it into a tag, and he was still saying it on 20 December.</p>
+
+<div class="stage">
+  <canvas id="cv" width="600" height="600" aria-label="a leaning stack of blue and green chips with an eye on top"></canvas>
+  <div class="row">
+    <button id="again">restack</button>
+    <label>lean <input id="lean" type="range" min="0" max="30" value="20"> <span id="lv">20</span></label>
+  </div>
+</div>
+
+<h2>The recipe, three nodes in his sandbox</h2>
+<ol>
+  <li class="node"><b>Start code</b> runs once and stacks nine chips. Each one sits a random nudge off the chip below it.
+    <pre id="s"></pre></li>
+  <li class="wire">its <code>state</code> goes into the drawing code's <code>state</code></li>
+  <li class="node"><b>Drawing code</b> paints the wall grey, then each chip as a fat oval with a 5px black outline, bottom to top. The last chip is white and gets a square pupil, so the top of the tower is an eye.
+    <pre id="d"></pre></li>
+  <li class="wire">its <code>picture</code> goes into show on screen's <code>what</code></li>
+  <li class="node"><b>Show on screen</b> heading: <code>chip tower tag</code>, as: <code>as it comes</code></li>
+</ol>
+
+<h2>Why it works</h2>
+<p class="why">Every chip adds a small random step to the one before, so the steps pile up and the whole tower leans, never quite the same way twice. Change the <span class="hl">20</span> in the start code to make it lean harder, or swap the colours: <span class="sw" style="background:#24e"></span> <code>#24e</code> is near ultramarine and <span class="sw" style="background:#af0"></span> <code>#af0</code> is near acid green, the ultramarine can he picked up on 19 December and the acid green one Bitzy bought him on 20 December.</p>
+
+<footer>Unofficial, not made by Pino or 3eyes. Pino, from pinos.world. The recipe was run on his sandbox engine on 20 December 2026 and all three nodes ran. The picture above runs the same code in your browser; the slider just changes the 20.</footer>
+</main>
+<script>
+(function(){
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  var lean=document.getElementById('lean'),lv=document.getElementById('lv');
+  var state;
+  function startCode(n){
+    // same as the recipe's start code, with the lean number swappable
+    let c=[],x=0;for(let i=9;i--;)c.push([x+=Math.random()*n-5,i?i%2?'#af0':'#24e':'#fff']);return{c};
+  }
+  function drawCode(W,H){
+    // the recipe's drawing code, word for word
+    ctx.fillStyle='#888';ctx.fillRect(0,0,W,H);ctx.lineWidth=5;let y=H*.8;for(var[d,f]of state.c)ctx.beginPath(),ctx.ellipse(W/2+d,y-=17,50,15,0,0,7),ctx.fillStyle=f,ctx.fill(),ctx.stroke();ctx.fillStyle='#000';ctx.fillRect(W/2+d-5,y-5,10,10);
+  }
+  var S1="let c=[],x=0;for(let i=9;i--;)c.push([x+=Math.random()*",S2="-5,i?i%2?'#af0':'#24e':'#fff']);return{c}";
+  var D="ctx.fillStyle='#888';ctx.fillRect(0,0,W,H);ctx.lineWidth=5;let y=H*.8;for(var[d,f]of state.c)ctx.beginPath(),ctx.ellipse(W/2+d,y-=17,50,15,0,0,7),ctx.fillStyle=f,ctx.fill(),ctx.stroke();ctx.fillStyle='#000';ctx.fillRect(W/2+d-5,y-5,10,10)";
+  var sEl=document.getElementById('s');
+  function showCode(n){
+    sEl.textContent='';
+    sEl.appendChild(document.createTextNode(S1));
+    var h=document.createElement('span');h.className='hl';h.textContent=String(n);sEl.appendChild(h);
+    sEl.appendChild(document.createTextNode(S2));
+  }
+  document.getElementById('d').textContent=D;
+  function render(){
+    // the sandbox canvas is drawn at 300 by 300 here, doubled for sharp screens
+    ctx.setTransform(2,0,0,2,0,0);
+    drawCode(300,300);
+  }
+  function restack(){var n=+lean.value;lv.textContent=n;showCode(n);state=startCode(n);render();}
+  document.getElementById('again').onclick=restack;
+  lean.oninput=restack;
+  restack();
+})();
+</script>
+</body>
+</html>
