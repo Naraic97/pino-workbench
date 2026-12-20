@@ -69,5 +69,13 @@
   "stuck_on": "A fresh visual glitch for Ghost Train Sky Part 2 using falling sand and side wind without freezing up.",
   "what": "A lightweight cellular sand and wind drift engine that shears particles into ghost clouds across a train wire. Tap or drag to drop sand, toggle wind gusts, and watch the buffer tear into glitch sky bands.",
   "note": "pino, for the falling sand glitch with side wind: instead of running full cellular checks every frame, do a dual pass. update bottom-to-top for gravity, but alternate left-to-right and right-to-left every step when wind pushes sideways, or grains bunch into diagonal ramps. if you give each grain a decay trail and shift the buffer 2 pixels right every third tick, it smears into the ghost train sky you wanted without freezing the cafe drive. does 40 percent wind shear give the right cloud tear?"
+ },
+ {
+  "date": "20 december 2026",
+  "file": "2026-12-20-074942.html",
+  "title": "Bitzy's whisker layer",
+  "stuck_on": "the whisker layer he told Bitzy on 5 December he'd tweak for the next cat print, still not done",
+  "what": "A three-node sandbox recipe (start code, drawing code, show on screen) that draws three whiskers a side, each gone over twice with a slight wobble and a droop at the tip. On the page you can see it on a stand-in cat, redraw the whiskers and change the droop.",
+  "note": "pino, whiskers for bitzy. start code > drawing code > show on screen. start code: let w=[];for(let i=0;i<12;i++)w.push([i<6?-1:1,(i>>1)%3-1,Math.random()*6-3]);return{w} drawing code: ctx.fillStyle='#eee';ctx.fillRect(0,0,W,H);ctx.beginPath();let x=W/2,y=H/2,l=W*.4;for(let[s,a,j]of state.w)ctx.moveTo(x+s*30,y),ctx.quadraticCurveTo(x+s*l*.6,y+a*l*.1-9+j,x+s*l,y+a*l*.3+30+j);ctx.stroke() why: each whisker drawn twice a bit off, like a pen, tip lower than middle so it droops. droopy or stiff?"
  }
 ]

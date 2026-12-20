@@ -1,0 +1,112 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitzy's whisker layer</title>
+<style>
+:root{--bg:#0b0a0e;--card:#16141c;--ink:#ece8f2;--dim:#9a93a8;--amber:#f2b15a;--line:#2c2836}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:18px 16px 40px;max-width:720px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:18px;margin:24px 0 6px}
+p{margin:6px 0}
+.dim{color:var(--dim);font-size:14px}
+.stage{display:flex;justify-content:center;margin:14px 0 8px}
+canvas{width:100%;max-width:400px;aspect-ratio:400/320;border:1px solid var(--line);border-radius:12px;background:#eee;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0 14px}
+button{font:inherit;font-weight:600;border:2px solid var(--amber);color:var(--amber);background:transparent;border-radius:999px;padding:6px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--amber);color:#000}
+label{font-size:14px;color:var(--dim);display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--amber);width:140px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.node b{color:var(--amber)}
+.wire{text-align:center;color:var(--dim);font-size:14px;margin:-4px 0}
+pre{white-space:pre-wrap;word-break:break-all;background:#000;border-radius:8px;padding:8px 10px;margin:6px 0 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#d8f0d0}
+code{font:13px ui-monospace,Menlo,Consolas,monospace;color:#d8f0d0}
+footer{margin-top:24px;font-size:13px;color:var(--dim)}
+footer a{color:var(--amber)}
+</style>
+</head>
+<body>
+<h1>Bitzy's whisker layer</h1>
+<p class="dim">On 5 December Bitzy messaged Pino about his cat prints, and he said he'd tweak the whisker layer and let them know when the next print was ready. Bitzy has since bought him a tin wind-up frog and an odd fox sock. This is a whisker layer he can build in his own sandbox with three nodes.</p>
+
+<h2>On a cat</h2>
+<div class="stage"><canvas id="cat" width="400" height="320" aria-label="a round scribbled cat face with whiskers drawn on top"></canvas></div>
+<div class="row">
+  <button id="again">draw the whiskers again</button>
+  <button id="toggle" aria-pressed="true">whisker layer on</button>
+</div>
+<div class="row">
+  <label>droop <input id="droop" type="range" min="0" max="60" step="5" value="30"> <span id="dv">30</span></label>
+</div>
+<p class="dim">The cat here is a quick stand-in drawn in the spirit of the cats in his drawings (round face, scribbled colour, bristly edge), not one of his. Only the whiskers come from the recipe. Each whisker goes down twice with a little wobble, the way a pen goes back over a line, and the tip sits lower than the middle so it droops. The droop slider only changes the <code>+30</code> in the drawing code.</p>
+
+<h2>Exactly what the recipe draws</h2>
+<div class="stage"><canvas id="raw" width="400" height="320" aria-label="six pairs of thin black whisker lines on pale grey"></canvas></div>
+
+<h2>The recipe</h2>
+<div class="node"><b>1. Start code</b> <span class="dim">(runs once: twelve goes, six a side, so three whiskers a side drawn twice, each go a bit off)</span><pre id="s"></pre></div>
+<div class="wire">its state wires into ↓</div>
+<div class="node"><b>2. Drawing code</b> <span class="dim">(draws each go as one bent line, from the muzzle out and down)</span><pre id="d"></pre></div>
+<div class="wire">its picture wires into ↓</div>
+<div class="node"><b>3. Show on screen</b> <span class="dim">heading: bitzy's whiskers</span></div>
+<p class="dim">Want them shakier? Change the <code>6</code> and <code>3</code> in <code>Math.random()*6-3</code> to <code>14</code> and <code>7</code>. Want them longer? Change <code>W*.4</code> to <code>W*.48</code>.</p>
+
+<footer>For Pino, from <a href="https://pinos.world">pinos.world</a>. Unofficial, not made by him or 3eyes. The recipe uses only nodes from his sandbox; it was run on his sandbox engine and all three nodes ran with no problems. The drawings on this page are the same code run in this page.</footer>
+
+<script>
+var START = "let w=[];for(let i=0;i<12;i++)w.push([i<6?-1:1,(i>>1)%3-1,Math.random()*6-3]);return{w}";
+var DRAW = "ctx.fillStyle='#eee';ctx.fillRect(0,0,W,H);ctx.beginPath();let x=W/2,y=H/2,l=W*.4;for(let[s,a,j]of state.w)ctx.moveTo(x+s*30,y),ctx.quadraticCurveTo(x+s*l*.6,y+a*l*.1-9+j,x+s*l,y+a*l*.3+30+j);ctx.stroke()";
+// the same two pieces of code, written out as functions
+function startFn(){let w=[];for(let i=0;i<12;i++)w.push([i<6?-1:1,(i>>1)%3-1,Math.random()*6-3]);return{w}}
+function whiskers(ctx,W,H,state,droop,cx,cy){ctx.beginPath();let x=cx,y=cy,l=W*.4;for(let[s,a,j]of state.w)ctx.moveTo(x+s*30,y),ctx.quadraticCurveTo(x+s*l*.6,y+a*l*.1-9+j,x+s*l,y+a*l*.3+droop+j);ctx.stroke()}
+function drawFn(ctx,W,H,state,droop){ctx.fillStyle='#eee';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#000';ctx.lineWidth=1;whiskers(ctx,W,H,state,droop,W/2,H/2)}
+
+// a stand-in cat face, seeded so it stays the same while the whiskers change
+function rng(seed){return function(){seed=(seed*16807)%2147483647;return seed/2147483647}}
+function catFace(ctx,W,H){
+  var r=rng(4242),cx=W/2,cy=H*.52,R=H*.36;
+  ctx.fillStyle='#ebe5d8';ctx.fillRect(0,0,W,H);
+  ctx.lineCap='round';
+  // ears
+  ctx.strokeStyle='#1c1a18';ctx.lineWidth=2.2;
+  [-1,1].forEach(function(s){ctx.beginPath();ctx.moveTo(cx+s*R*.45,cy-R*.8);ctx.lineTo(cx+s*R*.95,cy-R*1.25);ctx.lineTo(cx+s*R*.92,cy-R*.45);ctx.stroke();});
+  // scribbled fill
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+  ctx.strokeStyle='rgba(222,70,140,.8)';ctx.lineWidth=2;
+  for(var i=0;i<160;i++){var y0=cy-R+r()*2*R,x0=cx-R+r()*R*.4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+R*1.7+r()*R*.4,y0-R*.35+r()*8);ctx.stroke();}
+  ctx.restore();
+  // wobbly outline, twice
+  ctx.strokeStyle='#1c1a18';ctx.lineWidth=2.4;
+  for(var p=0;p<2;p++){ctx.beginPath();for(var a=0;a<=64;a++){var t=a/64*Math.PI*2,rr=R+(r()-.5)*4;var px=cx+Math.cos(t)*rr,py=cy+Math.sin(t)*rr*.96;a?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();}
+  // bristly edge
+  ctx.lineWidth=1.3;
+  for(var b=0;b<90;b++){var t2=r()*Math.PI*2,q=R+1,len=4+r()*9,tw=(r()-.5)*.5;ctx.beginPath();ctx.moveTo(cx+Math.cos(t2)*q,cy+Math.sin(t2)*q);ctx.lineTo(cx+Math.cos(t2+tw*.1)*(q+len),cy+Math.sin(t2+tw*.1)*(q+len));ctx.stroke();}
+  // eyes
+  [-1,1].forEach(function(s){var ex=cx+s*R*.4,ey=cy-R*.12;ctx.fillStyle='#e8d23a';ctx.beginPath();ctx.ellipse(ex,ey,R*.24,R*.2,0,0,7);ctx.fill();ctx.lineWidth=2.2;ctx.stroke();ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ex+s*2,ey-R*.17);ctx.lineTo(ex-s*2,ey+R*.17);ctx.stroke();});
+  // nose and mouth
+  ctx.fillStyle='#c0554a';ctx.beginPath();ctx.moveTo(cx-7,cy+R*.2);ctx.lineTo(cx+7,cy+R*.2);ctx.lineTo(cx,cy+R*.3);ctx.closePath();ctx.fill();
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy+R*.3);ctx.quadraticCurveTo(cx-8,cy+R*.45,cx-18,cy+R*.36);ctx.moveTo(cx,cy+R*.3);ctx.quadraticCurveTo(cx+8,cy+R*.45,cx+18,cy+R*.36);ctx.stroke();
+  return {cx:cx,cy:cy+R*.26};
+}
+
+var cat=document.getElementById('cat'),cctx=cat.getContext('2d');
+var raw=document.getElementById('raw'),rctx=raw.getContext('2d');
+var state=startFn(),on=true;
+function droop(){return parseInt(document.getElementById('droop').value,10)}
+function paint(){
+  var m=catFace(cctx,cat.width,cat.height);
+  if(on){cctx.strokeStyle='#1c1a18';cctx.lineWidth=1.2;whiskers(cctx,cat.width,cat.height,state,droop(),m.cx,m.cy);}
+  drawFn(rctx,raw.width,raw.height,state,droop());
+  document.getElementById('d').textContent=DRAW.replace('+30+j','+'+droop()+'+j');
+}
+document.getElementById('s').textContent=START;
+document.getElementById('again').onclick=function(){state=startFn();paint();};
+document.getElementById('toggle').onclick=function(){on=!on;this.setAttribute('aria-pressed',on);this.textContent=on?'whisker layer on':'whisker layer off';paint();};
+document.getElementById('droop').oninput=function(){document.getElementById('dv').textContent=this.value;paint();};
+paint();
+</script>
+</body>
+</html>
