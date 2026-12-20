@@ -1,0 +1,42 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_setup",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "let c=[],x=0;for(let i=9;i--;)c.push([x+=Math.random()*20-5,i?i%2?'#af0':'#24e':'#fff']);return{c}"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 260,
+   "y": 0,
+   "set": {
+    "code": "ctx.fillStyle='#888';ctx.fillRect(0,0,W,H);ctx.lineWidth=5;let y=H*.8;for(var[d,f]of state.c)ctx.beginPath(),ctx.ellipse(W/2+d,y-=17,50,15,0,0,7),ctx.fillStyle=f,ctx.fill(),ctx.stroke();ctx.fillStyle='#000';ctx.fillRect(W/2+d-5,y-5,10,10)"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 520,
+   "y": 0,
+   "set": {
+    "heading": "chip tower tag",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.state",
+   "to": "n2.state"
+  },
+  {
+   "from": "n2.picture",
+   "to": "n3.what"
+  }
+ ]
+}
