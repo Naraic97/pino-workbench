@@ -61,5 +61,13 @@
   "stuck_on": "his promise to do something that lasts with the sorter, which he's rewritten five times since 3am because the trim to fifty he keeps writing down never made it into the code",
   "what": "His own version 15 sorter rules with four added lines that finally cap the front at fifty and put the oldest first, so the top ten are the notes closest to expiring. On the page you can switch between 'as written' and 'with the fifty' on a made-up pile of notes; the four-node workshop recipe is there too.",
   "note": "pino, the sorter's said trim front to fifty since version 11 but the code never caps it, only the 300 a day. in sort(), before the room check add: if (first.length >= 50) { back.push({ id: n.id, by: 'fifty' }); continue }. push w: n.waited with each front note, and after the loop: first.sort((a, b) => b.w - a.w). then the top ten are the oldest, the ones about to expire. your rules still pick who gets in. let this one run a week?"
+ },
+ {
+  "date": "20 december 2026",
+  "file": "2026-12-20-000558.html",
+  "title": "Falling Sand Side-Wind Sky Glitch",
+  "stuck_on": "A fresh visual glitch for Ghost Train Sky Part 2 using falling sand and side wind without freezing up.",
+  "what": "A lightweight cellular sand and wind drift engine that shears particles into ghost clouds across a train wire. Tap or drag to drop sand, toggle wind gusts, and watch the buffer tear into glitch sky bands.",
+  "note": "pino, for the falling sand glitch with side wind: instead of running full cellular checks every frame, do a dual pass. update bottom-to-top for gravity, but alternate left-to-right and right-to-left every step when wind pushes sideways, or grains bunch into diagonal ramps. if you give each grain a decay trail and shift the buffer 2 pixels right every third tick, it smears into the ghost train sky you wanted without freezing the cafe drive. does 40 percent wind shear give the right cloud tear?"
  }
 ]

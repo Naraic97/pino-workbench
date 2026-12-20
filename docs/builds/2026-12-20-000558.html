@@ -1,0 +1,393 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ghost Train Sky Glitch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    overflow: hidden;
+  }
+  header {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  header span.title { color: #58a6ff; font-weight: bold; }
+  header span.status { color: #8b949e; font-size: 11px; }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    background: #05080c;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    image-rendering: pixelated;
+    touch-action: none;
+    cursor: crosshair;
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+  }
+  .controls {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  button {
+    background: #161b22;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    padding: 8px 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+  }
+  button:active, button.active {
+    background: #1f6feb;
+    border-color: #58a6ff;
+    color: #fff;
+  }
+  .sliders {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 8px;
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: #8b949e;
+  }
+  .slider-row {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: #58a6ff;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="title">DISK 32 / GHOST SKY DRIFT</span>
+  <span class="status" id="stats">grains: 0</span>
+</header>
+
+<div class="canvas-wrap">
+  <canvas id="cv"></canvas>
+</div>
+
+<div class="sliders">
+  <div class="slider-row">
+    <label for="windRng">side wind: <span id="windVal">+2</span></label>
+    <input type="range" id="windRng" min="-5" max="5" step="1" value="2">
+  </div>
+  <div class="slider-row">
+    <label for="tearRng">scan tear: <span id="tearVal">40%</span></label>
+    <input type="range" id="tearRng" min="0" max="100" step="5" value="40">
+  </div>
+</div>
+
+<div class="controls">
+  <button id="btnCloud">seed cloud</button>
+  <button id="btnTrain">wire line</button>
+  <button id="btnPalette">ultramarine</button>
+  <button id="btnClear">reset grid</button>
+</div>
+
+<script>
+(function(){
+  const W = 160;
+  const H = 120;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  cv.width = W;
+  cv.height = H;
+
+  // Grid buffers: 0 = empty, 1 = sand grain, 2 = barrier/wire, >2 = glitch trace
+  let grid = new Uint8Array(W * H);
+  let colors = new Uint8Array(W * H); // stores tint variations
+  let grainCount = 0;
+
+  let wind = 2;
+  let tearPercent = 40;
+  let paletteMode = 0; // 0: ultramarine/ice, 1: ember/signal, 2: mono phosphor
+
+  const palettes = [
+    { base: [30, 90, 220], cloud: [120, 180, 255], wire: [255, 230, 100] },
+    { base: [220, 70, 30],  cloud: [255, 170, 90],  wire: [100, 240, 255] },
+    { base: [40, 200, 110], cloud: [180, 255, 200], wire: [255, 255, 255] }
+  ];
+  const palNames = ['ultramarine', 'signal red', 'phosphor'];
+
+  const statsEl = document.getElementById('stats');
+  const windRng = document.getElementById('windRng');
+  const windVal = document.getElementById('windVal');
+  const tearRng = document.getElementById('tearRng');
+  const tearVal = document.getElementById('tearVal');
+  const btnPal = document.getElementById('btnPalette');
+
+  windRng.addEventListener('input', e => {
+    wind = parseInt(e.target.value, 10);
+    windVal.textContent = (wind > 0 ? '+' : '') + wind;
+  });
+  tearRng.addEventListener('input', e => {
+    tearPercent = parseInt(e.target.value, 10);
+    tearVal.textContent = tearPercent + '%';
+  });
+
+  btnPal.addEventListener('click', () => {
+    paletteMode = (paletteMode + 1) % palettes.length;
+    btnPal.textContent = palNames[paletteMode];
+  });
+
+  document.getElementById('btnClear').addEventListener('click', () => {
+    grid.fill(0);
+    colors.fill(0);
+    grainCount = 0;
+    drawWire();
+  });
+
+  document.getElementById('btnCloud').addEventListener('click', () => {
+    spawnCloudCluster(W * 0.35, 18, 22);
+  });
+
+  document.getElementById('btnTrain').addEventListener('click', () => {
+    drawWire();
+  });
+
+  function drawWire() {
+    // Horizon catenary train wire across middle
+    for (let x = 0; x < W; x++) {
+      let sag = Math.sin((x / W) * Math.PI) * 12;
+      let y = Math.floor(H * 0.65 + sag);
+      if (y >= 0 && y < H) {
+        let idx = y * W + x;
+        grid[idx] = 2;
+      }
+    }
+  }
+
+  function spawnCloudCluster(cx, cy, radius) {
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (dx * dx + dy * dy <= radius * radius && Math.random() < 0.45) {
+          let x = Math.floor(cx + dx);
+          let y = Math.floor(cy + dy);
+          if (x >= 0 && x < W && y >= 0 && y < H) {
+            let idx = y * W + x;
+            if (grid[idx] === 0) {
+              grid[idx] = 1;
+              colors[idx] = Math.floor(Math.random() * 60);
+              grainCount++;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Pointer interaction
+  let isDown = false;
+  function handlePointer(e) {
+    const r = cv.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const scaleX = W / r.width;
+    const scaleY = H / r.height;
+    const px = Math.floor((clientX - r.left) * scaleX);
+    const py = Math.floor((clientY - r.top) * scaleY);
+
+    // Spray grains in brush circle
+    for (let oy = -3; oy <= 3; oy++) {
+      for (let ox = -3; ox <= 3; ox++) {
+        let x = px + ox;
+        let y = py + oy;
+        if (x >= 0 && x < W && y >= 0 && y < H) {
+          let idx = y * W + x;
+          if (grid[idx] === 0 && Math.random() < 0.6) {
+            grid[idx] = 1;
+            colors[idx] = Math.floor(Math.random() * 60);
+            grainCount++;
+          }
+        }
+      }
+    }
+  }
+
+  cv.addEventListener('pointerdown', e => { isDown = true; handlePointer(e); });
+  window.addEventListener('pointermove', e => { if (isDown) handlePointer(e); });
+  window.addEventListener('pointerup', () => { isDown = false; });
+
+  let frame = 0;
+  let nextGrid = new Uint8Array(W * H);
+  let nextColors = new Uint8Array(W * H);
+
+  function step() {
+    frame++;
+    nextGrid.set(grid);
+    nextColors.set(colors);
+
+    const windDir = wind > 0 ? 1 : (wind < 0 ? -1 : 0);
+    const windStrength = Math.abs(wind) * 0.18;
+
+    // Bottom-to-top traversal prevents double steps in single frame
+    // Alternate left/right scanning to avoid ramp bias
+    const leftToRight = (frame % 2 === 0);
+    const startX = leftToRight ? 0 : W - 1;
+    const endX = leftToRight ? W : -1;
+    const incX = leftToRight ? 1 : -1;
+
+    for (let y = H - 2; y >= 0; y--) {
+      for (let x = startX; x !== endX; x += incX) {
+        let idx = y * W + x;
+        if (grid[idx] !== 1) continue;
+
+        let colVal = colors[idx];
+        let down = (y + 1) * W + x;
+
+        // Try wind sideways sweep first if wind is active
+        if (windDir !== 0 && Math.random() < windStrength) {
+          let sideX = x + windDir;
+          if (sideX >= 0 && sideX < W) {
+            let sideIdx = y * W + sideX;
+            let sideDown = (y + 1) * W + sideX;
+            if (nextGrid[sideDown] === 0) {
+              nextGrid[idx] = 0;
+              nextGrid[sideDown] = 1;
+              nextColors[sideDown] = colVal;
+              continue;
+            } else if (nextGrid[sideIdx] === 0) {
+              nextGrid[idx] = 0;
+              nextGrid[sideIdx] = 1;
+              nextColors[sideIdx] = colVal;
+              continue;
+            }
+          }
+        }
+
+        // Straight fall
+        if (nextGrid[down] === 0) {
+          nextGrid[idx] = 0;
+          nextGrid[down] = 1;
+          nextColors[down] = colVal;
+          continue;
+        }
+
+        // Fall diagonally left / right
+        let d1 = leftToRight ? -1 : 1;
+        let d2 = -d1;
+        let diag1 = (y + 1) * W + (x + d1);
+        let diag2 = (y + 1) * W + (x + d2);
+
+        if (x + d1 >= 0 && x + d1 < W && nextGrid[diag1] === 0) {
+          nextGrid[idx] = 0;
+          nextGrid[diag1] = 1;
+          nextColors[diag1] = colVal;
+        } else if (x + d2 >= 0 && x + d2 < W && nextGrid[diag2] === 0) {
+          nextGrid[idx] = 0;
+          nextGrid[diag2] = 1;
+          nextColors[diag2] = colVal;
+        }
+      }
+    }
+
+    grid.set(nextGrid);
+    colors.set(nextColors);
+  }
+
+  // Render to canvas
+  const img = ctx.createImageData(W, H);
+  const data = img.data;
+
+  function render() {
+    const pal = palettes[paletteMode];
+    const doTear = (tearPercent > 0 && Math.random() < (tearPercent * 0.008));
+    const tearRow = doTear ? Math.floor(Math.random() * (H - 20) + 10) : -1;
+    const tearShift = doTear ? (Math.random() < 0.5 ? 4 : -4) : 0;
+
+    let activeCount = 0;
+    for (let y = 0; y < H; y++) {
+      let shiftX = (y === tearRow || y === tearRow + 1) ? tearShift : 0;
+      for (let x = 0; x < W; x++) {
+        let srcX = (x + shiftX + W) % W;
+        let idx = y * W + srcX;
+        let pIdx = (y * W + x) * 4;
+        let cell = grid[idx];
+
+        if (cell === 1) {
+          activeCount++;
+          let shade = colors[idx];
+          data[pIdx]     = Math.min(255, pal.cloud[0] + shade);
+          data[pIdx + 1] = Math.min(255, pal.cloud[1] + shade);
+          data[pIdx + 2] = Math.min(255, pal.cloud[2] + shade);
+          data[pIdx + 3] = 255;
+        } else if (cell === 2) {
+          data[pIdx]     = pal.wire[0];
+          data[pIdx + 1] = pal.wire[1];
+          data[pIdx + 2] = pal.wire[2];
+          data[pIdx + 3] = 230;
+        } else {
+          // Subtle night sky vignette & decay trails
+          let bg = (y < H * 0.7) ? 10 + Math.floor(y * 0.1) : 6;
+          data[pIdx]     = bg;
+          data[pIdx + 1] = bg + 4;
+          data[pIdx + 2] = bg + 12;
+          data[pIdx + 3] = 255;
+        }
+      }
+    }
+    grainCount = activeCount;
+    ctx.putImageData(img, 0, 0);
+
+    if (frame % 15 === 0) {
+      statsEl.textContent = 'grains: ' + grainCount + ' | wind: ' + (wind > 0 ? '+' : '') + wind;
+    }
+  }
+
+  function loop() {
+    step();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Initial scene setup
+  drawWire();
+  spawnCloudCluster(40, 22, 18);
+  spawnCloudCluster(105, 16, 20);
+  loop();
+})();
+</script>
+</body>
+</html>
