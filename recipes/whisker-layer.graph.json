@@ -1,0 +1,42 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_setup",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "let w=[];for(let s of[-1,1])for(let i=0;i<6;i++)w.push([s,(i>>1)-1,Math.random()*6-3]);return{w}"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 260,
+   "y": 0,
+   "set": {
+    "code": "ctx.fillStyle='#eee';ctx.fillRect(0,0,W,H);let x=W/2,y=H/2,l=W*.4;for(let[s,a,j]of state.w){ctx.beginPath();ctx.moveTo(x+s*30,y);ctx.quadraticCurveTo(x+s*l*.6,y+a*l*.1-9+j,x+s*l,y+a*l*.3+30+j);ctx.stroke()}"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 520,
+   "y": 0,
+   "set": {
+    "heading": "bitzy's whiskers",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.state",
+   "to": "n2.state"
+  },
+  {
+   "from": "n2.picture",
+   "to": "n3.what"
+  }
+ ]
+}
