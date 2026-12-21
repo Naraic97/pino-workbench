@@ -1,0 +1,422 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ghost Train Sky Smear Glitch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: #090b10;
+    color: #c0c8d8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  header {
+    width: 100%;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #161c28;
+    background: #0b0e14;
+  }
+  header span.title { font-weight: bold; color: #7cf0bd; text-transform: uppercase; }
+  header span.status { color: #5a667d; }
+  #stage {
+    flex: 1;
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: crosshair;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+  .overlay {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: rgba(124, 240, 189, 0.7);
+    pointer-events: none;
+    text-shadow: 0 1px 3px #000;
+  }
+  footer {
+    width: 100%;
+    background: #0b0e14;
+    border-top: 1px solid #161c28;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 600px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .control-group label {
+    font-size: 10px;
+    color: #6c7993;
+    display: flex;
+    justify-content: space-between;
+  }
+  .control-group label span.val { color: #8fa2c4; font-weight: bold; }
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #19202f;
+    border-radius: 3px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #7cf0bd;
+    cursor: pointer;
+  }
+  .buttons {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  button {
+    flex: 1;
+    background: #141a24;
+    border: 1px solid #232c3d;
+    color: #a4b3cc;
+    padding: 7px 4px;
+    font-size: 11px;
+    font-family: monospace;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:active, button.active {
+    background: #1c2637;
+    border-color: #7cf0bd;
+    color: #7cf0bd;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="title">Ghost Train // Smear Glitch</span>
+  <span class="status">tap sky to tear buffer</span>
+</header>
+
+<div id="stage">
+  <canvas id="cvs"></canvas>
+  <div class="overlay" id="hud">T-FEEDBACK: ACTIVE<br>VECTOR: DUAL-PASS SHIFT</div>
+</div>
+
+<footer>
+  <div class="controls">
+    <div class="control-group">
+      <label>Smear Wash (alpha) <span class="val" id="v-wash">0.08</span></label>
+      <input type="range" id="r-wash" min="0.02" max="0.22" step="0.01" value="0.08">
+    </div>
+    <div class="control-group">
+      <label>Chromatic Split <span class="val" id="v-split">3px</span></label>
+      <input type="range" id="r-split" min="0" max="8" step="1" value="3">
+    </div>
+    <div class="control-group">
+      <label>Horizontal Shear <span class="val" id="v-shift">-2px</span></label>
+      <input type="range" id="r-shift" min="-5" max="1" step="1" value="-2">
+    </div>
+    <div class="control-group">
+      <label>Train Speed <span class="val" id="v-speed">2.4</span></label>
+      <input type="range" id="r-speed" min="0.8" max="5.0" step="0.2" value="2.4">
+    </div>
+  </div>
+  <div class="buttons">
+    <button id="btn-preset-taa" class="active">Game TAA Bug</button>
+    <button id="btn-preset-silk">Night Silk</button>
+    <button id="btn-preset-scan">Tape Tear</button>
+    <button id="btn-burst">Glitch Pulse</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const cvs = document.getElementById('cvs');
+  const ctx = cvs.getContext('2d');
+
+  // Internal render resolution
+  const W = 400;
+  const H = 225;
+  cvs.width = W;
+  cvs.height = H;
+
+  // Buffer for temporal smear accumulation
+  const buf = document.createElement('canvas');
+  buf.width = W;
+  buf.height = H;
+  const bctx = buf.getContext('2d');
+
+  // Stars buffer for clean sky behind trail
+  const skyBuf = document.createElement('canvas');
+  skyBuf.width = W;
+  skyBuf.height = H;
+  const sctx = skyBuf.getContext('2d');
+  sctx.fillStyle = '#06080d';
+  sctx.fillRect(0,0,W,H);
+  for(let i=0; i<60; i++){
+    const sx = Math.random()*W;
+    const sy = Math.random()*(H*0.75);
+    const br = Math.random()*0.8 + 0.2;
+    sctx.fillStyle = `rgba(180, 205, 255, ${br})`;
+    sctx.fillRect(sx, sy, Math.random() > 0.8 ? 2 : 1, 1);
+  }
+  // Faint moon crescent
+  sctx.beginPath();
+  sctx.arc(320, 45, 14, 0, Math.PI*2);
+  sctx.fillStyle = '#3a4b64';
+  sctx.fill();
+  sctx.beginPath();
+  sctx.arc(316, 42, 13, 0, Math.PI*2);
+  sctx.fillStyle = '#06080d';
+  sctx.fill();
+
+  // State
+  let wash = 0.08;
+  let split = 3;
+  let shift = -2;
+  let speed = 2.4;
+  let trainX = -120;
+  let glitchBurst = 0;
+  let jitterY = 0;
+
+  // UI Bindings
+  const rWash = document.getElementById('r-wash');
+  const rSplit = document.getElementById('r-split');
+  const rShift = document.getElementById('r-shift');
+  const rSpeed = document.getElementById('r-speed');
+  const vWash = document.getElementById('v-wash');
+  const vSplit = document.getElementById('v-split');
+  const vShift = document.getElementById('v-shift');
+  const vSpeed = document.getElementById('v-speed');
+
+  rWash.oninput = () => { wash = parseFloat(rWash.value); vWash.textContent = wash.toFixed(2); clearActivePreset(); };
+  rSplit.oninput = () => { split = parseInt(rSplit.value); vSplit.textContent = split + 'px'; clearActivePreset(); };
+  rShift.oninput = () => { shift = parseInt(rShift.value); vShift.textContent = shift + 'px'; clearActivePreset(); };
+  rSpeed.oninput = () => { speed = parseFloat(rSpeed.value); vSpeed.textContent = speed.toFixed(1); clearActivePreset(); };
+
+  const presets = {
+    taa: { wash: 0.07, split: 4, shift: -2, speed: 2.6 },
+    silk: { wash: 0.03, split: 2, shift: -1, speed: 1.4 },
+    scan: { wash: 0.16, split: 7, shift: -4, speed: 3.4 }
+  };
+
+  function setPreset(p){
+    wash = p.wash; rWash.value = wash; vWash.textContent = wash.toFixed(2);
+    split = p.split; rSplit.value = split; vSplit.textContent = split + 'px';
+    shift = p.shift; rShift.value = shift; vShift.textContent = shift + 'px';
+    speed = p.speed; rSpeed.value = speed; vSpeed.textContent = speed.toFixed(1);
+  }
+
+  const btnTaa = document.getElementById('btn-preset-taa');
+  const btnSilk = document.getElementById('btn-preset-silk');
+  const btnScan = document.getElementById('btn-preset-scan');
+  const btnBurst = document.getElementById('btn-burst');
+
+  function clearActivePreset(){
+    btnTaa.classList.remove('active');
+    btnSilk.classList.remove('active');
+    btnScan.classList.remove('active');
+  }
+
+  btnTaa.onclick = () => { clearActivePreset(); btnTaa.classList.add('active'); setPreset(presets.taa); };
+  btnSilk.onclick = () => { clearActivePreset(); btnSilk.classList.add('active'); setPreset(presets.silk); };
+  btnScan.onclick = () => { clearActivePreset(); btnScan.classList.add('active'); setPreset(presets.scan); };
+  btnBurst.onclick = () => { triggerBurst(); };
+
+  function triggerBurst(){
+    glitchBurst = 14;
+  }
+
+  cvs.parentElement.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    triggerBurst();
+  });
+
+  function drawSkyLine(c, y){
+    c.strokeStyle = 'rgba(40, 54, 76, 0.4)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(0, y);
+    c.lineTo(W, y);
+    c.stroke();
+  }
+
+  function drawCarriage(c, x, y, isEngine, frame){
+    const w = 48;
+    const h = 22;
+    c.fillStyle = '#0f1724';
+    c.fillRect(x, y, w, h);
+    c.strokeStyle = '#43587d';
+    c.lineWidth = 1;
+    c.strokeRect(x, y, w, h);
+
+    // Roof ribbing
+    c.fillStyle = '#22324b';
+    c.fillRect(x, y-2, w, 2);
+
+    if(isEngine){
+      // Cab snout & smokestack
+      c.fillStyle = '#182436';
+      c.fillRect(x + w, y + 6, 10, h - 6);
+      c.fillRect(x + w - 4, y - 8, 5, 8);
+      // Cowcatcher angle
+      c.beginPath();
+      c.moveTo(x + w + 10, y + h);
+      c.lineTo(x + w + 15, y + h);
+      c.lineTo(x + w + 10, y + 12);
+      c.closePath();
+      c.fillStyle = '#22324b';
+      c.fill();
+      // Headlight cone
+      c.fillStyle = 'rgba(255, 230, 160, 0.9)';
+      c.fillRect(x + w + 8, y + 9, 3, 4);
+    }
+
+    // Glowing windows (amber/cyan pulse)
+    const winCount = isEngine ? 3 : 4;
+    for(let i=0; i<winCount; i++){
+      const wx = x + 4 + i * 10;
+      const wy = y + 5;
+      const flick = Math.sin(frame * 0.15 + i + x) * 0.2 + 0.8;
+      c.fillStyle = isEngine
+        ? `rgba(255, 175, 75, ${0.8 * flick})`
+        : `rgba(90, 240, 205, ${0.75 * flick})`;
+      c.fillRect(wx, wy, 6, 8);
+      // Window lattice frame
+      c.fillStyle = '#0f1724';
+      c.fillRect(wx + 2.5, wy, 1, 8);
+    }
+
+    // Wheels
+    for(let i=0; i<3; i++){
+      const whx = x + 8 + i * 16;
+      const why = y + h + 2;
+      c.beginPath();
+      c.arc(whx, why, 3.5, 0, Math.PI*2);
+      c.fillStyle = '#1c2637';
+      c.fill();
+      c.strokeStyle = '#63799c';
+      c.stroke();
+      // Spokes rotation
+      const ang = (trainX * 0.3) % (Math.PI*2);
+      c.beginPath();
+      c.moveTo(whx, why);
+      c.lineTo(whx + Math.cos(ang)*3.5, why + Math.sin(ang)*3.5);
+      c.stroke();
+    }
+  }
+
+  let frame = 0;
+
+  function loop(){
+    frame++;
+
+    // Advance train position
+    trainX += speed;
+    if(trainX > W + 60) trainX = -260;
+
+    // Handle momentary glitch bursts
+    let currShift = shift;
+    let currSplit = split;
+    if(glitchBurst > 0){
+      currShift -= Math.floor(Math.sin(frame * 2.1) * 8);
+      currSplit += Math.floor(Math.random() * 6);
+      jitterY = (Math.random() - 0.5) * 4;
+      glitchBurst--;
+    } else {
+      jitterY = 0;
+    }
+
+    // 1. Smear decay on offscreen buffer
+    // Shift previous frame back along horizontal vector
+    bctx.save();
+    bctx.drawImage(buf, currShift, 0);
+    // Wash with semi-transparent dark tone to cause exponential decay trail
+    bctx.fillStyle = `rgba(6, 8, 13, ${wash})`;
+    bctx.fillRect(0, 0, W, H);
+    bctx.restore();
+
+    // 2. Draw sky wire on buffer so wire gets motion blurred
+    const trackY = 125 + jitterY;
+    drawSkyLine(bctx, trackY + 28);
+    drawSkyLine(bctx, trackY - 30);
+
+    // 3. Draw Train Carriages onto accumulation buffer
+    const carCount = 4;
+    const gap = 6;
+    const carW = 48;
+    for(let i=0; i<carCount; i++){
+      const cx = trainX - i * (carW + gap);
+      const isEngine = (i === 0);
+      drawCarriage(bctx, cx, trackY, isEngine, frame);
+    }
+
+    // 4. Render to Main Canvas with Chromatic Aberration
+    // Base background
+    ctx.drawImage(skyBuf, 0, 0);
+
+    if(currSplit === 0){
+      // Straight copy
+      ctx.drawImage(buf, 0, 0);
+    } else {
+      // Three-pass RGB displacement via screen blend
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      // Cyan / Blue offset
+      ctx.drawImage(buf, currSplit, 0);
+
+      // Red / Amber offset
+      ctx.drawImage(buf, -currSplit, 0);
+      ctx.restore();
+    }
+
+    // Scanline tear artifact when glitching
+    if(glitchBurst > 0){
+      const sliceY = Math.floor(Math.random() * H);
+      const sliceH = Math.floor(Math.random() * 12) + 4;
+      ctx.drawImage(cvs, 0, sliceY, W, sliceH, (Math.random()-0.5)*18, sliceY, W, sliceH);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
