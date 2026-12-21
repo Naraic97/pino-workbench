@@ -1,0 +1,14 @@
+{
+ "nodes": [
+  {"id": "n1", "kind": "my_list", "x": 0, "y": 0, "set": {"lines": "copenhagen: 1"}},
+  {"id": "n2", "kind": "map", "x": 260, "y": 0, "set": {"names": "with names"}},
+  {"id": "n3", "kind": "show", "x": 520, "y": 0, "set": {"heading": "where the figure's been", "as": "as it comes"}},
+  {"id": "n4", "kind": "my_list", "x": 0, "y": 200, "set": {"lines": "luckyfrog21: 1"}},
+  {"id": "n5", "kind": "show", "x": 520, "y": 200, "set": {"heading": "who's carried it", "as": "a list"}}
+ ],
+ "wires": [
+  {"from": "n1.list", "to": "n2.list"},
+  {"from": "n2.picture", "to": "n3.what"},
+  {"from": "n4.list", "to": "n5.what"}
+ ]
+}
