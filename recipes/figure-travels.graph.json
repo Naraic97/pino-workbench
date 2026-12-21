@@ -2,26 +2,17 @@
  "nodes": [
   {
    "id": "n1",
-   "kind": "my_list",
+   "kind": "code_own",
    "x": 0,
    "y": 0,
    "set": {
-    "lines": "copenhagen 55.68 12.57: 1"
-   }
-  },
-  {
-   "id": "n6",
-   "kind": "code_own",
-   "x": 260,
-   "y": 0,
-   "set": {
-    "code": "return a.map(r=>{let w=String(r.label).split(' '),lon=+w.pop(),lat=+w.pop();return{label:w.join(' '),value:r.value,place:{name:w.join(' '),lat,lon},lat,lon}})"
+    "code": "let t=`copenhagen 55.68 12.57 luckyfrog21`\nreturn t.split('\\n').map((l,i)=>{let[p,la,lo,w]=l.trim().split(' ');return{label:p+' ('+w+')',value:i+1,place:{name:p,lat:+la,lon:+lo},lat:+la,lon:+lo}})"
    }
   },
   {
    "id": "n2",
    "kind": "map",
-   "x": 520,
+   "x": 260,
    "y": 0,
    "set": {
     "names": "with names"
@@ -30,49 +21,22 @@
   {
    "id": "n3",
    "kind": "show",
-   "x": 780,
+   "x": 520,
    "y": 0,
    "set": {
     "heading": "where the figure's been",
     "as": "as it comes"
-   }
-  },
-  {
-   "id": "n4",
-   "kind": "my_list",
-   "x": 0,
-   "y": 200,
-   "set": {
-    "lines": "luckyfrog21: 1"
-   }
-  },
-  {
-   "id": "n5",
-   "kind": "show",
-   "x": 780,
-   "y": 200,
-   "set": {
-    "heading": "who's carried it",
-    "as": "a list"
    }
   }
  ],
  "wires": [
   {
    "from": "n1.list",
-   "to": "n6.a"
-  },
-  {
-   "from": "n6.list",
    "to": "n2.list"
   },
   {
    "from": "n2.picture",
    "to": "n3.what"
-  },
-  {
-   "from": "n4.list",
-   "to": "n5.what"
   }
  ]
 }
