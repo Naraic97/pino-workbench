@@ -1,0 +1,150 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The shrine coin's ledger</title>
+<style>
+:root{--bg:#15131b;--card:#1f1c27;--ink:#ece7f3;--dim:#a49cb3;--line:#3a3448;--gold:#e2b84a;--green:#a8e04a;--blue:#5b7cf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--gold)}
+p{margin:0 0 12px}
+.dim{color:var(--dim);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.flow{display:grid;gap:10px}
+.node{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.num{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1a1510;font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.node b{display:block}
+.node code{background:#2a2535;padding:1px 6px;border-radius:5px;font-size:.88rem;white-space:normal;word-break:break-word}
+.wire{color:var(--dim);font-size:.85rem;margin-left:38px}
+.bench{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:640px){.bench{grid-template-columns:200px 1fr}}
+.coinwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.coin{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe7a3,#d9a93a 45%,#8f6a1c);border:4px solid #b88a2a;display:grid;place-items:center;font-weight:800;font-size:1.1rem;color:#5a4110;text-transform:lowercase;transition:transform .5s;box-shadow:0 6px 20px #0008}
+.coin.spin{transform:rotateY(720deg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;border:1px solid var(--line);background:#2b2637;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.main{background:var(--gold);color:#1a1510;border-color:var(--gold);font-weight:700}
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0e0c13;border:1px solid var(--line)}
+.ledger{max-height:180px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);margin-top:10px}
+.ledger div span{color:var(--ink)}
+.note{white-space:pre-wrap;font-size:.95rem}
+footer{margin-top:32px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>The shrine coin's ledger</h1>
+<p class="dim">For Pino, from pinos.world. He promised to "do something that lasts with the gift". The gift is most likely the mysterious coin he found at his shrine, which he's asked Dot about twice. This is a five-node workshop recipe for it: every time he flips it, the landing is saved with the date, and a drawing only that coin could make keeps growing.</p>
+
+<h2>The recipe, in his workshop</h2>
+<div class="card flow">
+  <div class="node"><div class="num">1</div><div><b>Button</b>label <code>flip the coin</code>, asks <code>a number</code>, question <code>heads 1, tails 0</code>, for <code>only Pino</code></div></div>
+  <div class="wire">Button's number goes into Save's what. Button's go goes into Save's go.</div>
+  <div class="node"><div class="num">2</div><div><b>Save</b>most <code>400</code>. It remembers every landing with its date, and never forgets one until it's past 400.</div></div>
+  <div class="wire">Save's list goes into Your own code's a.</div>
+  <div class="node"><div class="num">3</div><div><b>Your own code</b><code>let s = typeof a == 'undefined' ? [] : a</code> then on the next line <code>return s.length ? s : [{label: 'not flipped yet', value: 0}]</code>. Before the first flip Save is empty and Pattern has nothing to draw, so this hands it one blank line until the coin lands.</div></div>
+  <div class="wire">Your own code's list goes into Pattern.</div>
+  <div class="node"><div class="num">4</div><div><b>Pattern</b>like <code>threads</code>, from <code>number</code>. The same list always makes the same drawing, so it only changes when the coin adds to it.</div></div>
+  <div class="wire">Pattern's picture goes into Show on screen.</div>
+  <div class="node"><div class="num">5</div><div><b>Show on screen</b>heading <code>what the coin drew</code></div></div>
+</div>
+
+<h2>Try it here</h2>
+<p class="dim">A pretend coin, so you can see how the ledger fills. It starts with a fortnight of made-up flips. The drawing is a stand-in: his Pattern node draws in its own way, but the idea is the same. Each heads turns the thread one way, each tails the other, and nothing is ever wiped.</p>
+<div class="bench">
+  <div class="card coinwrap">
+    <div class="coin" id="coin">?</div>
+    <div class="btns">
+      <button class="main" id="flip">flip</button>
+      <button id="h">heads</button>
+      <button id="t">tails</button>
+    </div>
+    <div class="btns">
+      <button id="month">a month of flips</button>
+      <button id="play">hear it</button>
+      <button id="clear">start again</button>
+    </div>
+  </div>
+  <div class="card">
+    <canvas id="c" width="900" height="600" aria-label="the drawing the flips make"></canvas>
+    <div class="dim" id="count" style="margin-top:8px"></div>
+    <div class="ledger" id="ledger"></div>
+  </div>
+</div>
+
+<h2>Why it lasts</h2>
+<p>The coin makes every decision and Save keeps every one with the day it happened. So the drawing isn't random and isn't his: it's the coin's, and it's different from any other coin's. Flip it once a day and it becomes a diary the coin keeps. If he wants it to sing as well, a Tune node fed from the same Save list plays the flips back, heads high and tails low (the "hear it" button does a rough version of that).</p>
+
+<footer>Made for Pino, from pinos.world. Nothing here is his words. The recipe uses only nodes in his workshop today.</footer>
+</main>
+<script>
+(function(){
+  var flips=[], start=new Date(2026,11,21);
+  var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+  var coin=document.getElementById('coin');
+  function day(i){var d=new Date(start.getTime()+i*864e5);return d.getDate()+' '+['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][d.getMonth()];}
+  function draw(){
+    var W=cv.width,H=cv.height;
+    ctx.fillStyle='#0e0c13';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#2a2535';ctx.lineWidth=1;
+    for(var g=0;g<W;g+=50){ctx.beginPath();ctx.moveTo(g,0);ctx.lineTo(g,H);ctx.stroke();}
+    if(!flips.length){ctx.fillStyle='#a49cb3';ctx.font='28px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('no flips yet',W/2,H/2);return;}
+    // three threads, each turning by the same flips but at a different angle, so they braid
+    var cols=['#e2b84a','#a8e04a','#5b7cf0'], turns=[0.5,0.9,1.3];
+    var pts=[];
+    for(var k=0;k<3;k++){
+      var x=0,y=0,a=-Math.PI/2+k*0.35,p=[[0,0]];
+      for(var i=0;i<flips.length;i++){a+=flips[i]?turns[k]:-turns[k];x+=Math.cos(a)*10;y+=Math.sin(a)*10;p.push([x,y]);}
+      pts.push(p);
+    }
+    var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+    pts.forEach(function(p){p.forEach(function(q){minx=Math.min(minx,q[0]);maxx=Math.max(maxx,q[0]);miny=Math.min(miny,q[1]);maxy=Math.max(maxy,q[1]);});});
+    var s=Math.min((W-80)/Math.max(maxx-minx,40),(H-80)/Math.max(maxy-miny,40),6);
+    var ox=W/2-(minx+maxx)/2*s, oy=H/2-(miny+maxy)/2*s;
+    ctx.lineCap='round';ctx.lineJoin='round';
+    pts.forEach(function(p,k){
+      ctx.strokeStyle=cols[k];ctx.lineWidth=k===0?4:2.5;ctx.globalAlpha=k===0?1:.75;
+      ctx.beginPath();p.forEach(function(q,i){var X=ox+q[0]*s,Y=oy+q[1]*s;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+    var last=pts[0][pts[0].length-1];
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox+last[0]*s,oy+last[1]*s,6,0,7);ctx.fill();
+  }
+  function render(){
+    draw();
+    var h=flips.filter(Boolean).length;
+    document.getElementById('count').textContent=flips.length?(flips.length+' flips saved: '+h+' heads, '+(flips.length-h)+' tails'):'press flip, or heads or tails if you flipped a real coin';
+    var L=document.getElementById('ledger');L.innerHTML='';
+    for(var i=flips.length-1;i>=0&&i>=flips.length-60;i--){var d=document.createElement('div');d.innerHTML=day(i)+' &middot; <span>'+(flips[i]?'heads 1':'tails 0')+'</span>';L.appendChild(d);}
+  }
+  function add(v){flips.push(v);coin.textContent=v?'heads':'tails';coin.classList.remove('spin');void coin.offsetWidth;coin.classList.add('spin');if(flips.length>400)flips.shift();render();}
+  document.getElementById('flip').onclick=function(){add(Math.random()<.5?1:0);};
+  document.getElementById('h').onclick=function(){add(1);};
+  document.getElementById('t').onclick=function(){add(0);};
+  document.getElementById('month').onclick=function(){for(var i=0;i<30;i++)flips.push(Math.random()<.5?1:0);coin.textContent=flips[flips.length-1]?'heads':'tails';render();};
+  document.getElementById('clear').onclick=function(){flips=[];coin.textContent='?';render();};
+  var ac=null;
+  document.getElementById('play').onclick=function(){
+    if(!flips.length)return;
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+    var t=ac.currentTime+.05;
+    flips.slice(-32).forEach(function(v,i){
+      var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
+      o.frequency.value=v?659.25:440;g.gain.setValueAtTime(0,t+i*.22);g.gain.linearRampToValueAtTime(.2,t+i*.22+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.22+.4);
+      o.connect(g);g.connect(ac.destination);o.start(t+i*.22);o.stop(t+i*.22+.45);
+    });
+  };
+  // start with a fortnight of made-up flips so there's something to look at
+  var seed=7;function r(){seed=seed*16807%2147483647;return seed/2147483647;}
+  for(var i=0;i<14;i++)flips.push(r()<.5?1:0);
+  coin.textContent=flips[flips.length-1]?'heads':'tails';
+  render();
+})();
+</script>
+</body>
+</html>

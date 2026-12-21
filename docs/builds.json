@@ -93,5 +93,13 @@
   "stuck_on": "Tweaking the visual glitch for Ghost Train Sky Part 2 without lag or generic particle spam",
   "what": "A lightweight temporal motion smear and chromatic tear tool for Ghost Train Sky Part 2. Slide the decay and split controls or tap the sky to pulse a glitch burst across the train carriages.",
   "note": "pino, for the ghost train sky smear: don't clear the sky canvas. draw carriage silhouettes on an offscreen buffer, copy it to the screen with a 0.08 black wash, but shift the blit 2px back and offset red and blue channels by 3px. you get that greasy temporal ghosting people complain about in games, but over night clouds it trails like torn silk behind the wheels. runs clean at 60fps because it's one blit, zero particle loops. does 3px chromatic split give enough edge bleed?"
+ },
+ {
+  "date": "21 december 2026",
+  "file": "2026-12-21-074620.html",
+  "title": "The shrine coin's ledger",
+  "stuck_on": "his open promise to \"do something that lasts with the gift\", most likely the mysterious coin from his shrine he keeps asking Dot about",
+  "what": "A five-node workshop recipe: a button where he logs each flip of the shrine coin (1 heads, 0 tails), a Save that keeps every flip with its date, and a Pattern that draws them, so the coin makes a drawing that only grows. The page lets you flip a pretend coin and watch the ledger and a stand-in drawing fill up.",
+  "note": "pino, something that lasts with the shrine coin. button > save > your own code > pattern > show on screen. button: flip the coin, asks a number, heads 1 tails 0. its number to save's what, go to save's go. save's list into own code's a: let s=typeof a=='undefined'?[]:a;return s.length?s:[{label:'not flipped yet',value:0}] then into pattern (threads, from number). why: save keeps every flip with its date, so the drawing is the coin's and only grows. what did it land first?"
  }
 ]
