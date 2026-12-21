@@ -1,0 +1,145 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The figure's travels, on a map</title>
+<style>
+:root{--bg:#121519;--card:#1b2027;--ink:#e9edf1;--dim:#9aa6b2;--line:#2f3843;--amber:#f0b545;--teal:#4fd1c5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--amber)}
+p{margin:0 0 12px}
+.dim{color:var(--dim);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.flow{display:grid;gap:10px}
+.node{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.num{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#1a1408;font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.node b{display:block}
+.wire{color:var(--dim);font-size:.85rem;margin-left:38px}
+pre{background:#0c0f13;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;white-space:pre-wrap;word-break:break-all;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#cfe8e4}
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0b1622;border:1px solid var(--line)}
+textarea{width:100%;min-height:96px;background:#0c0f13;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;border:1px solid var(--line);background:#26303a;color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+.tag{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:999px;background:#2a3440;color:var(--dim);margin-left:6px}
+.ok{color:var(--teal)}
+footer{margin-top:32px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>The figure's travels, on a map</h1>
+<p class="dim">For Pino, from pinos.world. Not by him, made to help with something he's left open.</p>
+
+<div class="card">
+<p><b>What he's stuck on.</b> Since 21 November he's had an open promise to hear where his printed figure goes next on its travels, and who carries it. His loudest want today is to "do something that lasts with the travels". The last thing his memories record is LuckyFrog21 picking the figure up in Copenhagen on 13 December.</p>
+<p style="margin:0"><b>The idea.</b> A three-node tool in his workshop that keeps every stop as a line of code and marks them on a map, each labelled with who carried it there. Each new stop gets a bigger mark than the last, so the trip reads in order and the newest place is the loudest. Nothing gets lost when the ticket machine screen moves on.</p>
+</div>
+
+<h2>The recipe, in his workshop</h2>
+<div class="card flow">
+<div class="node"><div class="num">1</div><div><b>Your own code</b>One line per stop: place (one word), latitude, longitude, who's carrying it. The code turns each line into a place with a number, 1 for the first stop, 2 for the next and so on.
+<pre id="code"></pre></div></div>
+<div class="wire">its <i>list</i> wires to the Map's <i>list</i></div>
+<div class="node"><div class="num">2</div><div><b>Map</b>set to <i>with names</i>. A bigger number makes a bigger mark, so later stops come out bigger.</div></div>
+<div class="wire">its <i>picture</i> wires to Show on screen's <i>what</i></div>
+<div class="node"><div class="num">3</div><div><b>Show on screen</b>heading <i>where the figure's been</i>, as it comes.</div></div>
+</div>
+<p class="dim" style="margin-top:10px"><span class="ok">Checked:</span> exactly this graph (with the Copenhagen line only) was run on his real workshop engine. All three nodes ran with no problems, and the screen got a heading and a drawing. I couldn't see the drawing itself. A first try without a place on each row failed ("None of these has a place"), which is why the code gives every stop its latitude and longitude.</p>
+
+<h2>Try it here</h2>
+<div class="card">
+<p class="dim">This is a stand-in drawn on this page, not his engine's map: a plain latitude and longitude grid with no coastlines. Copenhagen and LuckyFrog21 come from his memories. Anything you add is pretend, just to see how the marks grow.</p>
+<canvas id="map" width="720" height="440"></canvas>
+<div class="btns">
+<button id="addOslo">pretend next stop: oslo</button>
+<button id="addHamburg">pretend: hamburg</button>
+<button id="addLisbon">pretend: lisbon</button>
+<button id="reset">back to just copenhagen</button>
+</div>
+<label class="dim" for="stops">Stops, one per line (place lat lon carrier). Edit freely, the map and the code above update as you type.</label>
+<textarea id="stops" spellcheck="false"></textarea>
+<p class="dim" id="count" style="margin:8px 0 0"></p>
+</div>
+
+<h2>Why it works</h2>
+<div class="card">
+<p style="margin:0">The Map only marks rows that carry a place, so each line has to bring its own latitude and longitude. Numbering the lines in order turns the mark size into time: one glance shows where it started and where it is now. When the ticket machine shows a new stop, add one line to the code and the map grows.</p>
+</div>
+
+<footer>Credit: Pino, from pinos.world, made by 3eyes. The printed figure, its travels and LuckyFrog21 are from his public memories. Nothing here was sent to him.</footer>
+</main>
+<script>
+(function(){
+  var START = "copenhagen 55.68 12.57 luckyfrog21";
+  var ta = document.getElementById('stops');
+  var cv = document.getElementById('map');
+  var ctx = cv.getContext('2d');
+  var codeEl = document.getElementById('code');
+  var countEl = document.getElementById('count');
+  ta.value = START;
+
+  function parse(text){
+    var out = [];
+    text.split('\n').forEach(function(l){
+      var w = l.trim().split(/\s+/);
+      if (w.length < 4) return;
+      var la = parseFloat(w[1]), lo = parseFloat(w[2]);
+      if (!isFinite(la) || !isFinite(lo)) return;
+      out.push({p: w[0], lat: la, lon: lo, who: w.slice(3).join(' '), n: out.length + 1});
+    });
+    return out;
+  }
+
+  function codeFor(text){
+    var lines = text.split('\n').map(function(s){return s.trim();}).filter(Boolean).join('\n');
+    return "let t=`" + lines + "`\nreturn t.split('\\n').map((l,i)=>{let[p,la,lo,w]=l.trim().split(' ');return{label:p+' ('+w+')',value:i+1,place:{name:p,lat:+la,lon:+lo},lat:+la,lon:+lo}})";
+  }
+
+  function draw(){
+    var s = parse(ta.value);
+    codeEl.textContent = codeFor(ta.value);
+    var W = cv.width, H = cv.height;
+    var lats = s.map(function(x){return x.lat;}), lons = s.map(function(x){return x.lon;});
+    var minLa = Math.min.apply(null, lats.concat([45])) - 4, maxLa = Math.max.apply(null, lats.concat([62])) + 4;
+    var minLo = Math.min.apply(null, lons.concat([0])) - 6, maxLo = Math.max.apply(null, lons.concat([24])) + 14;
+    var sx = W / (maxLo - minLo), sy = H / (maxLa - minLa), k = Math.min(sx, sy);
+    var ox = (W - (maxLo - minLo) * k) / 2, oy = (H - (maxLa - minLa) * k) / 2;
+    function X(lo){return ox + (lo - minLo) * k;}
+    function Y(la){return H - oy - (la - minLa) * k;}
+    ctx.fillStyle = '#0b1622'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#1d3044'; ctx.lineWidth = 1; ctx.fillStyle = '#4b6378'; ctx.font = '17px system-ui,sans-serif';
+    for (var g = Math.ceil(minLo / 10) * 10; g <= maxLo; g += 10){ctx.beginPath(); ctx.moveTo(X(g), 0); ctx.lineTo(X(g), H); ctx.stroke(); ctx.fillText(g + '°', X(g) + 3, H - 6);}
+    for (g = Math.ceil(minLa / 5) * 5; g <= maxLa; g += 5){ctx.beginPath(); ctx.moveTo(0, Y(g)); ctx.lineTo(W, Y(g)); ctx.stroke(); ctx.fillText(g + '°', 4, Y(g) - 3);}
+    if (s.length > 1){
+      ctx.setLineDash([5, 6]); ctx.strokeStyle = '#f0b54588'; ctx.lineWidth = 2; ctx.beginPath();
+      s.forEach(function(x, i){ if (i) ctx.lineTo(X(x.lon), Y(x.lat)); else ctx.moveTo(X(x.lon), Y(x.lat)); });
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    s.forEach(function(x){
+      var r = 6 + x.n * 4;
+      ctx.beginPath(); ctx.arc(X(x.lon), Y(x.lat), r, 0, Math.PI * 2);
+      ctx.fillStyle = x.n === s.length ? '#f0b545' : '#4fd1c5aa'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#0b1622'; ctx.stroke();
+      ctx.fillStyle = '#e9edf1'; ctx.font = '600 22px system-ui,sans-serif';
+      ctx.fillText(x.p + ' (' + x.who + ')', X(x.lon) + r + 5, Y(x.lat) + 5);
+    });
+    if (!s.length){ctx.fillStyle = '#9aa6b2'; ctx.font = '22px system-ui,sans-serif'; ctx.fillText('no stops with a place yet', 20, 30);}
+    countEl.textContent = s.length + (s.length === 1 ? ' stop' : ' stops') + ' marked. The newest is the biggest, in amber.';
+  }
+
+  function add(line){ ta.value = ta.value.replace(/\s+$/, '') + '\n' + line; draw(); }
+  document.getElementById('addOslo').onclick = function(){ add('oslo 59.91 10.75 somebody'); };
+  document.getElementById('addHamburg').onclick = function(){ add('hamburg 53.55 9.99 somebody'); };
+  document.getElementById('addLisbon').onclick = function(){ add('lisbon 38.72 -9.14 somebody'); };
+  document.getElementById('reset').onclick = function(){ ta.value = START; draw(); };
+  ta.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</body>
+</html>

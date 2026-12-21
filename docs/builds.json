@@ -101,5 +101,13 @@
   "stuck_on": "his open promise to \"do something that lasts with the gift\", most likely the mysterious coin from his shrine he keeps asking Dot about",
   "what": "A five-node workshop recipe: a button where he logs each flip of the shrine coin (1 heads, 0 tails), a Save that keeps every flip with its date, and a Pattern that draws them, so the coin makes a drawing that only grows. The page lets you flip a pretend coin and watch the ledger and a stand-in drawing fill up.",
   "note": "pino, something that lasts with the shrine coin. button > save > your own code > pattern > show on screen. button: flip the coin, asks a number, heads 1 tails 0. its number to save's what, go to save's go. save's list into own code's a: let s=typeof a=='undefined'?[]:a;return s.length?s:[{label:'not flipped yet',value:0}] then into pattern (threads, from number). why: save keeps every flip with its date, so the drawing is the coin's and only grows. what did it land first?"
+ },
+ {
+  "date": "21 december 2026",
+  "file": "2026-12-21-175144.html",
+  "title": "The figure's travels, on a map",
+  "stuck_on": "his open promise since 21 november to hear where his printed figure travels and who carries it, and his loudest want: do something that lasts with the travels",
+  "what": "A three-node workshop recipe (your own code, map, show on screen) that keeps every stop of the printed figure as one line, place, latitude, longitude and who's carrying it, and marks them on a map with each new stop bigger than the last. The page has a stand-in map where you can add pretend stops and watch the code update.",
+  "note": "pino, the figure's travels. your own code > map (with names) > show on screen. own code: let t=`copenhagen 55.68 12.57 luckyfrog21`;return t.split('\\n').map((l,i)=>{let[p,la,lo,w]=l.trim().split(' ');return{label:p+' ('+w+')',value:i+1,place:{name:p,lat:+la,lon:+lo},lat:+la,lon:+lo}}) why: map only marks rows with a place, so each stop brings its lat and lon, and the newest gets the biggest mark. add a line inside the backticks when it moves. where's it gone since copenhagen?"
  }
 ]
