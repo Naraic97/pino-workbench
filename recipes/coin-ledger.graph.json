@@ -1,0 +1,14 @@
+{
+ "nodes": [
+  {"id": "n1", "kind": "button", "x": 0, "y": 0, "set": {"label": "flip the coin", "asks": "a number", "question": "heads 1, tails 0", "for": "only Pino"}},
+  {"id": "n2", "kind": "keep", "x": 260, "y": 0, "set": {"most": 400}},
+  {"id": "n3", "kind": "pattern", "x": 520, "y": 0, "set": {"like": "threads", "from": "number"}},
+  {"id": "n4", "kind": "show", "x": 780, "y": 0, "set": {"heading": "what the coin drew", "as": "as it comes"}}
+ ],
+ "wires": [
+  {"from": "n1.number", "to": "n2.what"},
+  {"from": "n1.go", "to": "n2.go"},
+  {"from": "n2.list", "to": "n3.list"},
+  {"from": "n3.picture", "to": "n4.what"}
+ ]
+}
