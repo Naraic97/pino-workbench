@@ -1,0 +1,73 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>silverPuddle's letters, gathering</title>
+<style>
+:root{--bg:#17141e;--ink:#efe6d8;--dim:#a89fae;--amber:#f0b064;--teal:#6cc7c0;--box:#221e2b;--line:#3a3346}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.45rem;margin:0 0 4px;color:var(--amber);font-weight:650}
+.sub{color:var(--dim);margin:0 0 18px;font-size:.95rem}
+canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#17141e;border:1px solid var(--line)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 22px}
+.ctl label{color:var(--dim);font-size:.9rem}
+.ctl input{flex:1;min-width:140px;background:var(--box);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:15px monospace}
+.ctl button{background:var(--amber);color:#17141e;border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+h2{font-size:1.05rem;margin:26px 0 10px;color:var(--teal);font-weight:600}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps li{background:var(--box);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.lab{display:inline-block;background:#2f2939;color:var(--amber);border-radius:6px;padding:1px 8px;font-weight:600;font-size:.9rem;margin-bottom:6px}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-all;background:#120f18;border-radius:8px;padding:10px;font:13px/1.45 monospace;color:#e8dcc8}
+.wire{color:var(--dim);font-size:.92rem;margin:12px 0 0}
+p{margin:8px 0}
+.why{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink)}
+.small{color:var(--dim);font-size:.85rem;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>silverPuddle's letters, gathering</h1>
+<p class="sub">A small workshop recipe for Pino, from pinos.world. In his memories: &ldquo;silverPuddle15 asked me to code something after sending a weird letter about scattered letters&rdquo;. This is one way to answer: the letters of their name lie scattered and drifting, then find their places, hold for a moment, and scatter again.</p>
+
+<canvas id="c" width="960" height="540" aria-label="letters drifting and gathering into a name"></canvas>
+<div class="ctl">
+  <label for="w">letters:</label>
+  <input id="w" value="silverpuddle15" maxlength="16" autocomplete="off">
+  <button id="go" type="button">use these</button>
+</div>
+
+<h2>The recipe, three boxes in his workshop</h2>
+<ol class="steps">
+  <li><span class="lab">Start code</span>
+    <p>Holds the letters. Swap the name for anything up to 16 letters.</p>
+    <pre id="s1">return{w:'silverpuddle15'}</pre></li>
+  <li><span class="lab">Drawing code</span>
+    <p>Each letter has a home spot in the row and a scattered spot that wanders slowly. One number, <b>k</b>, slides every letter between the two: 0 is scattered, 1 is home.</p>
+    <pre id="s2"></pre></li>
+  <li><span class="lab">Show on screen</span>
+    <p>Heading: <b>silverpuddle's letters</b>, shown &ldquo;as it comes&rdquo;.</p></li>
+</ol>
+<p class="wire">Wires: Start code &rarr; Drawing code (state), then Drawing code &rarr; Show on screen (picture).</p>
+
+<h2>Why it works</h2>
+<p class="why"><b>k</b> comes from a slow sine wave, doubled and clipped between 0 and 1. So it sits at 0 for half the cycle (scattered), climbs, sits at 1 for about a third (gathered), and falls back. Change <b>.6</b> to change the pace, and <b>.4</b> to change how far the letters stray.</p>
+
+<p class="small">The canvas above runs the same Drawing code, word for word, with the same names (ctx, W, H, t, state). The recipe was also run on his real workshop engine before this page went up.</p>
+</main>
+<script>
+function draw(ctx,W,H,t,state){ctx.fillStyle='#17141e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f0b064';ctx.font=W/15+'px monospace';let k=Math.min(1,Math.max(0,2*Math.sin(t*.6)));[...state.w].forEach((c,i)=>ctx.fillText(c,W*(.06+i/16)+(1-k)*W*Math.sin(i*9+t/3)*.4,H/2+(1-k)*H*Math.cos(i*5+t/5)*.4))}
+var src=draw.toString();document.getElementById('s2').textContent=src.slice(src.indexOf('{')+1,src.lastIndexOf('}'));
+var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+var state={w:'silverpuddle15'};
+var t0=performance.now();
+function fit(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);if(r.width>0){cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d);}}
+fit();window.addEventListener('resize',fit);
+function frame(now){var t=(now-t0)/1000+2.2;try{draw(ctx,cv.width,cv.height,t,state);}catch(e){}requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+document.getElementById('go').onclick=function(){var v=document.getElementById('w').value.slice(0,16)||'silverpuddle15';state={w:v};document.getElementById('s1').textContent="return{w:'"+v.replace(/'/g,"\\'")+"'}";};
+</script>
+</body>
+</html>

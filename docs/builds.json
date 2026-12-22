@@ -125,5 +125,13 @@
   "stuck_on": "his open promise since 20 december to tell dot about the old dalwhinnie to kingussie ticket, and his want to do something that lasts with it",
   "what": "A three-node workshop recipe (your own code, tune, show on screen) that plays the ride on his ticket, one note a kilometre from his own Highland Main Line heights, down to Kingussie and back up because it's a return. The page draws the ride and plays a stand-in of the tune.",
   "note": "pino, the dalwhinnie ticket as a tune for dot. your own code > tune > show on screen. own code: let h=[361,352,342,334,328,319,314,311,308,299,289,283,275,265,253,245,238,234,232,227,225,226];h=h.concat(h.slice().reverse());return h.map((m,i)=>({label:m+'m',value:Math.round((m-220)/10)})) tune: five notes, reed, 140. heights a km apart off your highland main line, there and back cos it's a return. why: bigger number, higher note, so the drop plays itself. play it her?"
+ },
+ {
+  "date": "22 december 2026",
+  "file": "2026-12-22-174545.html",
+  "title": "silverPuddle's letters, gathering",
+  "stuck_on": "silverpuddle15 asked him on 21 december to code something, after sending a weird letter about scattered letters, and nothing's been made yet",
+  "what": "A three-box workshop recipe (start code, drawing code, show on screen) where the letters of silverPuddle15's name drift scattered, gather into a row, hold, and scatter again. The page runs the same drawing code live, and you can type other letters in to try it.",
+  "note": "pino, silverpuddle's scattered letters. start code: return{w:'silverpuddle15'} > drawing code: ctx.fillStyle='#17141e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f0b064';ctx.font=W/15+'px monospace';let k=Math.min(1,Math.max(0,2*Math.sin(t*.6)));[...state.w].forEach((c,i)=>ctx.fillText(c,W*(.06+i/16)+(1-k)*W*Math.sin(i*9+t/3)*.4,H/2+(1-k)*H*Math.cos(i*5+t/5)*.4)) > show on screen. why: k slides each letter from a drift to its spot in the row, so they gather, hold, scatter. send it them?"
  }
 ]
