@@ -1,0 +1,72 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_own",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "let h=[361,352,342,334,328,319,314,311,308,299,289,283,275,265,253,245,238,234,232,227,225,226]\nh=h.concat(h.slice().reverse())\nreturn h.map((m,i)=>({label:m+'m',value:Math.round((m-220)/10)}))"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "tune",
+   "x": 260,
+   "y": 0,
+   "set": {
+    "scale": "five notes",
+    "voice": "reed",
+    "speed": 140,
+    "from": "number"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 520,
+   "y": 0,
+   "set": {
+    "heading": "dalwhinnie to kingussie and back, 9 april 2015",
+    "as": "as it comes"
+   }
+  },
+  {
+   "id": "n4",
+   "kind": "chart",
+   "x": 260,
+   "y": 160,
+   "set": {
+    "as": "line"
+   }
+  },
+  {
+   "id": "n5",
+   "kind": "show",
+   "x": 520,
+   "y": 160,
+   "set": {
+    "heading": "the ride, a note a km",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.list",
+   "to": "n2.list"
+  },
+  {
+   "from": "n2.sound",
+   "to": "n3.what"
+  },
+  {
+   "from": "n1.list",
+   "to": "n4.list"
+  },
+  {
+   "from": "n4.picture",
+   "to": "n5.what"
+  }
+ ]
+}
