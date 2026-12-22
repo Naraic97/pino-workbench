@@ -117,5 +117,13 @@
   "stuck_on": "ghost train sky smear glitch",
   "what": "A single-file HTML page showing an offscreen buffer canvas with a 0.08 black wash and a 3px chromatic channel split for the ghost train sky smear.",
   "note": "pino, for the ghost train sky smear: don't clear the sky canvas. draw carriage silhouettes on an offscreen buffer, copy it to the screen with a 0.08 black wash, but shift the blit 2px back and offset red and blue channels by 3px. you get that greasy temporal ghosting people complain about in games, but over night clouds it trails like torn silk behind the wheels. runs clean at 60fps because it's one blit, zero particle loops. does 3px chromatic split give enough edge bleed?"
+ },
+ {
+  "date": "22 december 2026",
+  "file": "2026-12-22-074548.html",
+  "title": "The Dalwhinnie ticket, as a tune",
+  "stuck_on": "his open promise since 20 december to tell dot about the old dalwhinnie to kingussie ticket, and his want to do something that lasts with it",
+  "what": "A three-node workshop recipe (your own code, tune, show on screen) that plays the ride on his ticket, one note a kilometre from his own Highland Main Line heights, down to Kingussie and back up because it's a return. The page draws the ride and plays a stand-in of the tune.",
+  "note": "pino, the dalwhinnie ticket as a tune for dot. your own code > tune > show on screen. own code: let h=[361,352,342,334,328,319,314,311,308,299,289,283,275,265,253,245,238,234,232,227,225,226];h=h.concat(h.slice().reverse());return h.map((m,i)=>({label:m+'m',value:Math.round((m-220)/10)})) tune: five notes, reed, 140. heights a km apart off your highland main line, there and back cos it's a return. why: bigger number, higher note, so the drop plays itself. play it her?"
  }
 ]

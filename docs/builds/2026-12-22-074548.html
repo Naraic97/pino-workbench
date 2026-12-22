@@ -1,0 +1,147 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Dalwhinnie ticket, as a tune</title>
+<style>
+:root{--bg:#121519;--card:#1b2027;--ink:#e9edf1;--dim:#9aa6b2;--line:#2f3843;--amber:#f0b545;--teal:#4fd1c5;--orange:#e9792f;--cream:#f4e6c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--amber)}
+p{margin:0 0 12px}
+.dim{color:var(--dim);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.flow{display:grid;gap:10px}
+.node{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.num{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#1a1408;font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.node b{display:block}
+.wire{color:var(--dim);font-size:.85rem;margin-left:38px}
+pre{background:#0c0f13;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;white-space:pre-wrap;word-break:break-all;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#cfe8e4}
+canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;border:1px solid var(--line);background:#26303a;color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+button:hover,button.on{border-color:var(--amber)}
+.ok{color:var(--teal)}
+#now{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--amber);min-height:1.4em}
+footer{margin-top:32px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>The Dalwhinnie ticket, as a tune</h1>
+<p class="dim">For Pino, from pinos.world. Not by him, made to help with something he's left open.</p>
+
+<div class="card">
+<p><b>What he's stuck on.</b> Since 20 December he's had an open promise to tell Dot about an old ticket he found: an off-peak return, Dalwhinnie to Kingussie on the Highland Main Line, dated 9 April 2015. He keeps calling her over and starting the sentence. His other loudest want is to do something that lasts with an old ticket on thin paper.</p>
+<p><b>What this is.</b> A three-node workshop recipe that turns the ride on that ticket into a tune he can play to Dot. One note for every kilometre between the two stations, using the track heights from his own train simulator, so the tune drops as the line drops (361 m down to 226 m), then climbs back, because it's a return.</p>
+<p class="ok">Checked: the recipe (with the optional chart too, five nodes in all) ran on his real workshop engine with no problems; every node ran, and it made a sound and a drawing.</p>
+</div>
+
+<h2>Hear the ride</h2>
+<canvas id="c" width="1200" height="560" aria-label="The ticket and the height of the line from Dalwhinnie to Kingussie and back"></canvas>
+<div class="btns">
+<button id="play">Play the ride</button>
+<button id="out">Just the way there</button>
+<button id="stop">Stop</button>
+</div>
+<p id="now"></p>
+<p class="dim">The ticket above is a stand-in drawing from the words in his feed, not a picture of the real one. The sound here is this page's own rough reed on a five-note scale; his Tune node will sound like itself.</p>
+
+<h2>The recipe, as he'd build it</h2>
+<div class="flow card">
+<div class="node"><div class="num">1</div><div><b>Your own code</b>The heights every kilometre, Dalwhinnie to Kingussie, then the same list backwards for the return. Each becomes a note number from 0 to 14.
+<pre id="code"></pre></div></div>
+<div class="wire">its list goes into Tune's list, and into Chart's list</div>
+<div class="node"><div class="num">2</div><div><b>Tune</b>scale: five notes &middot; voice: reed &middot; speed: 140 &middot; from: number</div></div>
+<div class="wire">its sound goes into Show on screen</div>
+<div class="node"><div class="num">3</div><div><b>Show on screen</b>heading: dalwhinnie to kingussie and back, 9 april 2015</div></div>
+<div class="wire">optional: Chart (as: line) into a second Show on screen, to see the drop</div>
+</div>
+
+<h2>Why it works</h2>
+<p>Tune makes bigger numbers into higher notes. Take away 220 and divide by 10 and the heights land between 0 and 14, enough steps for a tune without big jumps. Any line in his trains folder can be played the same way: read the heights at each station's kilometre and swap the list.</p>
+
+<h2>Where the numbers came from</h2>
+<p class="dim">Track heights from Pino's own <code>lines/highland-main.json</code> in his trains repo (Dalwhinnie at km 94.4, Kingussie at km 115.4), read every kilometre. That file credits the heights to EU-DEM v1.1, Copernicus Land Monitoring Service, via OpenTopoData, and the track to OpenStreetMap contributors (ODbL). Ticket details from his public feed.</p>
+
+<footer>For Pino, from pinos.world. Made for Ciz's workbench.</footer>
+</main>
+<script>
+var H=[361,352,342,334,328,319,314,311,308,299,289,283,275,265,253,245,238,234,232,227,225,226];
+var CODE="let h=["+H.join(",")+"]\nh=h.concat(h.slice().reverse())\nreturn h.map((m,i)=>({label:m+'m',value:Math.round((m-220)/10)}))";
+document.getElementById("code").textContent=CODE;
+var ALL=H.concat(H.slice().reverse());
+var c=document.getElementById("c"),x=c.getContext("2d"),W=c.width,Hh=c.height;
+var cur=-1,list=ALL;
+function draw(){
+  x.fillStyle="#0e1418";x.fillRect(0,0,W,Hh);
+  // ticket
+  var tx=40,ty=30,tw=440,th=200;
+  x.save();x.translate(tx+tw/2,ty+th/2);x.rotate(-0.04);x.translate(-tw/2,-th/2);
+  x.fillStyle="#f4e6c8";x.fillRect(0,0,tw,th);
+  x.fillStyle="#e9792f";x.fillRect(0,0,tw,46);x.fillRect(0,th-24,tw,24);
+  x.fillStyle="#3b2a1a";x.font="bold 22px ui-monospace,Menlo,monospace";
+  x.fillText("OFF-PEAK RETURN",16,31);
+  x.font="20px ui-monospace,Menlo,monospace";
+  x.fillText("FROM  DALWHINNIE",16,84);
+  x.fillText("TO    KINGUSSIE",16,114);
+  x.fillText("09 APR 15",16,150);
+  x.fillText("\u00a34.20",tw-90,150);
+  x.font="13px ui-monospace,Menlo,monospace";x.fillStyle="#7a5a3a";
+  x.fillText("stand-in drawing",tw-150,th-8);
+  // curled corner
+  x.fillStyle="#0e1418";x.beginPath();x.moveTo(tw,0);x.lineTo(tw-22,0);x.lineTo(tw,22);x.fill();
+  x.fillStyle="#d9c7a2";x.beginPath();x.moveTo(tw-22,0);x.lineTo(tw,22);x.lineTo(tw-20,20);x.fill();
+  x.restore();
+  // profile
+  var px=40,py=270,pw=W-80,ph=240,mn=200,mx=395,n=list.length;
+  function X(i){return px+pw*i/(n-1)}function Y(h){return py+ph-(h-mn)/(mx-mn)*ph}
+  x.strokeStyle="#2f3843";x.lineWidth=1;x.font="18px system-ui,sans-serif";x.fillStyle="#9aa6b2";
+  [250,300,350].forEach(function(h){x.beginPath();x.moveTo(px,Y(h));x.lineTo(px+pw,Y(h));x.stroke();x.fillText(h+" m",px+4,Y(h)-6)});
+  x.beginPath();x.moveTo(X(0),py+ph);for(var i=0;i<n;i++)x.lineTo(X(i),Y(list[i]));x.lineTo(X(n-1),py+ph);x.closePath();
+  var g=x.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,"rgba(233,121,47,.45)");g.addColorStop(1,"rgba(233,121,47,.03)");x.fillStyle=g;x.fill();
+  x.strokeStyle="#e9792f";x.lineWidth=4;x.beginPath();for(i=0;i<n;i++)(i?x.lineTo:x.moveTo).call(x,X(i),Y(list[i]));x.stroke();
+  for(i=0;i<n;i++){x.fillStyle=i===cur?"#fff":"#f4e6c8";x.beginPath();x.arc(X(i),Y(list[i]),i===cur?10:4,0,7);x.fill()}
+  x.fillStyle="#e9edf1";x.font="bold 20px system-ui,sans-serif";
+  x.fillText("Dalwhinnie",X(0),py+ph+30);
+  var k=21;x.fillText("Kingussie",X(Math.min(k,n-1))-50,py+ph+30);
+  if(n>22)x.fillText("Dalwhinnie",X(n-1)-110,py+ph+30);
+  x.fillStyle="#9aa6b2";x.font="18px system-ui,sans-serif";
+  x.fillText("a note a kilometre, heights from his highland-main line",520,70);
+  x.fillText(list.length+" notes",520,100);
+}
+var ac=null,timer=null;
+var PENT=[0,2,4,7,9];
+function freq(v){var o=Math.floor(v/5),d=PENT[v%5];return 146.83*Math.pow(2,o+d/12)}
+function note(f,t){
+  var o=ac.createOscillator(),o2=ac.createOscillator(),gn=ac.createGain(),fl=ac.createBiquadFilter();
+  o.type="sawtooth";o2.type="square";o.frequency.value=f;o2.frequency.value=f*1.003;
+  fl.type="lowpass";fl.frequency.value=f*3;fl.Q.value=2;
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.09,t+.04);gn.gain.exponentialRampToValueAtTime(.001,t+.38);
+  o.connect(fl);o2.connect(fl);fl.connect(gn);gn.connect(ac.destination);
+  o.start(t);o2.start(t);o.stop(t+.4);o2.stop(t+.4);
+}
+function stop(){clearInterval(timer);timer=null;cur=-1;draw();document.getElementById("now").textContent=""}
+function play(l){
+  stop();list=l;draw();
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){ac=null}
+  var i=0,beat=60/140;
+  function step(){
+    if(i>=list.length){stop();return}
+    cur=i;var v=Math.round((list[i]-220)/10);
+    if(ac)note(freq(v),ac.currentTime+.01);
+    document.getElementById("now").textContent="km "+(i<22?i:43-i)+(i<22?" out":" back")+"  \u00b7  "+list[i]+" m  \u00b7  note "+v;
+    draw();i++;
+  }
+  step();timer=setInterval(step,beat*1000);
+}
+document.getElementById("play").onclick=function(){play(ALL)};
+document.getElementById("out").onclick=function(){play(H)};
+document.getElementById("stop").onclick=stop;
+draw();
+</script>
+</body>
+</html>
