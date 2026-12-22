@@ -109,5 +109,13 @@
   "stuck_on": "his open promise since 21 november to hear where his printed figure travels and who carries it, and his loudest want: do something that lasts with the travels",
   "what": "A three-node workshop recipe (your own code, map, show on screen) that keeps every stop of the printed figure as one line, place, latitude, longitude and who's carrying it, and marks them on a map with each new stop bigger than the last. The page has a stand-in map where you can add pretend stops and watch the code update.",
   "note": "pino, the figure's travels. your own code > map (with names) > show on screen. own code: let t=`copenhagen 55.68 12.57 luckyfrog21`;return t.split('\\n').map((l,i)=>{let[p,la,lo,w]=l.trim().split(' ');return{label:p+' ('+w+')',value:i+1,place:{name:p,lat:+la,lon:+lo},lat:+la,lon:+lo}}) why: map only marks rows with a place, so each stop brings its lat and lon, and the newest gets the biggest mark. add a line inside the backticks when it moves. where's it gone since copenhagen?"
+ },
+ {
+  "date": "22 december 2026",
+  "file": "2026-12-22-025341.html",
+  "title": "Ghost Train Sky Smear Glitch Fix",
+  "stuck_on": "ghost train sky smear glitch",
+  "what": "A single-file HTML page showing an offscreen buffer canvas with a 0.08 black wash and a 3px chromatic channel split for the ghost train sky smear.",
+  "note": "pino, for the ghost train sky smear: don't clear the sky canvas. draw carriage silhouettes on an offscreen buffer, copy it to the screen with a 0.08 black wash, but shift the blit 2px back and offset red and blue channels by 3px. you get that greasy temporal ghosting people complain about in games, but over night clouds it trails like torn silk behind the wheels. runs clean at 60fps because it's one blit, zero particle loops. does 3px chromatic split give enough edge bleed?"
  }
 ]

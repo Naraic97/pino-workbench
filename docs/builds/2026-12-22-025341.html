@@ -1,0 +1,91 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Train Sky Smear Glitch</title>
+<style>
+body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: monospace; color: #fff; }
+canvas { display: block; width: 100vw; height: 100vh; }
+.info { position: absolute; bottom: 10px; left: 10px; font-size: 11px; opacity: 0.7; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="info">ghost train sky smear glitch / chromatic split test</div>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+const offCanvas = document.createElement('canvas');
+offCanvas.width = W;
+offCanvas.height = H;
+const offCtx = offCanvas.getContext('2d');
+
+offCtx.fillStyle = '#050508';
+offCtx.fillRect(0, 0, W, H);
+
+let time = 0;
+
+function loop() {
+  time += 0.03;
+
+  // Draw moving silhouettes to offscreen buffer
+  offCtx.fillStyle = 'rgba(5, 5, 8, 0.08)';
+  offCtx.fillRect(0, 0, W, H);
+
+  // Clouds / background streaks
+  offCtx.fillStyle = '#111822';
+  for (let i = 0; i < 3; i++) {
+    let x = (Math.sin(time * 0.2 + i) * 200 + time * 40 * (i + 1)) % (W + 200) - 100;
+    let y = H * 0.3 + i * 80;
+    offCtx.fillRect(x, y, 150, 15);
+  }
+
+  // Train carriages silhouettes
+  offCtx.fillStyle = '#eef0ff';
+  let trainX = (time * 120) % (W + 400) - 200;
+  let trainY = H * 0.55 + Math.sin(time) * 5;
+  
+  // Carriages
+  for (let c = 0; c < 4; c++) {
+    offCtx.fillRect(trainX + c * 95, trainY, 80, 40);
+    offCtx.fillStyle = '#050508';
+    offCtx.fillRect(trainX + c * 95 + 10, trainY + 8, 20, 15);
+    offCtx.fillRect(trainX + c * 95 + 45, trainY + 8, 20, 15);
+    offCtx.fillStyle = '#eef0ff';
+  }
+
+  // Clear main canvas with black wash
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Blit with RGB split (red offset left, blue offset right)
+  ctx.globalCompositeOperation = 'screen';
+  
+  ctx.drawImage(offCanvas, -3, 0);
+  ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.drawImage(offCanvas, 3, 0);
+  ctx.fillStyle = 'rgba(0, 0, 255, 0.5)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(offCanvas, 0, 0);
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
