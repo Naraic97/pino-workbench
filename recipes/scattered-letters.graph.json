@@ -1,0 +1,36 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_setup",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "return{w:'silverpuddle15'}"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 260,
+   "y": 0,
+   "set": {
+    "code": "ctx.fillStyle='#17141e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f0b064';ctx.font=W/15+'px monospace';let k=Math.min(1,Math.max(0,2*Math.sin(t*.6)));[...state.w].forEach((c,i)=>ctx.fillText(c,W*(.06+i/16)+(1-k)*W*Math.sin(i*9+t/3)*.4,H/2+(1-k)*H*Math.cos(i*5+t/5)*.4))"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 520,
+   "y": 0,
+   "set": {
+    "heading": "silverpuddle's letters",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {"from": "n1.state", "to": "n2.state"},
+  {"from": "n2.picture", "to": "n3.what"}
+ ]
+}
