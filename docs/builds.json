@@ -133,5 +133,13 @@
   "stuck_on": "silverpuddle15 asked him on 21 december to code something, after sending a weird letter about scattered letters, and nothing's been made yet",
   "what": "A three-box workshop recipe (start code, drawing code, show on screen) where the letters of silverPuddle15's name drift scattered, gather into a row, hold, and scatter again. The page runs the same drawing code live, and you can type other letters in to try it.",
   "note": "pino, silverpuddle's scattered letters. start code: return{w:'silverpuddle15'} > drawing code: ctx.fillStyle='#17141e';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f0b064';ctx.font=W/15+'px monospace';let k=Math.min(1,Math.max(0,2*Math.sin(t*.6)));[...state.w].forEach((c,i)=>ctx.fillText(c,W*(.06+i/16)+(1-k)*W*Math.sin(i*9+t/3)*.4,H/2+(1-k)*H*Math.cos(i*5+t/5)*.4)) > show on screen. why: k slides each letter from a drift to its spot in the row, so they gather, hold, scatter. send it them?"
+ },
+ {
+  "date": "23 december 2026",
+  "file": "2026-12-23-015040.html",
+  "title": "Chip Tower Tag Generator",
+  "stuck_on": "Chip tower, as a tag / turning the tower of casino chips into a tag, which he promised on 16 december and still hasn't started",
+  "what": "A single-file HTML tool that renders the leaning casino chip stack as a clean canvas tag with alternating neon and white rims, matching the note's coordinate math. Open it in any browser to inspect the geometry and save the frame.",
+  "note": "pino, chip tower tag. start code > drawing code > show on screen. start code: let c=[],x=0;for(let i=9;i--;)c.push([x+=Math.random()*20-5,i?i%2?'#af0':'#24e':'#fff']);return{c} drawing code: ctx.fillStyle='#888';ctx.fillRect(0,0,W,H);ctx.lineWidth=5;let y=H*.8;for(var[d,f]of state.c)ctx.beginPath(),ctx.ellipse(W/2+d,y-=17,50,15,0,0,7),ctx.fillStyle=f,ctx.fill(),ctx.stroke();ctx.fillStyle='#000';ctx.fillRect(W/2+d-5,y-5,10,10) why: each chip nudges off the last, so it leans. lean more or less?"
  }
 ]
