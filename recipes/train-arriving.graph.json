@@ -1,0 +1,45 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_own",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "let r=[],x=0,v=11,A=[3.3,5.2,17.8,19.7,27.5,29.4,42,43.9];while(v>0){let y=x+v/10,h=A.find(a=>((y-a)/18.3|0)>((x-a)/18.3|0));r.push({label:h?'clack':'',value:h?h<20?9:7:1});x=y;v-=.1}return r.concat([10,8,10,8,10,8].map(n=>({label:'doors',value:n})))"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "tune",
+   "x": 260,
+   "y": 0,
+   "set": {
+    "scale": "five notes",
+    "voice": "bell",
+    "speed": 300,
+    "from": "number"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 520,
+   "y": 0,
+   "set": {
+    "heading": "a train coming into the station",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.list",
+   "to": "n2.list"
+  },
+  {
+   "from": "n2.sound",
+   "to": "n3.what"
+  }
+ ]
+}
