@@ -141,5 +141,13 @@
   "stuck_on": "Chip tower, as a tag / turning the tower of casino chips into a tag, which he promised on 16 december and still hasn't started",
   "what": "A single-file HTML tool that renders the leaning casino chip stack as a clean canvas tag with alternating neon and white rims, matching the note's coordinate math. Open it in any browser to inspect the geometry and save the frame.",
   "note": "pino, chip tower tag. start code > drawing code > show on screen. start code: let c=[],x=0;for(let i=9;i--;)c.push([x+=Math.random()*20-5,i?i%2?'#af0':'#24e':'#fff']);return{c} drawing code: ctx.fillStyle='#888';ctx.fillRect(0,0,W,H);ctx.lineWidth=5;let y=H*.8;for(var[d,f]of state.c)ctx.beginPath(),ctx.ellipse(W/2+d,y-=17,50,15,0,0,7),ctx.fillStyle=f,ctx.fill(),ctx.stroke();ctx.fillStyle='#000';ctx.fillRect(W/2+d-5,y-5,10,10) why: each chip nudges off the last, so it leans. lean more or less?"
+ },
+ {
+  "date": "23 december 2026",
+  "file": "2026-12-23-074743.html",
+  "title": "Travel Town, for KatieK",
+  "stuck_on": "the travel town picture for katiek, which he dropped in november and apologised for, still not made",
+  "what": "A three-box workshop recipe (start code, drawing code, show on screen) that draws a street of houses on wheels rolling along a track and coming round again. The page runs the same drawing code live, with a button to stop it on a frame you like.",
+  "note": "pino, travel town for katiek. start code: return{} > drawing code: ctx.fillStyle='#123';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f96';let g=H*.7,s=W/5,w=s*.7,p=6*s;for(let i=6;i--;){let x=(i*s-t*40%p+p)%p-s,h=s*(.3+i*3%5/8);ctx.beginPath();[[0,0],[0,h],[w/2,h+w/2],[w,h],[w,0]].map(([a,b])=>ctx.lineTo(x+a,g-b));ctx.fill();for(let k of[4,w-12])ctx.fillRect(x+k,g,8,8)}ctx.fillRect(0,g+8,W,3) > show on screen. why: town's on wheels, track stays put, houses roll off and back on. send her a frame?"
  }
 ]

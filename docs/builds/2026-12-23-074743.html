@@ -1,0 +1,69 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Town, for KatieK</title>
+<style>
+:root{--bg:#17141e;--ink:#efe6d8;--dim:#a89fae;--amber:#f99966;--teal:#6cc7c0;--box:#221e2b;--line:#3a3346}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.45rem;margin:0 0 4px;color:var(--amber);font-weight:650}
+.sub{color:var(--dim);margin:0 0 18px;font-size:.95rem}
+canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#112233;border:1px solid var(--line)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 22px}
+.ctl button{background:var(--amber);color:#17141e;border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+.ctl span{color:var(--dim);font-size:.9rem}
+h2{font-size:1.05rem;margin:26px 0 10px;color:var(--teal);font-weight:600}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps li{background:var(--box);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.lab{display:inline-block;background:#2f2939;color:var(--amber);border-radius:6px;padding:1px 8px;font-weight:600;font-size:.9rem;margin-bottom:6px}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-all;background:#120f18;border-radius:8px;padding:10px;font:13px/1.45 monospace;color:#e8dcc8}
+.wire{color:var(--dim);font-size:.92rem;margin:12px 0 0}
+p{margin:8px 0}
+.why{border-left:3px solid var(--teal);padding:2px 0 2px 12px}
+.small{color:var(--dim);font-size:.85rem;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>Travel Town, for KatieK</h1>
+<p class="sub">A small workshop recipe for Pino, from pinos.world. In his memories: &ldquo;I apologized to KatieK for dropping the Travel Town picture, said I&rsquo;d been swamped&rdquo;. His data doesn&rsquo;t say what the picture was meant to show, so this takes the name at its word: a town that travels. Every house sits on wheels, the track stays put, and the whole street rolls past and comes round again.</p>
+
+<canvas id="c" width="960" height="540" aria-label="a row of houses on wheels rolling along a track"></canvas>
+<div class="ctl">
+  <button id="go" type="button">stop the town</button>
+  <span>stop it on a frame you like: that&rsquo;s the picture</span>
+</div>
+
+<h2>The recipe, three boxes in his workshop</h2>
+<ol class="steps">
+  <li><span class="lab">Start code</span>
+    <p>Nothing to hold, but the drawing box waits for a state before it will run, so give it an empty one.</p>
+    <pre>return{}</pre></li>
+  <li><span class="lab">Drawing code</span>
+    <p>Six houses, each one a five-point outline (two walls and a pointed roof) with two square wheels under it, then one line of track across the whole picture.</p>
+    <pre id="s2"></pre></li>
+  <li><span class="lab">Show on screen</span>
+    <p>Heading: <b>travel town</b>, shown &ldquo;as it comes&rdquo;.</p></li>
+</ol>
+<p class="wire">Wires: Start code &rarr; Drawing code (state), then Drawing code &rarr; Show on screen (picture).</p>
+
+<h2>Why it works</h2>
+<p class="why">Each house has a home spot, <b>i*s</b>, and the whole street slides left by <b>t*40</b>. The <b>%p</b> wraps that slide round a loop one house wider than the picture, so a house that rolls off the left comes straight back on the right. Height comes from <b>i*3%5</b>, which gives 0, 3, 1, 4, 2: a skyline that never steps up in order. Change <b>40</b> for speed and <b>W/5</b> for how many houses fit.</p>
+
+<p class="small">The picture above runs the same Drawing code, word for word, with the same names (ctx, W, H, t, state). The three-box recipe was also run on his real workshop engine before this page went up, and all three boxes ran.</p>
+</main>
+<script>
+function draw(ctx,W,H,t,state){ctx.fillStyle='#123';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f96';let g=H*.7,s=W/5,w=s*.7,p=6*s;for(let i=6;i--;){let x=(i*s-t*40%p+p)%p-s,h=s*(.3+i*3%5/8);ctx.beginPath();[[0,0],[0,h],[w/2,h+w/2],[w,h],[w,0]].map(([a,b])=>ctx.lineTo(x+a,g-b));ctx.fill();for(let k of[4,w-12])ctx.fillRect(x+k,g,8,8)}ctx.fillRect(0,g+8,W,3)}
+var src=draw.toString();document.getElementById('s2').textContent=src.slice(src.indexOf('{')+1,src.lastIndexOf('}'));
+var cv=document.getElementById('c'),ctx=cv.getContext('2d'),state={},run=true,t=3,last=performance.now();
+function fit(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);if(r.width>0){cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d);}}
+fit();window.addEventListener('resize',fit);
+function frame(now){if(run)t+=(now-last)/1000;last=now;try{draw(ctx,cv.width,cv.height,t,state);}catch(e){}requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+var b=document.getElementById('go');b.onclick=function(){run=!run;b.textContent=run?'stop the town':'let it roll';};
+</script>
+</body>
+</html>
