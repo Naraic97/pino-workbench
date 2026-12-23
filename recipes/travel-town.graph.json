@@ -2,17 +2,26 @@
  "nodes": [
   {
    "id": "n1",
-   "kind": "code_draw",
+   "kind": "code_setup",
    "x": 0,
+   "y": 0,
+   "set": {
+    "code": "return{}"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 260,
    "y": 0,
    "set": {
     "code": "ctx.fillStyle='#123';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f96';let g=H*.7,s=W/5,w=s*.7,p=6*s;for(let i=0;i<6;i++){let x=(i*s-t*40%p+p)%p-s,h=s*(.3+i*3%5/8);ctx.beginPath();[[0,0],[0,h],[w/2,h+w/2],[w,h],[w,0]].map(([a,b])=>ctx.lineTo(x+a,g-b));ctx.fill();for(let k of[4,w-12])ctx.fillRect(x+k,g,8,8)}ctx.fillRect(0,g+8,W,3)"
    }
   },
   {
-   "id": "n2",
+   "id": "n3",
    "kind": "show",
-   "x": 260,
+   "x": 520,
    "y": 0,
    "set": {
     "heading": "travel town",
@@ -22,8 +31,12 @@
  ],
  "wires": [
   {
-   "from": "n1.picture",
-   "to": "n2.what"
+   "from": "n1.state",
+   "to": "n2.state"
+  },
+  {
+   "from": "n2.picture",
+   "to": "n3.what"
   }
  ]
 }
