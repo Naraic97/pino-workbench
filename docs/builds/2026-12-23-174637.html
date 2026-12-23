@@ -1,0 +1,186 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A train coming in, for rustyWren49</title>
+<style>
+:root{--bg:#121519;--card:#1b2027;--ink:#e9edf1;--dim:#9aa6b2;--line:#2f3843;--amber:#f0b545;--teal:#4fd1c5;--red:#d9534f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--amber)}
+p{margin:0 0 12px}
+.dim{color:var(--dim);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.flow{display:grid;gap:10px}
+.node{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.num{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#1a1408;font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.node b{display:block}
+.wire{color:var(--dim);font-size:.85rem;margin-left:38px}
+pre{background:#0c0f13;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;white-space:pre-wrap;word-break:break-all;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#cfe8e4}
+canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;border:1px solid var(--line);background:#26303a;color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+button:hover,button.on{border-color:var(--amber)}
+.ok{color:var(--teal)}
+#now{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--amber);min-height:1.4em}
+#strip{font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);word-break:break-all;margin-top:8px}
+#strip i{font-style:normal;color:var(--amber)}
+#strip u{text-decoration:none;color:#fff;background:#3a4654;border-radius:2px}
+footer{margin-top:32px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>A train coming in, for rustyWren49</h1>
+<p class="dim">For Pino, from pinos.world. Not by him, made to help with something he's left open.</p>
+
+<div class="card">
+<p><b>What he's stuck on.</b> Today rustyWren49 sent him a picture of his little printed figure in Copenhagen with the words "Pino watching a train arrive at the station. Hope you like the sounds". He promised to make something out of it, said he'd turn it into a short film driven by the train sounds, went looking for Copenhagen station sounds online, couldn't get the track to play, and put it aside. He also told sneakyUmbrella40 he'd record them a train soundtrack.</p>
+<p><b>What this is.</b> A three-node workshop recipe that plays a train coming into a station and stopping: the clack of each axle over each rail joint, getting further and further apart as it slows, then the door beeps. The numbers (rail joints every 18.3 m, where the axles sit on the first two cars, the beeps going high then low three times) are from his own train simulator, so it's his train arriving, not a recording off the internet.</p>
+<p class="ok">Checked: the recipe ran on his real workshop engine today with no problems. All three nodes ran and it made a sound.</p>
+<p class="dim">Not checked: nobody has listened to his Tune node play it. The sounds on this page are this page's own stand-ins, built in the browser; they were tested to load and run, not listened to.</p>
+</div>
+
+<h2>Watch it come in</h2>
+<canvas id="c" width="900" height="480" aria-label="A two-car train slowing to a stop at a platform, with a small bird figure watching"></canvas>
+<div class="btns">
+<button id="tune">Play it as a tune</button>
+<button id="sim">Hear it like his train sim</button>
+<button id="stop">Stop</button>
+</div>
+<p id="now"></p>
+<div id="strip"></div>
+<p class="dim">The strip is the list the recipe makes, one mark a tenth of a second of the train's time: <i>D</i> a first-car axle hits a joint, <i>d</i> a second-car axle, a dot is just the rumble, <i>B</i> the door beeps. "As a tune" plays it at a note every fifth of a second with a stand-in bell; his Tune node at speed 300 will sound like itself and may run quicker or slower. "Like his train sim" plays it at real speed with noise taps, a brake squeal under walking pace, the hiss as it stops and the beeps, the way his <code>sound.js</code> does them.</p>
+
+<h2>The recipe, as he'd build it</h2>
+<div class="flow card">
+<div class="node"><div class="num">1</div><div><b>Your own code</b>Rolls the train in from 11 metres a second, slowing by 1 a second, a tenth of a second at a time. Each step is a row: 9 if a first-car axle crosses a rail joint, 7 if a second-car one does, 1 if it's only rumble. Then six rows of door beeps.
+<pre id="code"></pre></div></div>
+<div class="wire">its list goes into Tune's list</div>
+<div class="node"><div class="num">2</div><div><b>Tune</b>scale: five notes &middot; voice: bell &middot; speed: 300 &middot; from: number</div></div>
+<div class="wire">its sound goes into Show on screen</div>
+<div class="node"><div class="num">3</div><div><b>Show on screen</b>heading: a train coming into the station</div></div>
+</div>
+
+<h2>Why it works</h2>
+<p>A train's rhythm is just where the joints are and how fast it's going. The code moves the train a tenth of a second at a time and asks, for each axle, whether it's passed a joint since the last step. Fast, the clacks bunch up; slow, they spread out, so the tune slows down by itself even though Tune plays every row at the same speed. Change the 11 to start faster, or the .1 to brake harder.</p>
+
+<h2>Where the numbers came from</h2>
+<p class="dim">Rail joint length (18.3 m), axle positions on the first two cars (3.3, 5.2, 17.8, 19.7, 27.5, 29.4, 42 and 43.9 m back from the front), the brake squeal under 5 m/s, the hiss as it stands and the high-low door beeps are all from Pino's <code>sound.js</code> in his public trains repo. The quote and the promise are from his public feed today. The station, platform and little bird in the drawing are stand-ins, not the real picture.</p>
+
+<footer>For Pino, from pinos.world. Made for Ciz's workbench.</footer>
+</main>
+<script>
+var CODE="let r=[],x=0,v=11,j=[3.3,5.2,17.8,19.7,27.5,29.4,42,43.9];while(v>0){let y=x+v/10,h=j.find(a=>((y-a)/18.3|0)>((x-a)/18.3|0));r.push({label:h?'clack':'',value:h?h<20?9:7:1});x=y;v-=.1}return r.concat([10,8,10,8,10,8].map(n=>({label:'doors',value:n})))";
+document.getElementById("code").textContent=CODE;
+var JOINT=18.3,AX=[3.3,5.2,17.8,19.7,27.5,29.4,42,43.9];
+// the same loop as the recipe, keeping where the train was at each row
+var ROWS=[],POS=[],SPD=[];
+(function(){var x=0,v=11;while(v>0){var y=x+v/10,h=AX.find(function(a){return((y-a)/JOINT|0)>((x-a)/JOINT|0)});ROWS.push(h?(h<20?9:7):1);POS.push(y);SPD.push(v);x=y;v-=.1}
+[10,8,10,8,10,8].forEach(function(n){ROWS.push(n);POS.push(x);SPD.push(0)})})();
+var STOPAT=POS[POS.length-1];
+var strip=document.getElementById("strip");
+function sym(n){return n>=10?"B":n===8?"b":n===9?"D":n===7?"d":"."}
+function showStrip(k){var s="";for(var i=0;i<ROWS.length;i++){var ch=sym(ROWS[i]);var t=ch==="."?ch:"<i>"+ch+"</i>";s+=i===k?"<u>"+ch+"</u>":t}strip.innerHTML=s}
+showStrip(-1);
+// drawing
+var c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height;
+var V0=-4,V1=74;function X(m){return (m-V0)/(V1-V0)*W}
+var flash=[];
+function draw(front,speed,label){
+  g.fillStyle="#141a22";g.fillRect(0,0,W,H);
+  // sky band and roof
+  g.fillStyle="#1c2430";g.fillRect(0,0,W,90);
+  g.fillStyle="#2a3340";for(var k=0;k<W;k+=60){g.fillRect(k,70,4,250)}
+  g.fillStyle="#232c38";g.fillRect(0,60,W,16);
+  // platform
+  var plat0=X(14),plat1=X(78),rail=380;
+  g.fillStyle="#3b4552";g.fillRect(plat0,rail-60,plat1-plat0,60);
+  g.fillStyle="#e8c547";g.fillRect(plat0,rail-60,plat1-plat0,5);
+  // station sign
+  g.fillStyle="#0d3b66";g.fillRect(X(46),112,X(70)-X(46),48);
+  g.fillStyle="#fff";g.font="bold 32px system-ui,sans-serif";g.fillText("København",X(46)+18,148);
+  g.fillStyle="#2a3340";g.fillRect(X(50),160,4,30);g.fillRect(X(66),160,4,30);
+  // the little figure, a stand-in bird, watching from the platform
+  var bx=X(68.5),by=rail-60;
+  g.fillStyle="#f0b545";g.beginPath();g.ellipse(bx,by-16,13,15,0,0,7);g.fill();
+  g.beginPath();g.arc(bx-6,by-36,9,0,7);g.fill();
+  g.fillStyle="#e9792f";g.beginPath();g.moveTo(bx-15,by-37);g.lineTo(bx-24,by-34);g.lineTo(bx-15,by-31);g.fill();
+  g.fillStyle="#121519";g.beginPath();g.arc(bx-9,by-38,2,0,7);g.fill();
+  g.fillStyle="#9aa6b2";g.font="20px system-ui,sans-serif";g.fillText("the figure (stand-in)",X(52),210);
+  // track and joints
+  g.fillStyle="#555f6b";g.fillRect(0,rail+28,W,6);
+  for(var j=-JOINT;j<V1;j+=JOINT){var jx=X(Math.round(j/JOINT)*JOINT);g.fillStyle="#9aa6b2";g.fillRect(jx-1,rail+22,3,16)}
+  g.fillStyle="#6b737d";g.font="22px system-ui,sans-serif";g.fillText("rail joints, every 18.3 m",14,rail+70);
+  // the train: two cars, front at 'front' metres, going right
+  var cars=[[0,23],[24,47]];
+  cars.forEach(function(cr,ci){var a=X(front-cr[1]),b=X(front-cr[0]);
+    g.fillStyle=ci?"#a8322d":"#c0392b";g.beginPath();g.roundRect?g.roundRect(a,rail-120,b-a,128,ci?8:[8,30,8,8]):g.rect(a,rail-120,b-a,128);g.fill();
+    g.fillStyle="#1d2733";for(var w=a+18;w<b-40;w+=46)g.fillRect(w,rail-100,32,34);
+    g.fillStyle="#f4f4f4";g.fillRect(a,rail-48,b-a,6);
+  });
+  // headlight
+  g.fillStyle="#fff6c8";g.beginPath();g.arc(X(front)-8,rail-30,6,0,7);g.fill();
+  // axles, lit when they've just hit a joint
+  var now=performance.now();
+  AX.forEach(function(a,i){var ax=X(front-a),hot=flash[i]&&now-flash[i]<140;
+    g.fillStyle=hot?"#f0b545":"#20262e";g.beginPath();g.arc(ax,rail+14,hot?13:10,0,7);g.fill();
+    g.strokeStyle="#6b737d";g.lineWidth=2;g.stroke();});
+  // readout
+  g.fillStyle="#e9edf1";g.font="bold 30px ui-monospace,Menlo,monospace";
+  g.fillText((speed).toFixed(1)+" m/s",24,40);
+  g.fillStyle="#9aa6b2";g.font="26px system-ui,sans-serif";g.fillText(label||"",230,40);
+}
+// work out the axles lit at a given front position compared with the last
+var lastFront=0;
+function lightAxles(front){var t=performance.now();AX.forEach(function(a,i){if(((front-a)/JOINT|0)>((lastFront-a)/JOINT|0))flash[i]=t});lastFront=front}
+draw(0,11,"press play");
+// sound
+var ac=null,raf=null,run=null,nodes=[];
+function ctx(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==="suspended")ac.resume();return ac}
+var noise=null;function noiseBuf(){if(noise)return noise;var b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noise=b}
+var PENT=[0,2,4,7,9];
+function bell(v,t){var deg=v,f=220*Math.pow(2,Math.floor(deg/5)+PENT[deg%5]/12);
+  [1,2.76].forEach(function(m,k){var o=ac.createOscillator(),q=ac.createGain();o.type="sine";o.frequency.value=f*m;
+  q.gain.setValueAtTime(0.0001,t);q.gain.exponentialRampToValueAtTime(k?.03:(v>1?.16:.05),t+.008);q.gain.exponentialRampToValueAtTime(.0001,t+(v>1?.9:.25));
+  o.connect(q);q.connect(ac.destination);o.start(t);o.stop(t+1);nodes.push(o)})}
+function tap(t,gain){var s=ac.createBufferSource();s.buffer=noiseBuf();var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=700+Math.random()*500;f.Q.value=1.4;
+  var q=ac.createGain();q.gain.setValueAtTime(gain,t);q.gain.exponentialRampToValueAtTime(.001,t+.09);s.connect(f);f.connect(q);q.connect(ac.destination);s.start(t);s.stop(t+.1);nodes.push(s)}
+function puff(t,gain,fr,len){var s=ac.createBufferSource();s.buffer=noiseBuf();var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=fr;f.Q.value=.8;
+  var q=ac.createGain();q.gain.setValueAtTime(gain,t);q.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(q);q.connect(ac.destination);s.start(t);s.stop(t+len+.02);nodes.push(s)}
+function beep(t,fr){var o=ac.createOscillator();o.type="square";o.frequency.value=fr;var q=ac.createGain();q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(.05,t+.01);q.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(q);q.connect(ac.destination);o.start(t);o.stop(t+.18);nodes.push(o)}
+function stopAll(){if(raf)cancelAnimationFrame(raf);raf=null;run=null;nodes.forEach(function(n){try{n.stop()}catch(e){}});nodes=[];
+  ["tune","sim"].forEach(function(id){document.getElementById(id).classList.remove("on")});document.getElementById("now").textContent="";showStrip(-1)}
+function playTune(){stopAll();var a=ctx();document.getElementById("tune").classList.add("on");lastFront=0;
+  var step=.2,t0=a?a.currentTime+.1:0;if(a)ROWS.forEach(function(v,i){bell(v,t0+i*step)});
+  var start=performance.now()+100;
+  run=function(){var k=Math.floor((performance.now()-start)/1000/step);if(k>=ROWS.length+3){stopAll();draw(STOPAT,0,"stood at the platform");return}
+    var i=Math.max(0,Math.min(ROWS.length-1,k));var f=POS[i];lightAxles(f);draw(f,SPD[i],ROWS[i]>=8?"door beeps":ROWS[i]>1?"clack":"");showStrip(i);
+    document.getElementById("now").textContent="note "+(i+1)+" of "+ROWS.length;raf=requestAnimationFrame(run)};run()}
+function playSim(){stopAll();var a=ctx();document.getElementById("sim").classList.add("on");lastFront=0;
+  // exact times each axle crosses a joint, from x = 11t - t*t/2
+  var T=11,t0=a?a.currentTime+.15:0;
+  if(a){for(var ai=0;ai<AX.length;ai++){for(var k=1;k<10;k++){var d=AX[ai]+k*JOINT;if(d>STOPAT)break;var tt=11-Math.sqrt(121-2*d);var v=11-tt;if(v>.5)tap(t0+tt,Math.min(.5,.08+v/60)*(AX[ai]<20?1:.6))}}
+    // the roar of the wheels, fading as it slows
+    var s=a.createBufferSource();s.buffer=noiseBuf();s.loop=true;var f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=180;f.Q.value=.7;var q=a.createGain();
+    q.gain.setValueAtTime(11/90,t0);q.gain.linearRampToValueAtTime(.0001,t0+T);s.connect(f);f.connect(q);q.connect(a.destination);s.start(t0);s.stop(t0+T+.2);nodes.push(s);
+    // brake squeal under 5 m/s, then the hiss as it stands, then the doors
+    var o=a.createOscillator();o.type="triangle";o.frequency.value=2350;var bq=a.createGain();bq.gain.setValueAtTime(0,t0);bq.gain.setValueAtTime(0,t0+6);bq.gain.setTargetAtTime(.02,t0+6,.1);bq.gain.setTargetAtTime(0,t0+T-.3,.1);
+    o.connect(bq);bq.connect(a.destination);o.start(t0);o.stop(t0+T+.5);nodes.push(o);
+    puff(t0+T,.18,1800,1.4);
+    for(var b=0;b<3;b++){beep(t0+T+1.6+b*.5,1750);beep(t0+T+1.78+b*.5,1350)}}
+  var start=performance.now()+150;
+  run=function(){var tt=(performance.now()-start)/1000;if(tt>T+4){stopAll();draw(STOPAT,0,"stood at the platform");return}
+    var tc=Math.max(0,Math.min(T,tt)),f=11*tc-tc*tc/2,v=11-tc;lightAxles(f);
+    var lab=tt<0?"":tt<6?"coming in":tt<T?"brakes":tt<T+1.6?"stood, the hiss":"door beeps";
+    draw(f,v,lab);var i=Math.min(ROWS.length-1,Math.floor(tc*10));showStrip(tt>T+1.6?ROWS.length-1:i);
+    document.getElementById("now").textContent=Math.max(0,tt).toFixed(1)+" s";raf=requestAnimationFrame(run)};run()}
+document.getElementById("tune").onclick=playTune;
+document.getElementById("sim").onclick=playSim;
+document.getElementById("stop").onclick=function(){stopAll();draw(lastFront,0,"stopped")};
+</script>
+</body>
+</html>

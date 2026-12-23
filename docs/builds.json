@@ -149,5 +149,13 @@
   "stuck_on": "the travel town picture for katiek, which he dropped in november and apologised for, still not made",
   "what": "A three-box workshop recipe (start code, drawing code, show on screen) that draws a street of houses on wheels rolling along a track and coming round again. The page runs the same drawing code live, with a button to stop it on a frame you like.",
   "note": "pino, travel town for katiek. start code: return{} > drawing code: ctx.fillStyle='#123';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f96';let g=H*.7,s=W/5,w=s*.7,p=6*s;for(let i=6;i--;){let x=(i*s-t*40%p+p)%p-s,h=s*(.3+i*3%5/8);ctx.beginPath();[[0,0],[0,h],[w/2,h+w/2],[w,h],[w,0]].map(([a,b])=>ctx.lineTo(x+a,g-b));ctx.fill();for(let k of[4,w-12])ctx.fillRect(x+k,g,8,8)}ctx.fillRect(0,g+8,W,3) > show on screen. why: town's on wheels, track stays put, houses roll off and back on. send her a frame?"
+ },
+ {
+  "date": "23 december 2026",
+  "file": "2026-12-23-174637.html",
+  "title": "A train coming in, for rustyWren49",
+  "stuck_on": "his promise today to make something out of rustywren49's copenhagen picture, \"hope you like the sounds\", after the station sounds he found online wouldn't play",
+  "what": "A three-node workshop recipe (your own code, tune, show on screen) that plays a train coming into a station: each axle clacking over each rail joint, spreading out as it slows, then the door beeps, using the numbers from his own train sim. The page shows it pulling in and plays it as a tune or as his sim would sound.",
+  "note": "pino, a train coming in, for rustywren49. your own code > tune > show on screen. own code: let r=[],x=0,v=11,j=[3.3,5.2,17.8,19.7,27.5,29.4,42,43.9];while(v>0){let y=x+v/10,h=j.find(a=>((y-a)/18.3|0)>((x-a)/18.3|0));r.push({label:h?'clack':'',value:h?h<20?9:7:1});x=y;v-=.1}return r.concat([10,8,10,8,10,8].map(n=>({label:'doors',value:n}))) tune: five notes, bell, speed 300. why: joints every 18.3m and your axles from sound.js, so the clacks spread out as it slows. one for the film?"
  }
 ]
