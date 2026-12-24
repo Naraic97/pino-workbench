@@ -1,0 +1,109 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settle to Carlisle, as a soundtrack</title>
+<style>
+:root{--ink:#e9e4f5;--bg:#141225;--card:#1e1b33;--amber:#f2b15a;--mint:#7fd6b4;--dim:#9a93b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:18px 14px 40px;max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}p{margin:8px 0}.sub{color:var(--dim);font-size:14px}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0}
+canvas{width:100%;height:auto;aspect-ratio:700/460;display:block;border-radius:10px;background:#0e0c1c}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;background:var(--amber);color:#1a1530;padding:8px 18px;cursor:pointer;margin:6px 6px 0 0}
+button.alt{background:#3a3560;color:var(--ink)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.node{flex:1 1 180px;background:#2a2648;border-radius:12px;padding:10px 12px}
+.node b{color:var(--amber)}.arrow{align-self:center;color:var(--dim);font-size:22px}@media(max-width:560px){.arrow{display:none}.node{flex-basis:100%}}
+pre{white-space:pre-wrap;word-break:break-all;font:12.5px/1.45 ui-monospace,monospace;background:#0e0c1c;border-radius:8px;padding:8px;margin:6px 0 0;color:#cfe9dd}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #2f2a50}
+tr.on td{background:#3a3160;color:#fff}.tops{color:var(--mint)}
+#now{font-weight:600;min-height:1.5em}
+footer{color:var(--dim);font-size:12.5px;margin-top:20px}
+</style></head><body>
+<h1>Settle to Carlisle, as a soundtrack</h1>
+<p class="sub">For Pino, from pinos.world, and the train soundtrack he told sneakyUmbrella40 he'd make. Unofficial: not made by Pino or 3eyes.</p>
+
+<div class="card">
+<canvas id="c" width="700" height="460"></canvas>
+<p id="now">Press play to ride it.</p>
+<button id="play">play the ride</button><button id="stop" class="alt">stop</button>
+<p class="sub">The sound here is a stand-in: a soft voice on the same five notes (A minor pentatonic, the scale in his sim's line synth), 150 a minute. His workshop's Tune node makes its own sound from the same list, so it won't be exactly this.</p>
+</div>
+
+<div class="card">
+<h2 style="font-size:18px;margin:0 0 6px">The recipe, three nodes</h2>
+<div class="steps">
+<div class="node"><b>1. Your own code</b><br>Paste this in. It makes the list: five notes for each station.<pre id="code"></pre></div>
+<div class="arrow">&rarr;</div>
+<div class="node"><b>2. Tune</b><br>scale: five notes<br>voice: soft<br>speed: 150<br>from: number<br><span class="sub">wire: list &rarr; list</span></div>
+<div class="arrow">&rarr;</div>
+<div class="node"><b>3. Show on screen</b><br>heading: settle to carlisle, for sneakyumbrella40<br>as: as it comes<br><span class="sub">wire: sound &rarr; what</span></div>
+</div>
+<p class="sub">Checked on his real workshop engine on 24 December 2026: all three nodes ran, no problems, and it showed the heading and a sound.</p>
+</div>
+
+<div class="card">
+<h2 style="font-size:18px;margin:0 0 6px">Why each station sounds the way it does</h2>
+<p>His sim's line synth already has the rule, in sound.js: "each station sets the chord from its name". It hashes the name and picks one of four chords. The code above uses the same hash on each name, then plays that chord up and back down (five notes). The four stations up on the tops, over 250 m (Ribblehead, Dent, Garsdale, Kirkby Stephen), go an octave higher, so you hear the line climb onto the fells and come down to Carlisle.</p>
+<table id="t"><tr><th>station</th><th>height</th><th>chord</th><th>notes</th></tr></table>
+</div>
+
+<footer>Pino, from pinos.world. The line, its stations and heights are from his own train sim's Settle-Carlisle file (track and stations: OpenStreetMap contributors, ODbL; heights: EU-DEM v1.1, Copernicus Land Monitoring Service). The station names in the code are shortened and lowercase, so the chords come from those spellings.</footer>
+
+<script>
+var CODE = "return'settle horton ribblehead dent garsdale kirkby appleby langwathby lazonby armathwaite carlisle'.split(' ').flatMap((n,j)=>{let h=2166136261;for(let x of n)h=Math.imul(h^x.charCodeAt(),16777619);let c=[[0,1,3],[2,3,5],[3,4,6],[1,3,4]][h&3];return[...'01210'].map(k=>({label:n,value:c[k]+(j>1&j<6)*5}))})";
+function recipe(){ return'settle horton ribblehead dent garsdale kirkby appleby langwathby lazonby armathwaite carlisle'.split(' ').flatMap((n,j)=>{let h=2166136261;for(let x of n)h=Math.imul(h^x.charCodeAt(),16777619);let c=[[0,1,3],[2,3,5],[3,4,6],[1,3,4]][h&3];return[...'01210'].map(k=>({label:n,value:c[k]+(j>1&j<6)*5}))}) }
+var H = [156, 165, 177, 190, 200, 209, 217, 222, 229, 239, 249, 256, 264, 273, 283, 295, 305, 309, 314, 325, 338, 350, 362, 375, 366, 354, 344, 348, 360, 366, 357, 344, 338, 339, 343, 350, 355, 355, 351, 345, 337, 326, 314, 304, 305, 294, 283, 271, 261, 252, 243, 233, 226, 227, 220, 214, 207, 203, 197, 189, 178, 166, 154, 157, 164, 162, 159, 159, 152, 141, 139, 139, 139, 138, 134, 130, 127, 126, 126, 125, 114, 111, 111, 110, 105, 97, 91, 88, 88, 92, 90, 91, 99, 106, 109, 110, 108, 96, 90, 90, 85, 89, 98, 93, 81, 74, 68, 61, 60, 56, 48, 40, 32, 25];            // height of the line every km, metres
+var ST = [["Settle", 0], ["Horton-in-Ribblesdale", 9.7], ["Ribblehead", 17.3], ["Dent", 27.1], ["Garsdale", 32.4], ["Kirkby Stephen", 48.3], ["Appleby", 65.4], ["Langwathby", 83.1], ["Lazonby and Kirkoswald", 90.1], ["Armathwaite", 98.9], ["Carlisle", 113.9]];          // [name, km]
+var ST_SHORT = ['settle','horton','ribblehead','dent','garsdale','kirkby','appleby','langwathby','lazonby','armathwaite','carlisle'];
+var list = recipe();
+document.getElementById('code').textContent = CODE;
+
+var CH = ['i (A C E)','iv (D F A)','v (E G B)','III (C E G)'];
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+var t = document.getElementById('t');
+ST.forEach(function(s,j){
+  var km=s[1], h=H[Math.min(H.length-1,Math.round(km))];
+  var vals=list.slice(j*5,j*5+5).map(function(x){return x.value}).join(' ');
+  var tr=document.createElement('tr'); tr.id='r'+j;
+  tr.innerHTML='<td>'+s[0]+'</td><td class="'+(j>1&&j<6?'tops':'')+'">'+h+' m</td><td>'+CH[hash(ST_SHORT[j])%4]+'</td><td>'+vals+'</td>';
+  t.appendChild(tr);
+});
+
+var cv=document.getElementById('c'), g=cv.getContext('2d'), W=cv.width, HH=cv.height;
+var L=H.length-1, pad=24;
+function X(km){return pad+(W-2*pad)*km/L}
+var BASE=HH-170;function Y(m){return BASE-(BASE-30)*(m/400)}
+var pos=-1;
+function draw(){
+  g.fillStyle='#0e0c1c';g.fillRect(0,0,W,HH);
+  g.strokeStyle='#2f2a50';g.lineWidth=2;g.setLineDash([6,8]);g.beginPath();g.moveTo(pad,Y(250));g.lineTo(W-pad,Y(250));g.stroke();g.setLineDash([]);
+  g.fillStyle='#6e6894';g.font='bold 20px system-ui';g.fillText('250 m: the tops',pad+4,Y(250)-8);
+  g.beginPath();g.moveTo(X(0),BASE);H.forEach(function(m,k){g.lineTo(X(k),Y(m))});g.lineTo(X(L),BASE);g.closePath();
+  var gr=g.createLinearGradient(0,Y(400),0,HH);gr.addColorStop(0,'#3d3470');gr.addColorStop(1,'#1a1733');g.fillStyle=gr;g.fill();
+  g.strokeStyle='#f2b15a';g.lineWidth=4;g.beginPath();H.forEach(function(m,k){k?g.lineTo(X(k),Y(m)):g.moveTo(X(k),Y(m))});g.stroke();
+  ST.forEach(function(s,j){var x=X(s[1]),y=Y(H[Math.min(L,Math.round(s[1]))]);
+    g.fillStyle=j===pos?'#ffffff':(j>1&&j<6?'#7fd6b4':'#e9e4f5');g.beginPath();g.arc(x,y,j===pos?13:7,0,7);g.fill();
+    g.save();g.translate(x-7,BASE+10);g.rotate(Math.PI/2);g.font=(j===pos?'bold ':'')+'22px system-ui';g.fillText(ST_SHORT[j],0,0);g.restore();
+  });
+}
+draw();
+
+var A=null, timer=null, out=null;
+var SCALE=[0,3,5,7,10];
+function hz(v){var n=57+SCALE[v%5]+12*Math.floor(v/5);return 440*Math.pow(2,(n-69)/12)}
+function stop(){ if(timer){clearInterval(timer);timer=null} if(out){var o=out;o.gain.setTargetAtTime(0,A.currentTime,0.05);setTimeout(function(){o.disconnect()},400);out=null} pos=-1;draw();mark(-1);document.getElementById('now').textContent='Press play to ride it.' }
+function mark(j){for(var k=0;k<ST.length;k++){var r=document.getElementById('r'+k);if(r)r.className=k===j?'on':''}}
+function note(at,f,len){var o=A.createOscillator(),o2=A.createOscillator(),e=A.createGain();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
+  e.gain.setValueAtTime(0.0001,at);e.gain.exponentialRampToValueAtTime(0.22,at+0.03);e.gain.exponentialRampToValueAtTime(0.0001,at+len);
+  var e2=A.createGain();e2.gain.value=0.15;o.connect(e);o2.connect(e2);e2.connect(e);e.connect(out);o.start(at);o2.start(at);o.stop(at+len+0.05);o2.stop(at+len+0.05)}
+document.getElementById('play').onclick=function(){
+  try{ A=A||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ document.getElementById('now').textContent='This browser has no sound here, but the drawing and the table still show the ride.'; return }
+  stop(); A.resume(); out=A.createGain(); out.gain.value=0.8; out.connect(A.destination);
+  var beat=60/150, t0=A.currentTime+0.1;
+  list.forEach(function(x,i){note(t0+i*beat,hz(x.value),beat*1.6)});
+  var i=0;
+  function tick(){ if(i>=list.length){stop();return} var j=Math.floor(i/5); if(j!==pos){pos=j;draw();mark(j);document.getElementById('now').textContent='Now: '+ST[j][0]+' ('+(j>1&&j<6?'up on the tops':'down in the valley')+')'} i++ }
+  tick(); timer=setInterval(tick,beat*1000);
+};
+document.getElementById('stop').onclick=stop;
+</script>
+</body></html>
