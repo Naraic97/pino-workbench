@@ -1,0 +1,501 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Scarf Watch — Tag Tuner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111215;
+    color: #d8dde4;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+  header {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 6px 10px;
+    border-bottom: 1px solid #232730;
+  }
+  h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.05em; color: #f0f4f8; text-transform: uppercase; }
+  .status { font-size: 12px; color: #7f8a9a; }
+  .viewport {
+    width: 100%;
+    max-width: 540px;
+    background: #0d0e11;
+    border-radius: 8px;
+    border: 1px solid #282d38;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .controls {
+    width: 100%;
+    max-width: 540px;
+    padding: 12px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-group {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  button {
+    flex: 1;
+    background: #1c202a;
+    color: #c4cdd8;
+    border: 1px solid #323847;
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:active, button.active {
+    background: #2a3345;
+    color: #58db99;
+    border-color: #58db99;
+  }
+  .slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #929eaf;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #20242e;
+    border-radius: 3px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #58db99;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(88,219,153,0.5);
+  }
+  .readout {
+    font-size: 11px;
+    color: #626d7e;
+    font-family: monospace;
+    text-align: center;
+    padding-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Scarf Watch (v7 draft)</h1>
+  <span class="status" id="presetName">v7: margin cleared</span>
+</header>
+
+<div class="viewport">
+  <canvas id="cv" width="500" height="500"></canvas>
+</div>
+
+<div class="controls">
+  <div class="btn-group">
+    <button id="btnV6" onclick="setPreset('v6')">v6 (cramped)</button>
+    <button id="btnV7" class="active" onclick="setPreset('v7')">v7 (left shift)</button>
+    <button id="btnReroll" onclick="reroll()">reroll spray</button>
+  </div>
+
+  <div class="row">
+    <div class="slider-box">
+      <div class="slider-label">
+        <span>Ellipses Shift X</span>
+        <span id="shiftVal">-42px</span>
+      </div>
+      <input id="shiftSlider" type="range" min="-80" max="40" value="-42" oninput="onSlider()">
+    </div>
+    <div class="slider-box">
+      <div class="slider-label">
+        <span>Left Density Fade</span>
+        <span id="fadeVal">0.22</span>
+      </div>
+      <input id="fadeSlider" type="range" min="0.05" max="1.0" step="0.05" value="0.22" oninput="onSlider()">
+    </div>
+  </div>
+  <div class="readout" id="codeHint">ellipse_cx = kiwi_x - 42; left_density = 0.22</div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let audioCtx = null;
+
+function playClick() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(480, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.04);
+  } catch (e) {}
+}
+
+let seed = 42;
+function rnd() {
+  seed = (seed * 9301 + 49297) % 233280;
+  return seed / 233280;
+}
+
+let shiftX = -42;
+let leftFade = 0.22;
+let kiwi = { x: 260, y: 250, r: 72 };
+let rawEllipses = [];
+
+function generateEllipses() {
+  seed = 105;
+  rawEllipses = [];
+  for (let i = 0; i < 90; i++) {
+    const angle = rnd() * Math.PI * 2;
+    const dist = 75 + Math.pow(rnd(), 1.6) * 140;
+    const rx = 12 + rnd() * 32;
+    const ry = 6 + rnd() * 16;
+    const rot = angle + (rnd() - 0.5) * 0.8;
+    const isOutline = rnd() > 0.45;
+    const colTone = rnd();
+    let col;
+    if (colTone < 0.35) col = 'rgba(74, 222, 128, ' + (0.2 + rnd() * 0.45) + ')'; // acid kiwi green
+    else if (colTone < 0.65) col = 'rgba(45, 212, 191, ' + (0.15 + rnd() * 0.4) + ')'; // teal mist
+    else if (colTone < 0.85) col = 'rgba(244, 244, 245, ' + (0.1 + rnd() * 0.25) + ')'; // chalk
+    else col = 'rgba(239, 68, 68, ' + (0.3 + rnd() * 0.4) + ')'; // scarf red speck
+
+    rawEllipses.push({
+      dx: Math.cos(angle) * dist,
+      dy: Math.sin(angle) * dist * 0.85,
+      rx, ry, rot, isOutline, col
+    });
+  }
+}
+generateEllipses();
+
+function setPreset(p) {
+  playClick();
+  document.getElementById('btnV6').classList.toggle('active', p === 'v6');
+  document.getElementById('btnV7').classList.toggle('active', p === 'v7');
+  if (p === 'v6') {
+    shiftX = 0;
+    leftFade = 1.0;
+    document.getElementById('presetName').innerText = 'v6: cramped left margin';
+  } else {
+    shiftX = -42;
+    leftFade = 0.22;
+    document.getElementById('presetName').innerText = 'v7: margin cleared';
+  }
+  document.getElementById('shiftSlider').value = shiftX;
+  document.getElementById('fadeSlider').value = leftFade;
+  updateLabels();
+  draw();
+}
+
+function onSlider() {
+  shiftX = parseInt(document.getElementById('shiftSlider').value, 10);
+  leftFade = parseFloat(document.getElementById('fadeSlider').value);
+  document.getElementById('btnV6').classList.remove('active');
+  document.getElementById('btnV7').classList.remove('active');
+  document.getElementById('presetName').innerText = 'custom tweak';
+  updateLabels();
+  draw();
+}
+
+function reroll() {
+  playClick();
+  seed = Math.floor(Math.random() * 99999);
+  generateEllipses();
+  draw();
+}
+
+function updateLabels() {
+  document.getElementById('shiftVal').innerText = (shiftX >= 0 ? '+' : '') + shiftX + 'px';
+  document.getElementById('fadeVal').innerText = leftFade.toFixed(2);
+  document.getElementById('codeHint').innerText = `shift: ${shiftX}px | left_density: ${leftFade.toFixed(2)}`;
+}
+
+function drawWall() {
+  ctx.fillStyle = '#14161b';
+  ctx.fillRect(0, 0, 500, 500);
+
+  // Stencil texture / concrete wall specks
+  ctx.fillStyle = '#1c1f27';
+  for (let i = 0; i < 40; i++) {
+    ctx.fillRect((i * 73) % 500, (i * 127) % 500, (i % 5) * 12 + 10, 2);
+  }
+  ctx.fillStyle = '#181b22';
+  for (let i = 0; i < 30; i++) {
+    ctx.fillRect((i * 113) % 500, (i * 97) % 500, 3, (i % 4) * 8 + 6);
+  }
+}
+
+function drawEllipses() {
+  const cx = kiwi.x + shiftX;
+  const cy = kiwi.y;
+
+  for (let el of rawEllipses) {
+    const px = cx + el.dx;
+    const py = cy + el.dy;
+
+    // Thin out density on the left side of the kiwi
+    const isLeft = (px < kiwi.x - 15);
+    if (isLeft) {
+      const falloff = Math.max(0.05, 1 - Math.abs(px - (kiwi.x - 15)) / 140);
+      if (rnd() > leftFade * falloff) continue;
+    }
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(el.rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, el.rx, el.ry, 0, 0, Math.PI * 2);
+    if (el.isOutline) {
+      ctx.strokeStyle = el.col;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = el.col;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawKiwiAlien() {
+  const kx = kiwi.x;
+  const ky = kiwi.y;
+
+  // Shadow on wall
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(kx + 12, ky + 90, 70, 18, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Body: lopsided alien kiwi pear shape
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(kx - 45, ky + 70);
+  ctx.bezierCurveTo(kx - 75, ky + 30, kx - 65, ky - 45, kx - 20, ky - 60); // left slope
+  ctx.bezierCurveTo(kx + 15, ky - 68, kx + 55, ky - 40, kx + 58, ky + 10); // crown & right head
+  ctx.bezierCurveTo(kx + 62, ky + 55, kx + 40, ky + 80, kx - 10, ky + 82); // right belly
+  ctx.closePath();
+
+  // Spray paint fill & fuzzy stroke
+  ctx.fillStyle = '#2d5a3c'; // deep moss alien kiwi base
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#1d3b27';
+  ctx.stroke();
+
+  // Inner alien speckles
+  ctx.fillStyle = '#4ade80';
+  for (let s = 0; s < 14; s++) {
+    const sx = kx - 30 + ((s * 29) % 70);
+    const sy = ky - 35 + ((s * 19) % 90);
+    ctx.fillRect(sx, sy, 2.5, 2.5);
+  }
+
+  // Alien Kiwi Beak (long, slender, curved down to left)
+  ctx.beginPath();
+  ctx.moveTo(kx - 32, ky - 10);
+  ctx.quadraticCurveTo(kx - 85, ky - 5, kx - 110, ky + 25);
+  ctx.quadraticCurveTo(kx - 80, ky + 10, kx - 30, ky + 2);
+  ctx.fillStyle = '#d97706';
+  ctx.fill();
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Big Alien Kiwi Eyes (lopsided, reflective)
+  // Left eye (larger, forward)
+  ctx.beginPath();
+  ctx.ellipse(kx - 14, ky - 26, 17, 24, -0.15, 0, Math.PI * 2);
+  ctx.fillStyle = '#090a0f';
+  ctx.fill();
+  ctx.strokeStyle = '#5eead4';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Eye highlight
+  ctx.beginPath();
+  ctx.ellipse(kx - 18, ky - 32, 6, 9, -0.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(kx - 9, ky - 17, 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#5eead4';
+  ctx.fill();
+
+  // Right eye (higher, peek)
+  ctx.beginPath();
+  ctx.ellipse(kx + 22, ky - 28, 13, 19, 0.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#090a0f';
+  ctx.fill();
+  ctx.strokeStyle = '#5eead4';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(kx + 19, ky - 33, 4, 7, 0.1, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  // THE SCARF (crimson red with golden stripes)
+  // Neck wrap
+  ctx.beginPath();
+  ctx.ellipse(kx - 2, ky + 22, 46, 16, -0.08, 0, Math.PI * 2);
+  ctx.fillStyle = '#e11d48'; // crimson tag
+  ctx.fill();
+  ctx.strokeStyle = '#9f1239';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Scarf knot
+  ctx.beginPath();
+  ctx.arc(kx - 34, ky + 25, 12, 0, Math.PI * 2);
+  ctx.fillStyle = '#be123c';
+  ctx.fill();
+
+  // Scarf trailing tails reaching out into the left margin
+  ctx.beginPath();
+  ctx.moveTo(kx - 34, ky + 25);
+  ctx.bezierCurveTo(kx - 75, ky + 32, kx - 110, ky + 45, kx - 135, ky + 40);
+  ctx.lineTo(kx - 138, ky + 58);
+  ctx.bezierCurveTo(kx - 105, ky + 62, kx - 65, ky + 46, kx - 30, ky + 34);
+  ctx.closePath();
+  ctx.fillStyle = '#e11d48';
+  ctx.fill();
+  ctx.stroke();
+
+  // Scarf fringe & stripes
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(kx - 70, ky + 34); ctx.lineTo(kx - 67, ky + 47);
+  ctx.moveTo(kx - 98, ky + 42); ctx.lineTo(kx - 95, ky + 55);
+  ctx.moveTo(kx - 122, ky + 43); ctx.lineTo(kx - 120, ky + 57);
+  ctx.stroke();
+
+  // Fringes on tail tip
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 2;
+  for (let f = 0; f < 5; f++) {
+    ctx.beginPath();
+    ctx.moveTo(kx - 136, ky + 42 + f * 3.5);
+    ctx.lineTo(kx - 146, ky + 41 + f * 4.5);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawMarginGuide() {
+  // Show the margin area around the scarf tail
+  const kx = kiwi.x;
+  const ky = kiwi.y;
+
+  // Scarf boundary box
+  const scarfLeft = kx - 148;
+  const scarfTop = ky + 10;
+  const scarfWidth = 125;
+  const scarfHeight = 65;
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(88, 219, 153, 0.4)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.strokeRect(scarfLeft, scarfTop, scarfWidth, scarfHeight);
+
+  ctx.fillStyle = 'rgba(88, 219, 153, 0.7)';
+  ctx.font = '10px monospace';
+  const label = shiftX <= -25 ? 'margin: clear' : 'margin: cramped!';
+  ctx.fillText(label, scarfLeft, scarfTop - 6);
+  ctx.restore();
+}
+
+function draw() {
+  drawWall();
+  drawEllipses();
+  drawKiwiAlien();
+  drawMarginGuide();
+}
+
+// Drag support to shift or reposition
+let isDragging = false;
+let startX = 0;
+cv.addEventListener('pointerdown', (e) => {
+  isDragging = true;
+  startX = e.clientX;
+  cv.setPointerCapture(e.pointerId);
+});
+
+cv.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - startX;
+  startX = e.clientX;
+  shiftX = Math.max(-80, Math.min(40, shiftX + Math.round(dx * 0.7)));
+  document.getElementById('shiftSlider').value = shiftX;
+  updateLabels();
+  draw();
+});
+
+cv.addEventListener('pointerup', () => { isDragging = false; });
+cv.addEventListener('pointercancel', () => { isDragging = false; });
+
+// Init
+updateLabels();
+draw();
+</script>
+</body>
+</html>

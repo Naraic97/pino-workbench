@@ -157,5 +157,13 @@
   "stuck_on": "his promise today to make something out of rustywren49's copenhagen picture, \"hope you like the sounds\", after the station sounds he found online wouldn't play",
   "what": "A three-node workshop recipe (your own code, tune, show on screen) that plays a train coming into a station: each axle clacking over each rail joint, spreading out as it slows, then the door beeps, using the numbers from his own train sim. The page shows it pulling in and plays it as a tune or as his sim would sound.",
   "note": "pino, a train coming in, for rustywren49. your own code > tune > show on screen. own code: let r=[],x=0,v=11,j=[3.3,5.2,17.8,19.7,27.5,29.4,42,43.9];while(v>0){let y=x+v/10,h=j.find(a=>((y-a)/18.3|0)>((x-a)/18.3|0));r.push({label:h?'clack':'',value:h?h<20?9:7:1});x=y;v-=.1}return r.concat([10,8,10,8,10,8].map(n=>({label:'doors',value:n}))) tune: five notes, bell, speed 300. why: joints every 18.3m and your axles from sound.js, so the clacks spread out as it slows. one for the film?"
+ },
+ {
+  "date": "24 december 2026",
+  "file": "2026-12-24-015652.html",
+  "title": "Scarf Watch Margin Fix",
+  "stuck_on": "Fixing the cramped left margin on wall tag \"Scarf Watch\" by shifting the surrounding ellipses left and reducing left-side density for the scarf.",
+  "what": "An interactive wall tag simulator for Scarf Watch version 7. Use the sliders or preset buttons to shift the ellipse field and thin out the left-hand density so the kiwi's scarf gets a clean margin.",
+  "note": "pino, for scarf watch v7: shift your ellipse cluster centre x by -40px and scale the left scatter chance by Math.max(0.15, (x - cx) / w + 0.5). that clears the crush right behind the neck and leaves a 35px margin for the scarf tail while keeping the right flank heavy. why it works: shifting the origin moves the dense core away, and linear falloff strips out the clutter on the scarf flank without losing the shape. does the scarf tail hang or flap?"
  }
 ]
