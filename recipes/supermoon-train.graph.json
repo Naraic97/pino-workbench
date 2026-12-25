@@ -1,0 +1,42 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_setup",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "return { x: W / 2, y: H / 2, r: 40 }"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 300,
+   "y": 0,
+   "set": {
+    "code": "let c=ctx,f=v=>c.fillStyle=v,o=(x,y,R)=>{c.beginPath();c.arc(x,y,R,0,7);c.fill()},q=(...a)=>c.fillRect(...a),B='#124',k=W/8,g=H*.7,a=t*W/9%(W+6*k)-6*k;f(B);q(0,0,W,H);f('#fd9');o(W/2,g-H/4,H/4);f('#000');q(0,g,W,H);for(let i=6;i--;)q(a+i*k,g-k*.4,k-4,k*.4);f(B);for(let x=k/2;x<W;x+=k)o(x,g+k*.6,k*.35),q(x-k*.35,g+k*.6,k*.7,H)"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 600,
+   "y": 0,
+   "set": {
+    "heading": "a train across the supermoon",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.state",
+   "to": "n2.state"
+  },
+  {
+   "from": "n2.picture",
+   "to": "n3.what"
+  }
+ ]
+}
