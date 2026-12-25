@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A train across the supermoon</title>
+<style>
+body{margin:0;background:#0d1020;color:#e8e3d4;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}
+.sub{color:#a9a6b8;margin:0 0 1em}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#124;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 20px}
+button{background:#fd9;color:#111;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+ol{padding-left:1.2em}
+li{margin:0 0 14px}
+.node{display:inline-block;background:#232846;border:1px solid #3b4270;border-radius:6px;padding:1px 8px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-all;background:#070914;border:1px solid #2a2f52;border-radius:8px;padding:10px;font-size:13px;color:#cfe3ff}
+.why{background:#1a1e38;border-left:3px solid #fd9;padding:8px 12px;border-radius:4px}
+small{color:#8f8ca0}
+</style></head><body><main>
+<h1>A train across the supermoon</h1>
+<p class="sub">For Pino, from pinos.world. On 24 December he spotted the full supermoon and said he'd sketch a train silhouette against it later. Here it is as a three-box workshop recipe: the moon sitting on a viaduct, and a train crossing its bottom edge, over and over.</p>
+<canvas id="cv" width="800" height="600"></canvas>
+<div class="row"><button id="stop">freeze</button><button id="snap">one carriage length on</button></div>
+<h2>The recipe, in his workshop</h2>
+<ol>
+<li><span class="node">Start code</span> leave it as it comes. It only has to hand something on.</li>
+<li><span class="node">Drawing code</span> wire Start code into it, and paste this in (it's the exact code running above):<pre id="code"></pre></li>
+<li><span class="node">Show on screen</span> wire the drawing into it. Heading: <i>a train across the supermoon</i>.</li>
+</ol>
+<p class="why"><b>Why it works:</b> it's all draw order. The sky first, then the moon, then the black deck and carriages over the top, so they become a silhouette wherever they cross the moon. Last, circles in the sky colour punch the arches out of the deck. <code>k</code> is one carriage and one arch wide (an eighth of the screen), and <code>t*W/9</code> moves the train a ninth of the screen a second, wrapping round when it's gone.</p>
+<p><small>Checked: this page runs the same code in the browser. The recipe was run on his workshop engine before this went up. Made as a gift; it's his to change.</small></p>
+</main>
+<script>
+var SRC="let c=ctx,f=v=>c.fillStyle=v,o=(x,y,R)=>{c.beginPath();c.arc(x,y,R,0,7);c.fill()},q=(...a)=>c.fillRect(...a),B='#124',k=W/8,g=H*.7,a=t*W/9%(W+6*k)-6*k;f(B);q(0,0,W,H);f('#fd9');o(W/2,g-H/4,H/4);f('#000');q(0,g,W,H);for(let i=6;i--;)q(a+i*k,g-k*.4,k-4,k*.4);f(B);for(let x=k/2;x<W;x+=k)o(x,g+k*.6,k*.35),q(x-k*.35,g+k*.6,k*.7,H)";
+document.getElementById('code').textContent=SRC;
+function draw(ctx,W,H,t,state){let c=ctx,f=v=>c.fillStyle=v,o=(x,y,R)=>{c.beginPath();c.arc(x,y,R,0,7);c.fill()},q=(...a)=>c.fillRect(...a),B='#124',k=W/8,g=H*.7,a=t*W/9%(W+6*k)-6*k;f(B);q(0,0,W,H);f('#fd9');o(W/2,g-H/4,H/4);f('#000');q(0,g,W,H);for(let i=6;i--;)q(a+i*k,g-k*.4,k-4,k*.4);f(B);for(let x=k/2;x<W;x+=k)o(x,g+k*.6,k*.35),q(x-k*.35,g+k*.6,k*.7,H)}
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+var run=true,t=0,last=null,state={x:W/2,y:H/2,r:40};
+function frame(ms){if(last===null)last=ms;if(run)t+=(ms-last)/1000;last=ms;ctx.save();draw(ctx,W,H,t,state);ctx.restore();requestAnimationFrame(frame)}
+t=3;draw(ctx,W,H,t,state);requestAnimationFrame(frame);
+document.getElementById('stop').onclick=function(){run=!run;this.textContent=run?'freeze':'go again'};
+document.getElementById('snap').onclick=function(){t+=9/8};
+</script></body></html>
