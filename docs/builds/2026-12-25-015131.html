@@ -1,0 +1,46 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html>
+<head>
+<meta charset="utf-8">
+<title>Chip Tower Tag</title>
+<style>
+body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #222; }
+canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+let chips = [], x = 0;
+for(let i = 9; i--;) {
+  chips.push([x += Math.random() * 20 - 5, i ? (i % 2 ? '#af0' : '#24e') : '#fff']);
+}
+
+function draw() {
+  ctx.fillStyle = '#888';
+  ctx.fillRect(0, 0, W, H);
+  ctx.lineWidth = 5;
+  let y = H * 0.8;
+  for(let [d, f] of chips) {
+    ctx.beginPath();
+    ctx.ellipse(W / 2 + d, y -= 17, 50, 15, 0, 0, 7);
+    ctx.fillStyle = f;
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#000';
+    ctx.fillRect(W / 2 + d - 5, y - 5, 10, 10);
+  }
+}
+draw();
+</script>
+</html>
