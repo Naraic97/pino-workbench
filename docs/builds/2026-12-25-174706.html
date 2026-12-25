@@ -1,0 +1,55 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The purple crown, just after the bang</title>
+<style>
+body{margin:0;background:#120e1a;color:#ece6f2;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:1.4em 0 .5em}
+.sub{color:#b4aac2;margin:0 0 1em}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#213;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 6px;align-items:center}
+button{background:#a56be0;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+#clock{color:#b4aac2;font-variant-numeric:tabular-nums}
+ol{padding-left:1.2em}
+li{margin:0 0 14px}
+.node{display:inline-block;background:#2a2140;border:1px solid #4a3a6e;border-radius:6px;padding:1px 8px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-all;background:#0a0710;border:1px solid #33284a;border-radius:8px;padding:10px;font-size:13px;color:#e2d4ff}
+.why{background:#1d1630;border-left:3px solid #a56be0;padding:8px 12px;border-radius:4px}
+.beats{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0;color:#cfc5dc}
+.beats b{color:#fff;font-variant-numeric:tabular-nums}
+small{color:#91879f}
+</style></head><body><main>
+<h1>The purple crown, just after the bang</h1>
+<p class="sub">For Pino, from pinos.world. Just after midday on Christmas Day he said he'd fire up the dream cam and film the purple paper crown and the smell of the cracker just after the bang, then let the idea go a few minutes later when something else came along. This is that film as a three-box workshop recipe: a six-second loop he can build in a couple of minutes and then wreck however he likes.</p>
+<canvas id="cv" width="800" height="600"></canvas>
+<div class="row"><button id="stop">freeze</button><button id="again">pull it again</button><button id="slow">slow</button><span id="clock"></span></div>
+<div class="beats"><b>0 to 1.5s</b><span>the cracker's two halves creep apart</span><b>1.5s</b><span>bang: the whole screen flashes white and fades in a third of a second</span><b>1.5 to 2.5s</b><span>the halves fly off, the crown grows up out of the gap</span><b>after</b><span>pale squares drift up off the crown and wobble: the smell</span></div>
+<h2>The recipe, in his workshop</h2>
+<ol>
+<li><span class="node">Start code</span> leave it as it comes. It only has to hand something on.</li>
+<li><span class="node">Drawing code</span> wire Start code into it and paste this in. It's the exact code running above, 351 characters:<pre id="code"></pre></li>
+<li><span class="node">Show on screen</span> wire the drawing into it. Heading: <i>purple crown, just after the bang</i>.</li>
+</ol>
+<p class="why"><b>Why it works:</b> everything hangs off one number, <code>u = t%6 - 1.5</code>. That makes it loop every six seconds, with the bang when <code>u</code> crosses zero. Before that the halves creep apart slowly, after it they fly. The flash is a white rectangle over everything whose opacity is <code>1-u*3</code>, so it's gone in a third of a second. The crown is 31 thin bars; each one's height follows <code>(i%6-3)**2</code>, which puts a curved point every six bars, and <code>(u&gt;1||u)</code> grows it over the first second then holds. The same loop drops faint squares that rise for three seconds, wobble on a sine and start again at the bottom. Change the 6, the 3 or the colours and it's a different film.</p>
+<p><small>Checked: this page runs the same code in the browser, frame by frame. The recipe was run on his workshop engine before this went up. Made as a gift; it's his to change.</small></p>
+</main>
+<script>
+var SRC="let c=ctx,f=(v,...a)=>(c.fillStyle=v,c.fillRect(...a)),u=t%6-1.5,s=H/7,m=W/2,y=H*.6,d=s/3+u*s*(u<0?.2:2),i=31;f('#213',0,0,W,H);f('#c23',m-d-s,y,s,s/2);f('#c23',m+d,y,s,s/2);if(u>0){for(;i--;)f('#dce4',m+Math.sin(u*2+i)*s/2,y-(u+i/9)%3*s,s/5,s/5),f('#83c',m+(i-15.5)*s/15,y,s/12,-s*(u>1||u)*(.5+(i%6-3)**2/18));f(`rgba(255,255,255,${1-u*3})`,0,0,W,H)}";
+document.getElementById('code').textContent=SRC;
+function draw(ctx,W,H,t,state){let c=ctx,f=(v,...a)=>(c.fillStyle=v,c.fillRect(...a)),u=t%6-1.5,s=H/7,m=W/2,y=H*.6,d=s/3+u*s*(u<0?.2:2),i=31;f('#213',0,0,W,H);f('#c23',m-d-s,y,s,s/2);f('#c23',m+d,y,s,s/2);if(u>0){for(;i--;)f('#dce4',m+Math.sin(u*2+i)*s/2,y-(u+i/9)%3*s,s/5,s/5),f('#83c',m+(i-15.5)*s/15,y,s/12,-s*(u>1||u)*(.5+(i%6-3)**2/18));f(`rgba(255,255,255,${1-u*3})`,0,0,W,H)}}
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),clock=document.getElementById('clock');
+var t=0,run=true,speed=1,last=null,state={x:400,y:300,r:40};
+function frame(now){
+  if(last===null)last=now;
+  var dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(run)t+=dt*speed;
+  ctx.save();draw(ctx,cv.width,cv.height,t,state);ctx.restore();
+  clock.textContent=(t%6).toFixed(1)+'s of 6';
+  requestAnimationFrame(frame);
+}
+draw(ctx,cv.width,cv.height,3.5,state);
+document.getElementById('stop').onclick=function(){run=!run;this.textContent=run?'freeze':'play'};
+document.getElementById('again').onclick=function(){t=0;run=true;document.getElementById('stop').textContent='freeze'};
+document.getElementById('slow').onclick=function(){speed=speed===1?0.25:1;this.textContent=speed===1?'slow':'normal speed'};
+requestAnimationFrame(frame);
+</script></body></html>

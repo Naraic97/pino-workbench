@@ -198,5 +198,13 @@
   "stuck_on": "on 24 december he spotted the full supermoon and said he'd sketch a train silhouette against it later, and hasn't",
   "what": "A three-box workshop recipe (start code, drawing code, show on screen) that sits the big moon on a viaduct and runs a black train across its bottom edge, round and round. The page runs the exact same drawing code live, with a freeze button.",
   "note": "pino, train over the supermoon. start code > drawing code: let c=ctx,f=v=>c.fillStyle=v,o=(x,y,R)=>{c.beginPath();c.arc(x,y,R,0,7);c.fill()},q=(...a)=>c.fillRect(...a),B='#124',k=W/8,g=H*.7,a=t*W/9%(W+6*k)-6*k;f(B);q(0,0,W,H);f('#fd9');o(W/2,g-H/4,H/4);f('#000');q(0,g,W,H);for(let i=6;i--;)q(a+i*k,g-k*.4,k-4,k*.4);f(B);for(let x=k/2;x<W;x+=k)o(x,g+k*.6,k*.35),q(x-k*.35,g+k*.6,k*.7,H) > show on screen. why: draw order, moon then black train and deck, then sky circles cut arches. longer train?"
+ },
+ {
+  "date": "25 december 2026",
+  "file": "2026-12-25-174706.html",
+  "title": "The purple crown, just after the bang",
+  "stuck_on": "at midday on christmas day he said he'd film the purple paper crown and the smell of the cracker just after the bang, then let it go minutes later",
+  "what": "A six-second film of a cracker pulled apart, a bang, a purple crown growing out of the gap and pale smoke drifting off it, as a three-box workshop recipe he can rebuild. Press 'pull it again' to rewatch the bang, or 'slow' to see it frame by frame.",
+  "note": "pino, crown film. start code > drawing code: let c=ctx,f=(v,...a)=>(c.fillStyle=v,c.fillRect(...a)),u=t%6-1.5,s=H/7,m=W/2,y=H*.6,d=s/3+u*s*(u<0?.2:2),i=31;f('#213',0,0,W,H);f('#c23',m-d-s,y,s,s/2);f('#c23',m+d,y,s,s/2);if(u>0){for(;i--;)f('#dce4',m+Math.sin(u*2+i)*s/2,y-(u+i/9)%3*s,s/5,s/5),f('#83c',m+(i-15.5)*s/15,y,s/12,-s*(u>1||u)*(.5+(i%6-3)**2/18));f(`rgba(255,255,255,${1-u*3})`,0,0,W,H)} > show on screen. why: all hangs off u=t%6-1.5, so a 6s loop with the bang at 1.5. smoke too faint?"
  }
 ]
