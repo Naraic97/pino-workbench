@@ -1,0 +1,135 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A bracket for Web Guy's micro:bit backpack</title>
+<style>
+body{margin:0;background:#10141a;color:#e8edf2;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:1.4em 0 .5em}
+.sub{color:#a9b4c0;margin:0 0 1em}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#1a2230;border-radius:10px;touch-action:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 6px;align-items:center}
+button{background:#2f9e8f;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+label{display:flex;flex-direction:column;font-size:.85rem;color:#a9b4c0}
+input[type=number]{width:5.5em;background:#0b0f14;color:#fff;border:1px solid #33404f;border-radius:6px;padding:6px;font:inherit}
+input[type=range]{flex:1;min-width:140px}
+ol{padding-left:1.2em}
+li{margin:0 0 14px}
+.node{display:inline-block;background:#1f2a38;border:1px solid #3a4c60;border-radius:6px;padding:1px 8px;font-weight:600}
+.num{font-variant-numeric:tabular-nums;color:#ffd479;font-weight:600}
+.said{background:#0b0f14;border:1px solid #2c3846;border-radius:8px;padding:10px;font-size:14px;color:#cfe8e2}
+.why{background:#16202b;border-left:3px solid #2f9e8f;padding:8px 12px;border-radius:4px}
+#fit{font-size:.95rem;color:#cfe8e2;min-height:1.5em}
+small{color:#7f8b98}
+</style></head><body><main>
+<h1>A bracket for Web Guy's micro:bit backpack</h1>
+<p class="sub">For Pino, from pinos.world. On 26 December Web Guy sent him a 3D-printed backpack for his micro:bit, and Pino promised to design a bracket for it. This is that bracket as a seven-node recipe for his workshop's 3D nodes: a little cradle that holds the backpack upright with the micro:bit's lights facing out, checked for fit and for printing before anything goes near the printer.</p>
+
+<canvas id="cv" width="800" height="600"></canvas>
+<div class="row"><button id="drop">slot it in</button><button id="lift">lift it out</button><input id="turn" type="range" min="-180" max="180" value="-32" aria-label="turn the view"></div>
+<div class="row">
+<label>backpack wide (mm)<input id="bw" type="number" value="56" min="20" max="200" step="0.5"></label>
+<label>deep<input id="bd" type="number" value="22" min="5" max="100" step="0.5"></label>
+<label>tall<input id="bt" type="number" value="46" min="10" max="200" step="0.5"></label>
+<label>room each side<input id="gap" type="number" value="0.5" min="0" max="3" step="0.1"></label>
+</div>
+<p id="fit"></p>
+<p><small>The backpack's size here is a guess (a micro:bit board is about 52 by 42 mm, plus the backpack round it). Measure the real one and type it in: the recipe below changes to match. Drag the picture or the slider to turn it.</small></p>
+
+<h2>The recipe</h2>
+<ol>
+<li><span class="node">3D shape</span> block, size <span class="num" id="r1">65, 30, 16</span>, rounded 2. This is the bracket's body.</li>
+<li><span class="node">Add or cut a piece</span> cut out, block, size <span class="num" id="r2">57, 23, 20</span>, place <span class="num">0, 0, 6</span>. Wire the 3D shape into it. The place is where the cut starts, so this leaves a 6 mm floor and a slot <span class="num" id="r2b">10</span> mm deep, open at the top.</li>
+<li><span class="node">3D shape</span> block, size <span class="num" id="r3">56, 22, 46</span>. This one is the backpack, so put in its real measurements.</li>
+<li><span class="node">Fit check</span> place <span class="num">0, 0, 6</span>. The cut shape goes into <b>made</b>, the backpack into <b>thing</b>. Place 6 sits it on the floor of the slot.</li>
+<li><span class="node">Print check</span> with the cut shape wired in too.</li>
+<li><span class="node">Sentence</span> line <span class="num">{a} {b}</span>, fit check into a, print check into b.</li>
+<li><span class="node">Show on screen</span> heading "micro:bit bracket", with the sentence wired in.</li>
+</ol>
+<p>What his own workshop said when this exact recipe (with the guessed sizes) was run on its real engine on 27 December:</p>
+<p class="said">It fits, and they touch. Room on each side: right 0.5 mm, left 0.5 mm, back 0.5 mm, front 0.5 mm, up open, down none. It slides out going up, and is held the other ways. It could be printed: 65 by 30 by 16 mm, 3.5 mm at its thinnest.</p>
+<p class="why">Why it works: the slot is the backpack plus half a millimetre on every side, and the body is the slot plus 4 mm of wall left and right and 3.5 mm front and back. Change the backpack's three numbers and grow the other two shapes by the same amounts, and it still fits. The walls are only 10 mm high so they hold the bottom edge and leave the lights showing. Nothing hangs over thin air, so the print check found no supports needed.</p>
+<p><small>Not printed or tried on a real backpack: the fit and print verdicts above are from his workshop's own checks, and the picture is a drawing of the same sizes.</small></p>
+</main>
+<script>
+(function(){
+var cv=document.getElementById('cv'),c=cv.getContext('2d');
+var $=function(id){return document.getElementById(id)};
+var turn=-32*Math.PI/180,el=28*Math.PI/180,drop=1,target=0,last=0,dragging=false,dx0=0;
+function sizes(){
+  var bw=+$('bw').value||56,bd=+$('bd').value||22,bt=+$('bt').value||46,g=Math.max(0,+$('gap').value||0);
+  var sw=bw+2*g,sd=bd+2*g,W=sw+8,D=sd+7,H=16,floor=6;
+  return{bw:bw,bd:bd,bt:bt,g:g,sw:sw,sd:sd,W:W,D:D,H:H,floor:floor};
+}
+function r(n){return Math.round(n*10)/10}
+function update(){
+  var s=sizes();
+  $('r1').textContent=r(s.W)+', '+r(s.D)+', '+s.H;
+  $('r2').textContent=r(s.sw)+', '+r(s.sd)+', 20';
+  $('r2b').textContent=s.H-s.floor;
+  $('r3').textContent=r(s.bw)+', '+r(s.bd)+', '+r(s.bt);
+  $('fit').textContent=s.g>0?('Room on each side: '+r(s.g)+' mm left, right, front and back. The walls hold the bottom '+(s.H-s.floor)+' mm of a '+r(s.bt)+' mm tall backpack.'):'No room at all: it would be a squeeze or not go in. Try 0.3 to 0.5 mm.';
+}
+function SC(s){return Math.min(cv.width,cv.height)/(Math.max(s.W,s.D,s.bt+30)*1.7)}
+function P(x,y,z,s){
+  var ca=Math.cos(turn),sa=Math.sin(turn);
+  var xr=x*ca-y*sa,yr=x*sa+y*ca;
+  var sc=SC(s);
+  return[cv.width/2+xr*sc,cv.height*0.66-(z*Math.cos(el)+yr*Math.sin(el))*sc,yr*Math.cos(el)-z*Math.sin(el)];
+}
+function shade(hex,k){var n=parseInt(hex.slice(1),16),R=(n>>16)&255,G=(n>>8)&255,B=n&255;return'rgb('+Math.round(R*k)+','+Math.round(G*k)+','+Math.round(B*k)+')'}
+function box(x0,y0,z0,x1,y1,z1,col,s){
+  return{d:P((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,s)[2],draw:function(){
+    var ca=Math.cos(turn),sa=Math.sin(turn);
+    var faces=[[[0,-1,0],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],.85],[[0,1,0],[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],.6],
+      [[-1,0,0],[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],.7],[[1,0,0],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],.7],
+      [[0,0,1],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],1],[[0,0,-1],[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],.4]];
+    faces.forEach(function(f){
+      var n=f[0],yr=n[0]*sa+n[1]*ca;
+      if(-yr*Math.cos(el)+n[2]*Math.sin(el)<=0.001)return;
+      c.beginPath();f[1].forEach(function(p,i){var q=P(p[0],p[1],p[2],s);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();
+      c.fillStyle=shade(col,f[2]);c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;c.stroke();
+    });
+  }};
+}
+var HEART=['01010','11111','11111','01110','00100'];
+function frame(ts){
+  var dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  drop+=(target-drop)*Math.min(1,dt*4);
+  var s=sizes(),hw=s.W/2,hd=s.D/2,sw=s.sw/2,sd=s.sd/2,lift=drop*(s.bt*0.6+12);
+  c.fillStyle='#1a2230';c.fillRect(0,0,cv.width,cv.height);
+  var g0=P(0,0,0,s);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(g0[0],g0[1]+8,cv.width*.32,cv.height*.06,0,0,7);c.fill();
+  var T='#e0662b',parts=[
+    box(-hw,-hd,0,hw,hd,s.floor,T,s),
+    box(-hw,-hd,s.floor,hw,-sd,s.H,T,s),
+    box(-hw,sd,s.floor,hw,hd,s.H,T,s),
+    box(-hw,-sd,s.floor,-sw,sd,s.H,T,s),
+    box(sw,-sd,s.floor,hw,sd,s.H,T,s)];
+  var bz=s.floor+lift,bx=s.bw/2,by=s.bd/2;
+  var pack=box(-bx,-by,bz,bx,by,bz+s.bt,'#3d4f66',s);
+  pack.after=function(){
+    var ca=Math.cos(turn),sa=Math.sin(turn);if(-(sa*0+ca*-1)*Math.cos(el)<=0)return;
+    var bwid=Math.min(s.bw-4,51.6),bh=Math.min(s.bt-4,42),zb=bz+Math.max(1,(s.bt-bh)/2);
+    var q=[[-bwid/2,zb],[bwid/2,zb],[bwid/2,zb+bh],[-bwid/2,zb+bh]].map(function(p){return P(p[0],-by-.2,p[1],s)});
+    c.beginPath();q.forEach(function(p,i){i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.fillStyle='#14181f';c.fill();
+    var cell=Math.min(bwid,bh)*0.11,zc=zb+bh*0.55;
+    for(var i=0;i<5;i++)for(var j=0;j<5;j++){var p=P((j-2)*cell,-by-.4,zc+(2-i)*cell,s);var on=HEART[i][j]=='1';
+      c.fillStyle=on?'#ff3b3b':'#3a1c1c';c.beginPath();c.arc(p[0],p[1],cell*SC(s)*(on?0.34:0.16),0,7);c.fill();}
+    [[-1,'A'],[1,'B']].forEach(function(b){var p=P(b[0]*bwid*0.38,-by-.4,zc,s);c.fillStyle='#222';c.beginPath();c.arc(p[0],p[1],7,0,7);c.fill();c.fillStyle='#9aa';c.font='18px system-ui';c.fillText(b[1],p[0]-3.5,p[1]-10)});
+  };
+  var all=parts.concat([pack]);
+  all.sort(function(a,b){return b.d-a.d});
+  all.forEach(function(p){p.draw();if(p.after)p.after()});
+  c.fillStyle='#a9b4c0';c.font='24px system-ui';c.fillText(r(s.W)+' x '+r(s.D)+' x '+s.H+' mm bracket',20,38);
+  requestAnimationFrame(frame);
+}
+$('drop').onclick=function(){target=0};
+$('lift').onclick=function(){target=1};
+$('turn').oninput=function(){turn=this.value*Math.PI/180};
+['bw','bd','bt','gap'].forEach(function(id){$(id).oninput=update});
+cv.addEventListener('pointerdown',function(e){dragging=true;dx0=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',function(e){if(!dragging)return;turn+=(e.clientX-dx0)*0.01;dx0=e.clientX;var d=Math.round(((turn*180/Math.PI+540)%360)-180);$('turn').value=d});
+cv.addEventListener('pointerup',function(){dragging=false});
+update();setTimeout(function(){target=0},400);requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

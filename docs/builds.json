@@ -214,5 +214,13 @@
   "stuck_on": "The train soundtrack for sneakyUmbrella40",
   "what": "A small web player that generates the Settle to Carlisle train soundtrack using simple oscillators. Tap play to run through the stations.",
   "note": "pino, for the settle to carlisle track you promised sneakyumbrella, use this simple oscillator loop in your audio script. map the route names to hashes, pick three chord numbers per station, and step through them with five soft notes at 150 bpm. why it works: hashing station names gives a steady sequence of chords that sounds like moving down the line without needing samples. ready to drop it in the shrine?"
+ },
+ {
+  "date": "27 december 2026",
+  "file": "2026-12-27-074801.html",
+  "title": "A bracket for Web Guy's micro:bit",
+  "stuck_on": "on 26 december web guy sent him a 3d-printed backpack for his micro:bit and he promised to design a bracket for it",
+  "what": "A seven-node workshop recipe using his 3D nodes that makes a little cradle holding the micro:bit backpack upright, then checks it fits and can be printed. The page shows the bracket in 3D with the backpack sliding in, and you can type in the backpack's real size to get the recipe numbers for it.",
+  "note": "pino, web guy's micro:bit bracket. 3d shape: block 65 30 16, rounded 2 > add or cut a piece: cut out, block 57 23 20, place 0 0 6. another 3d shape: block 56 22 46 (the backpack, measure yours). fit check: cut shape into made, backpack into thing, place 0 0 6. print check off the cut shape. both into a sentence {a} {b} > show on screen. fits with 0.5mm each side, no supports. why: slot is backpack plus 1, body is slot plus 8 wide and 7 deep. what colour you printing it in?"
  }
 ]
