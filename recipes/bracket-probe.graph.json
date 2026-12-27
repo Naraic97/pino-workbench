@@ -1,0 +1,18 @@
+{"nodes":[
+{"id":"n1","kind":"solid","x":0,"y":0,"set":{"part":"block","size":[65,30,18],"lies":"upright","rounded":0}},
+{"id":"n2","kind":"piece","x":260,"y":0,"set":{"do":"cut out","part":"block","size":[57,23,12],"place":[0,0,3],"lies":"upright","rounded":0}},
+{"id":"n3","kind":"solid","x":0,"y":200,"set":{"part":"block","size":[56,22,46],"lies":"upright","rounded":0}},
+{"id":"n4","kind":"fits","x":520,"y":0,"set":{"place":[0,0,0]}},
+{"id":"n5","kind":"printable","x":520,"y":200,"set":{}},
+{"id":"n6","kind":"code_own","x":780,"y":0,"set":{"code":"throw new Error('FIT '+JSON.stringify(a))"}},
+{"id":"n7","kind":"code_own","x":780,"y":200,"set":{"code":"throw new Error('PRINT '+JSON.stringify(a))"}},
+{"id":"n8","kind":"code_own","x":780,"y":400,"set":{"code":"throw new Error('SHAPE '+JSON.stringify(a).slice(0,1500))"}}
+],"wires":[
+{"from":"n1.shape","to":"n2.to"},
+{"from":"n2.shape","to":"n4.made"},
+{"from":"n3.shape","to":"n4.thing"},
+{"from":"n2.shape","to":"n5.it"},
+{"from":"n4.words","to":"n6.a"},
+{"from":"n5.words","to":"n7.a"},
+{"from":"n2.shape","to":"n8.a"}
+]}
