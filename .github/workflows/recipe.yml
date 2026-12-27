@@ -22,6 +22,8 @@ jobs:
       - name: Run each new recipe on Pino's real engine (downloaded fresh, not saved)
         run: |
           curl -sSf -A "pinos-workbench (recipe check)" https://pinos.world/nodes/engine.js -o /tmp/engine.mjs
+          # the 3D nodes (Fit check, Print check) need this file beside the engine
+          curl -sSf -A "pinos-workbench (recipe check)" https://pinos.world/nodes/manifold.wasm -o /tmp/manifold.wasm || echo "no manifold.wasm, 3D checks will not run"
           node scripts/node_list.mjs /tmp/engine.mjs
           for f in recipes/*.graph.json; do
             [ -e "$f" ] || continue

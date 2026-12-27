@@ -12,7 +12,9 @@ try {
   const ask = async (kind, v) => {
     if (kind !== "own_code") return null;
     try {
-      const value = vm.runInNewContext("(function(){" + v.source + "\n})()", {}, { timeout: 1600 });
+      const ctx = {};
+      for (const k of Object.keys(v || {})) if (k !== "source") ctx[k] = v[k];
+      const value = vm.runInNewContext("(function(){" + v.source + "\n})()", ctx, { timeout: 1600 });
       const s = JSON.stringify(value);
       if (s && s.length > 60000) return { error: "too big" };
       return { value };
@@ -24,6 +26,10 @@ try {
     problems: r.problems,
     ran: r.lit.map(x => x.node + ":" + x.state),
     shows: r.show.map(s => Object.keys(s).filter(k => s[k] != null)),
+    // what each Show on screen says, when it is words, numbers or yes/no (cut short)
+    said: r.show.map(s => Object.fromEntries(Object.entries(s)
+      .filter(([, v]) => ["string", "number", "boolean"].includes(typeof v))
+      .map(([k, v]) => [k, String(v).slice(0, 300)]))),
     kinds: Object.keys(m.NODES || {}),
   };
 } catch (e) {
