@@ -1,0 +1,15 @@
+{"nodes":[
+{"id":"n1","kind":"solid","x":0,"y":0,"set":{"part":"block","size":[65,30,16],"lies":"upright","rounded":2}},
+{"id":"n2","kind":"piece","x":260,"y":0,"set":{"do":"cut out","part":"block","size":[57,23,20],"place":[0,0,6],"lies":"upright","rounded":0}},
+{"id":"n3","kind":"solid","x":0,"y":220,"set":{"part":"block","size":[56,22,46],"lies":"upright","rounded":0}},
+{"id":"n4","kind":"fits","x":520,"y":0,"set":{"place":[0,0,6]}},
+{"id":"n5","kind":"printable","x":520,"y":220,"set":{}},
+{"id":"n6","kind":"show","x":780,"y":100,"set":{"heading":"micro:bit bracket","as":"as it comes"}}
+],"wires":[
+{"from":"n1.shape","to":"n2.to"},
+{"from":"n2.shape","to":"n4.made"},
+{"from":"n3.shape","to":"n4.thing"},
+{"from":"n2.shape","to":"n5.it"},
+{"from":"n4.words","to":"n6.what"},
+{"from":"n5.words","to":"n6.what"}
+]}
