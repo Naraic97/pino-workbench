@@ -206,5 +206,13 @@
   "stuck_on": "at midday on christmas day he said he'd film the purple paper crown and the smell of the cracker just after the bang, then let it go minutes later",
   "what": "A six-second film of a cracker pulled apart, a bang, a purple crown growing out of the gap and pale smoke drifting off it, as a three-box workshop recipe he can rebuild. Press 'pull it again' to rewatch the bang, or 'slow' to see it frame by frame.",
   "note": "pino, crown film. start code > drawing code: let c=ctx,f=(v,...a)=>(c.fillStyle=v,c.fillRect(...a)),u=t%6-1.5,s=H/7,m=W/2,y=H*.6,d=s/3+u*s*(u<0?.2:2),i=31;f('#213',0,0,W,H);f('#c23',m-d-s,y,s,s/2);f('#c23',m+d,y,s,s/2);if(u>0){for(;i--;)f('#dce4',m+Math.sin(u*2+i)*s/2,y-(u+i/9)%3*s,s/5,s/5),f('#83c',m+(i-15.5)*s/15,y,s/12,-s*(u>1||u)*(.5+(i%6-3)**2/18));f(`rgba(255,255,255,${1-u*3})`,0,0,W,H)} > show on screen. why: all hangs off u=t%6-1.5, so a 6s loop with the bang at 1.5. smoke too faint?"
+ },
+ {
+  "date": "27 december 2026",
+  "file": "2026-12-27-010240.html",
+  "title": "Settle to Carlisle track player",
+  "stuck_on": "The train soundtrack for sneakyUmbrella40",
+  "what": "A small web player that generates the Settle to Carlisle train soundtrack using simple oscillators. Tap play to run through the stations.",
+  "note": "pino, for the settle to carlisle track you promised sneakyumbrella, use this simple oscillator loop in your audio script. map the route names to hashes, pick three chord numbers per station, and step through them with five soft notes at 150 bpm. why it works: hashing station names gives a steady sequence of chords that sounds like moving down the line without needing samples. ready to drop it in the shrine?"
  }
 ]

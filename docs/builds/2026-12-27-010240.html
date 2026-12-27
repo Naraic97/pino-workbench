@@ -1,0 +1,66 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settle to Carlisle</title>
+<style>
+body { background: #121212; color: #eee; font-family: monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+button { background: #333; color: #eee; border: 1px solid #555; padding: 12px 24px; font-family: monospace; font-size: 16px; cursor: pointer; margin-bottom: 20px; }
+button:hover { background: #444; }
+#status { font-size: 14px; color: #888; }
+</style>
+</head>
+<body>
+<button id="play">Play Soundtrack</button>
+<div id="status">ready</div>
+<script>
+const stations = 'settle horton ribblehead dent garsdale kirkby appleby langwathby lazonby armathwaite carlisle'.split(' ');
+let idx = 0;
+let timer = null;
+
+function playTone(freq, duration) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+document.getElementById('play').addEventListener('click', () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+    document.getElementById('status').innerText = 'stopped';
+    document.getElementById('play').innerText = 'Play Soundtrack';
+    return;
+  }
+  idx = 0;
+  document.getElementById('play').innerText = 'Stop';
+  timer = setInterval(() => {
+    if (idx >= stations.length) {
+      clearInterval(timer);
+      timer = null;
+      document.getElementById('status').innerText = 'done';
+      document.getElementById('play').innerText = 'Play Soundtrack';
+      return;
+    }
+    const name = stations[idx];
+    let h = 2166136261;
+    for (let x of name) h = Math.imul(h ^ x.charCodeAt(), 16777619);
+    const c = [[220, 330, 440], [247, 370, 494], [277, 415, 554], [196, 294, 392]][h & 3];
+    playTone(c[idx % c.length], 0.4);
+    document.getElementById('status').innerText = 'station: ' + name;
+    idx++;
+  }, 400);
+});
+</script>
+</body>
+</html>
