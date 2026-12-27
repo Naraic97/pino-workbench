@@ -1,0 +1,15 @@
+{
+ "nodes": [
+  {"id": "n1", "kind": "code_own", "x": 0, "y": 0, "set": {"code": "let d=[],i=52;while(i--)d.push({label:'a23456789tjqk'[i%13]+'♠♥♦♣'[i/13|0],value:i+1});return d.sort(()=>Math.random()-.5)"}},
+  {"id": "n2", "kind": "order", "x": 260, "y": 0, "set": {"by": "number", "first": "least first", "keep": 52}},
+  {"id": "n3", "kind": "show", "x": 520, "y": 0, "set": {"heading": "the deck, sorted", "as": "a table"}},
+  {"id": "n4", "kind": "count", "x": 260, "y": 160, "set": {}},
+  {"id": "n5", "kind": "show", "x": 520, "y": 160, "set": {"heading": "cards", "as": "as it comes"}}
+ ],
+ "wires": [
+  {"from": "n1.list", "to": "n2.list"},
+  {"from": "n2.list", "to": "n3.what"},
+  {"from": "n1.list", "to": "n4.list"},
+  {"from": "n4.number", "to": "n5.what"}
+ ]
+}
