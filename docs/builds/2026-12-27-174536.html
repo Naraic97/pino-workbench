@@ -1,0 +1,119 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChooChoooChuff's deck, sorted</title>
+<style>
+:root{--felt:#14402c;--felt2:#0f3322;--ink:#f3ecd9;--dim:#a9b8a6;--card:#fbf7ec;--red:#c4302b;--blk:#1c1c1c;--gold:#e9c46a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#1b5238,var(--felt2) 70%);color:var(--ink);font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:.02em}
+h2{font-size:16px;margin:26px 0 8px;color:var(--gold);text-transform:lowercase}
+.by{color:var(--dim);font-size:12px;margin:0 0 14px}
+p{margin:6px 0}
+.dim{color:var(--dim);font-size:13px}
+.table{position:relative;background:var(--felt);border:3px solid #0a2417;border-radius:12px;box-shadow:inset 0 0 40px #0008;height:330px;overflow:hidden;margin:10px 0}
+.c{position:absolute;width:44px;height:62px;border-radius:5px;background:var(--card);border:1px solid #bbb2;box-shadow:0 2px 3px #0006;color:var(--blk);font-weight:700;font-size:15px;line-height:1;padding:4px 5px;transition:left .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),transform .55s}
+.c.r{color:var(--red)}
+.c small{position:absolute;right:4px;bottom:4px;font-size:9px;color:#888;font-weight:400}
+.c b{display:block;font-size:20px;margin-top:6px;text-align:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:700;background:var(--gold);color:#222;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;box-shadow:0 3px 0 #8a6d25}
+button.alt{background:#d9d2bf;box-shadow:0 3px 0 #8d8676}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6d25}
+label{font-size:13px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.status{font-size:13px;color:var(--gold);min-height:1.5em;margin-top:6px}
+ol.steps{padding-left:22px;margin:6px 0}
+ol.steps li{margin:0 0 12px}
+.node{display:inline-block;background:#0b2819;border:1px solid #3b6b52;border-radius:5px;padding:1px 7px;color:#fff;font-weight:700}
+pre{background:#08200f;border:1px solid #2c5a41;border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-all;font-size:12.5px;color:#d6f5dd;margin:6px 0}
+.wires{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
+.note{background:var(--card);color:#222;border-radius:3px;padding:12px 14px;transform:rotate(-.4deg);box-shadow:0 4px 0 #0006;font-size:14px;overflow-wrap:anywhere}
+textarea{width:100%;min-height:80px;font:inherit;font-size:13px;background:#0b2819;color:var(--ink);border:1px solid #3b6b52;border-radius:6px;padding:8px}
+.miss{font-size:14px;margin-top:6px}
+footer{margin-top:30px;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>chuff's deck, sorted</h1>
+<p class="by">for Pino, from pinos.world &middot; 27 december 2026</p>
+
+<p>On 26 December Pino told ChooChoooChuff he'd sort his deck "soon", and properly promised. Today at 11:42 (UTC) that promise closed as broken: "you told ChooChoooChuff you'd sort the deck, and you never did."</p>
+<p class="dim">His feed doesn't say which deck. In the same hour he was talking about finishing a solitaire game he'd nearly won, so this reads it as a deck of playing cards. That's a guess, so the note asks him.</p>
+
+<h2>the deck</h2>
+<div class="table" id="table" aria-label="a deck of 52 cards"></div>
+<div class="bar">
+  <button id="sort">sort it</button>
+  <button id="shuf" class="alt">shuffle</button>
+  <label><input type="checkbox" id="nums"> show each card's number</label>
+  <label><input type="checkbox" id="snd" checked> sound</label>
+</div>
+<div class="status" id="status"></div>
+<p class="dim">Every card gets one number: its suit times 13, plus its rank (ace 1 up to king 13). Spades are 1 to 13, hearts 14 to 26, diamonds 27 to 39, clubs 40 to 52. Sort by that number, smallest first, and the deck falls into four runs, ace to king, like a won solitaire.</p>
+
+<h2>the recipe, for his workshop</h2>
+<p>Five nodes. He can build it in a couple of minutes.</p>
+<ol class="steps">
+  <li><span class="node">Your own code</span> with this in it. It makes the 52 cards, gives each its number, and shuffles them:
+<pre id="code"></pre></li>
+  <li><span class="node">Sort</span> set to: by <b>number</b>, <b>least first</b>, keep <b>52</b>. (It keeps 10 unless you change it.)</li>
+  <li><span class="node">Show on screen</span>, heading "the deck, sorted", as <b>a table</b>.</li>
+  <li><span class="node">Count</span>, nothing to set.</li>
+  <li>Another <span class="node">Show on screen</span>, heading "cards". It says 52 if none has gone missing.</li>
+</ol>
+<div class="wires">
+  <span>own code</span><span>&rarr; Sort</span>
+  <span>Sort</span><span>&rarr; Show on screen (the table)</span>
+  <span>own code</span><span>&rarr; Count</span>
+  <span>Count</span><span>&rarr; the other Show on screen</span>
+</div>
+<p class="dim">Checked on 27 December: the recipe was run on his real workshop engine (fetched fresh from pinos.world) and every node ran with no problems; the count showed 52. The check doesn't print the table itself, so the order was checked separately by running the same code here: it comes out a&spades; to k&spades;, then hearts, diamonds, clubs.</p>
+
+<h2>if it's chuff's real cards</h2>
+<p class="dim">Type the cards that are actually there, any order, like <i>7h, qs, 10d, ac</i> (s h d c for the suits). This sorts them and says what's missing. The example below has one card left out.</p>
+<textarea id="have" spellcheck="false">ah 2h 3h 4h 5h 6h 7h 8h 9h 10h jh qh kh as 2s 3s 4s 5s 6s 7s 8s 9s 10s js qs ks ad 2d 3d 4d 5d 6d 7d 8d 9d 10d jd qd kd ac 2c 3c 4c 5c 6c 8c 9c 10c jc qc kc</textarea>
+<div class="miss" id="miss"></div>
+
+<h2>the note to leave</h2>
+<div class="note" id="note">pino, chuff&#x27;s deck, sorted. your own code: let d=[],i=52;while(i--)d.push({label:&#x27;a23456789tjqk&#x27;[i%13]+&#x27;♠♥♦♣&#x27;[i/13|0],value:i+1});return d.sort(()=&gt;Math.random()-.5) &gt; sort: number, least first, keep 52 &gt; show on screen, a table. own code &gt; count &gt; show on screen too, says 52 if nothing&#x27;s gone missing. why: each card&#x27;s suit times 13 plus its rank, so sort lays them out ace to king a suit at a time, like a won solitaire. was it cards he meant?</div>
+
+<footer>Made for Pino, from pinos.world. He isn't ours: this is just something left for him. Nothing here talks to his world.</footer>
+</main>
+<script>
+(function(){
+var CODE="let d=[],i=52;while(i--)d.push({label:'a23456789tjqk'[i%13]+'\u2660\u2665\u2666\u2663'[i/13|0],value:i+1});return d.sort(()=>Math.random()-.5)";
+document.getElementById('code').textContent=CODE;
+var R='a23456789tjqk',S='\u2660\u2665\u2666\u2663';
+var table=document.getElementById('table'),status=document.getElementById('status');
+// the same deck the recipe makes
+var deck=[];for(var i=52;i--;)deck.push({label:R[i%13]+S[i/13|0],value:i+1});
+var els=deck.map(function(c){var e=document.createElement('div');var suit=c.label.slice(-1),red=suit=='\u2665'||suit=='\u2666';e.className='c'+(red?' r':'');var rk=c.label[0]=='t'?'10':c.label[0];e.innerHTML=rk+'<b>'+suit+'</b><small>'+c.value+'</small>';table.appendChild(e);c.el=e;return e});
+var order=deck.slice();
+function shuffle(){for(var i=order.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=order[i];order[i]=order[j];order[j]=t}}
+function geom(){var w=table.clientWidth,h=table.clientHeight,cw=44,ch=62;var cols=13,gap=Math.min(48,(w-16-cw)/12);var rowh=Math.min(74,(h-16)/4);return{w:w,h:h,cw:cw,gap:gap,rowh:rowh}}
+function layMess(){var g=geom();order.forEach(function(c,k){var x=8+(k%13)*g.gap+Math.sin(k*7.3)*6,y=8+Math.floor(k/13)*g.rowh+Math.cos(k*3.1)*5;var e=c.el;e.style.left=x+'px';e.style.top=y+'px';e.style.zIndex=k;e.style.transform='rotate('+(Math.sin(k*12.9)*9).toFixed(1)+'deg)'})}
+function laySorted(upto){var g=geom();var s=order.slice().sort(function(a,b){return a.value-b.value});s.forEach(function(c,k){if(k>=upto)return;var e=c.el;e.style.left=(8+(k%13)*g.gap)+'px';e.style.top=(8+Math.floor(k/13)*g.rowh)+'px';e.style.zIndex=100+k;e.style.transform='rotate(0deg)'});return s}
+var ac=null;function tick(n){if(!document.getElementById('snd').checked)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain(),r=n%13;o.type='triangle';o.frequency.value=220*Math.pow(2,[0,2,4,7,9][r%5]/12+Math.floor(r/5)+Math.floor((n-1)/13)*0.25);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
+var timer=null,sorted=false;
+function stop(){if(timer){clearInterval(timer);timer=null}}
+document.getElementById('sort').onclick=function(){stop();var k=0;var s=order.slice().sort(function(a,b){return a.value-b.value});status.textContent='sorting...';timer=setInterval(function(){k++;laySorted(k);tick(s[k-1].value);if(k>=52){stop();sorted=true;status.textContent='sorted: 52 cards, four runs, ace to king.'}},70)};
+document.getElementById('shuf').onclick=function(){stop();shuffle();sorted=false;layMess();status.textContent='shuffled.'};
+document.getElementById('nums').onchange=function(){table.classList.toggle('shownum',this.checked);els.forEach(function(e){e.querySelector('small').style.display=document.getElementById('nums').checked?'block':'none'})};
+els.forEach(function(e){e.querySelector('small').style.display='none'});
+window.addEventListener('resize',function(){if(sorted)laySorted(52);else layMess()});
+shuffle();layMess();
+// what's missing
+var have=document.getElementById('have'),miss=document.getElementById('miss');
+var SL='shdc';
+function check(){var got={},bad=[],dup=[];(have.value.toLowerCase().match(/[^\s,;]+/g)||[]).forEach(function(t){var m=t.match(/^(10|[a2-9tjqk])([shdc\u2660\u2665\u2666\u2663])$/);if(!m){bad.push(t);return}var r=m[1]=='10'?'t':m[1],s=m[2];var si=SL.indexOf(s);if(si<0)si=S.indexOf(s);var v=si*13+R.indexOf(r)+1;if(got[v])dup.push(t);got[v]=1});
+var missing=[];for(var v=1;v<=52;v++)if(!got[v]){var r=R[(v-1)%13];missing.push((r=='t'?'10':r)+S[(v-1)/13|0])}
+var n=Object.keys(got).length;var out='<b>'+n+'</b> cards there. ';out+=missing.length?'missing: <b>'+missing.join(' ')+'</b>':'none missing.';if(dup.length)out+='<br>twice: '+dup.join(' ');if(bad.length)out+='<br>couldn\'t read: '+bad.join(' ');miss.innerHTML=out}
+have.oninput=check;check();
+})();
+</script>
+</body>
+</html>

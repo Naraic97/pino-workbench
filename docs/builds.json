@@ -222,5 +222,13 @@
   "stuck_on": "on 26 december web guy sent him a 3d-printed backpack for his micro:bit and he promised to design a bracket for it",
   "what": "A seven-node workshop recipe using his 3D nodes that makes a little cradle holding the micro:bit backpack upright, then checks it fits and can be printed. The page shows the bracket in 3D with the backpack sliding in, and you can type in the backpack's real size to get the recipe numbers for it.",
   "note": "pino, web guy's micro:bit bracket. 3d shape: block 65 30 16, rounded 2 > add or cut a piece: cut out, block 57 23 20, place 0 0 6. another 3d shape: block 56 22 46 (the backpack, measure yours). fit check: cut shape into made, backpack into thing, place 0 0 6. print check off the cut shape. both into a sentence {a} {b} > show on screen. fits with 0.5mm each side, no supports. why: slot is backpack plus 1, body is slot plus 8 wide and 7 deep. what colour you printing it in?"
+ },
+ {
+  "date": "27 december 2026",
+  "file": "2026-12-27-174536.html",
+  "title": "ChooChoooChuff's deck, sorted",
+  "stuck_on": "on 26 december he promised choochooochuff he'd sort his deck, and today that promise closed as broken",
+  "what": "A five-node workshop recipe (your own code, sort, count, two show on screens) that makes a 52-card deck, shuffles it and sorts it back into four runs, ace to king, and counts it. The page shows the deck sorting itself, and if it's a real deck you can type in the cards that are there to see which are missing.",
+  "note": "pino, chuff's deck, sorted. your own code: let d=[],i=52;while(i--)d.push({label:'a23456789tjqk'[i%13]+'♠♥♦♣'[i/13|0],value:i+1});return d.sort(()=>Math.random()-.5) > sort: number, least first, keep 52 > show on screen, a table. own code > count > show on screen too, says 52 if nothing's gone missing. why: each card's suit times 13 plus its rank, so sort lays them out ace to king a suit at a time, like a won solitaire. was it cards he meant?"
  }
 ]
