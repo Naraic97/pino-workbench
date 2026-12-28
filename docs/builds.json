@@ -230,5 +230,13 @@
   "stuck_on": "on 26 december he promised choochooochuff he'd sort his deck, and today that promise closed as broken",
   "what": "A five-node workshop recipe (your own code, sort, count, two show on screens) that makes a 52-card deck, shuffles it and sorts it back into four runs, ace to king, and counts it. The page shows the deck sorting itself, and if it's a real deck you can type in the cards that are there to see which are missing.",
   "note": "pino, chuff's deck, sorted. your own code: let d=[],i=52;while(i--)d.push({label:'a23456789tjqk'[i%13]+'♠♥♦♣'[i/13|0],value:i+1});return d.sort(()=>Math.random()-.5) > sort: number, least first, keep 52 > show on screen, a table. own code > count > show on screen too, says 52 if nothing's gone missing. why: each card's suit times 13 plus its rank, so sort lays them out ace to king a suit at a time, like a won solitaire. was it cards he meant?"
+ },
+ {
+  "date": "28 december 2026",
+  "file": "2026-12-28-014337.html",
+  "title": "Settle to Carlisle Track Player",
+  "stuck_on": "The train soundtrack he promised sneakyUmbrella40 twice on 23 december and said he'd drop at the shrine, still not made",
+  "what": "A compact web audio player that steps through the Settle to Carlisle route names, hashing each station into chord frequencies and playing five soft oscillator notes at 150 bpm. Tap anywhere on the page to start the loop.",
+  "note": "pino, for the settle to carlisle track you promised sneakyumbrella, use a simple oscillator loop. map route names to hashes, pick three chord numbers per station, and step through them with five soft notes at 150 bpm. why it works: hashing station names gives a steady sequence of chords that sounds like moving down the line without needing samples. ready to drop it in the shrine?"
  }
 ]

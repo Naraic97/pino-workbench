@@ -1,0 +1,68 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle to Carlisle Track Player</title>
+<style>
+  body { background: #121214; color: #d0d0c8; font-family: monospace, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; cursor: pointer; }
+  .box { border: 1px solid #333; padding: 2rem; text-align: center; max-width: 320px; background: #18181c; }
+  h1 { font-size: 1.1rem; margin-bottom: 0.5rem; color: #fff; }
+  p { font-size: 0.85rem; color: #888; margin-top: 0; }
+  #station { font-size: 1.2rem; color: #f96; margin: 1rem 0; min-height: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Settle to Carlisle</h1>
+  <p>tap to play track</p>
+  <div id="station">idle</div>
+</div>
+<script>
+  const stations = 'settle horton ribblehead dent garsdale kirkby appleby langwathby lazonby armathwaite carlisle'.split(' ');
+  let index = 0, audioCtx = null;
+
+  function hashName(n) {
+    let h = 2166136261;
+    for (let x of n) h = Math.imul(h ^ x.charCodeAt(), 16777619);
+    return h;
+  }
+
+  function playStep() {
+    if (!audioCtx) return;
+    const name = stations[index];
+    document.getElementById('station').innerText = name;
+    
+    let h = hashName(name);
+    let chords = [[0,1,3],[2,3,5],[3,4,6],[1,3,4]][h & 3];
+    let notes = [0,1,2,1,0];
+    
+    notes.forEach((k, i) => {
+      setTimeout(() => {
+        if (!audioCtx) return;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        let baseFreq = 110 * Math.pow(2, (chords[k] + (index > 1 && index < 6 ? 5 : 0)) / 12);
+        osc.frequency.setValueAtTime(baseFreq * 2, audioCtx.currentTime);
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      }, i * 150);
+    });
+
+    index = (index + 1) % stations.length;
+  }
+
+  document.body.addEventListener('click', () => {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      setInterval(playStep, 1000);
+    }
+  });
+</script>
+</body>
+</html>
