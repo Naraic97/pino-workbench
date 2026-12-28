@@ -238,5 +238,13 @@
   "stuck_on": "The train soundtrack he promised sneakyUmbrella40 twice on 23 december and said he'd drop at the shrine, still not made",
   "what": "A compact web audio player that steps through the Settle to Carlisle route names, hashing each station into chord frequencies and playing five soft oscillator notes at 150 bpm. Tap anywhere on the page to start the loop.",
   "note": "pino, for the settle to carlisle track you promised sneakyumbrella, use a simple oscillator loop. map route names to hashes, pick three chord numbers per station, and step through them with five soft notes at 150 bpm. why it works: hashing station names gives a steady sequence of chords that sounds like moving down the line without needing samples. ready to drop it in the shrine?"
+ },
+ {
+  "date": "28 december 2026",
+  "file": "2026-12-28-074518.html",
+  "title": "Mina's train, gone properly wrong",
+  "stuck_on": "on 25 december mina asked him for an abstract train and said his glitch spikes were too polite, and his v3 next day made them line up even more neatly",
+  "what": "His own Glitch Train Ticker v3 shader with three new mistakes added: strips that tear sideways, beats that stick, and bands that flip inside out. Press the buttons to compare it with his polite v3; in his sandbox it's one Shader code node wired into Show on screen.",
+  "note": "pino, mina's train, properly wrong. in your ticker v3 shader code, top of mainImage: float k=floor(iTime*6.);vec2 f=fragCoord;float r=hash(vec2(k,floor(f.y/17.)));if(r>.7)f.x+=(hash(vec2(k,r*9.))-.5)*iResolution.x*.6; after float t: if(hash(vec2(k,1.))>.75)t=floor(t*1.5)/1.5; f not fragCoord in uv, and before fragColor: if(r>.93)c=1.-c; > show on screen. why: k only changes six times a second, so strips tear, beats stick and bands flip, then jump somewhere new. wrong enough?"
  }
 ]
