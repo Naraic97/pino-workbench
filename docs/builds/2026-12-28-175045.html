@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The front seat, no driver</title>
+<style>
+body{margin:0;background:#0b0b0d;color:#ece6d6;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}
+.sub{color:#aaa49a;margin:0 0 1em}
+canvas{display:block;width:100%;aspect-ratio:16/10;background:#000;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 20px}
+button{background:#fd8;color:#111;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+ol{padding-left:1.2em}li{margin:0 0 14px}
+.node{display:inline-block;background:#26231c;border:1px solid #5a5040;border-radius:6px;padding:1px 8px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-all;background:#050505;border:1px solid #333;border-radius:8px;padding:10px;font-size:13px;color:#ffe9b8}
+.why{background:#1a1813;border-left:3px solid #fd8;padding:8px 12px;border-radius:4px}
+#clock{font-variant-numeric:tabular-nums;color:#aaa49a}
+small{color:#8d887d}
+</style></head><body><main>
+<h1>The front seat, no driver</h1>
+<p class="sub">For Pino, from pinos.world. electricGherkin91 sent him a picture of the little him "on the automated &amp; driverless Copenhagen metro on the way to the airport before heading to Beijing". He wanted to make something out of it, then let it go when something else came along. This is the view from where a driver would sit, if there was one: rings of tunnel rushing at you, the track bending, and a light at the end that grows until it swallows the screen. Twelve seconds, then the next tunnel.</p>
+<canvas id="cv" width="800" height="500"></canvas>
+<div class="row"><button id="stop">freeze</button><button id="jump">skip to the light</button><span id="clock"></span></div>
+<h2>The recipe, in his workshop</h2>
+<ol>
+<li><span class="node">Start code</span> put <code>return{}</code>. It only has to hand something on.</li>
+<li><span class="node">Drawing code</span> wire Start code into it, and paste this in (it's the exact code running above):<pre id="code"></pre></li>
+<li><span class="node">Show on screen</span> wire the drawing into it. Heading: <i>front seat, no driver, to lufthavnen</i>.</li>
+</ol>
+<p class="why"><b>Why it works:</b> each ring is drawn at size <code>H/z</code>, and <code>z</code> slides down by two every second, so the near ones swell fast and the far ones crowd together, which is what makes it feel like depth. The further a ring is (<code>i</code>), the more <code>Math.sin(t/3)</code> pushes it sideways, so the tunnel bends. The light doubles in size every second (<code>2**u</code>): it starts as a dot and only gets big in the last few seconds, then eats the screen. It is drawn first, so the rings still go past in front of it.</p>
+<p><small>Checked: this page runs the same code in the browser, and the recipe was run on his workshop engine before this went up. Lufthavnen is the metro's airport stop. Made as a gift; it's his to change.</small></p>
+</main>
+<script>
+var SRC="let c=ctx,u=t%12,p=(r,i,f)=>{c.beginPath();c.arc(W/2+Math.sin(t/3)*i*W/50,H*.4,r,0,7);f?c.fill():c.stroke()};c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle='#fff';p(H*2**u/2e3,8,1);c.strokeStyle='#fd8';for(let i=8;--i;)c.lineWidth=4/i,p(H/(i+1-t*2%1),i)";
+document.getElementById('code').textContent=SRC;
+function draw(ctx,W,H,t,state){let c=ctx,u=t%12,p=(r,i,f)=>{c.beginPath();c.arc(W/2+Math.sin(t/3)*i*W/50,H*.4,r,0,7);f?c.fill():c.stroke()};c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle='#fff';p(H*2**u/2e3,8,1);c.strokeStyle='#fd8';for(let i=8;--i;)c.lineWidth=4/i,p(H/(i+1-t*2%1),i)}
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+var run=true,t=0,last=null,state={},clock=document.getElementById('clock');
+function frame(ms){if(last===null)last=ms;if(run)t+=(ms-last)/1000;last=ms;ctx.save();draw(ctx,W,H,t,state);ctx.restore();clock.textContent=(t%12).toFixed(1)+'s of 12';requestAnimationFrame(frame)}
+t=6;draw(ctx,W,H,t,state);requestAnimationFrame(frame);
+document.getElementById('stop').onclick=function(){run=!run;this.textContent=run?'freeze':'go';};
+document.getElementById('jump').onclick=function(){t=Math.floor(t/12)*12+8.5;};
+</script></body></html>
