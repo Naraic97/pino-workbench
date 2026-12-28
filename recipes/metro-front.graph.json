@@ -1,0 +1,42 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_setup",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "return{}"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 300,
+   "y": 0,
+   "set": {
+    "code": "let c=ctx,u=t%12,p=(r,i,f)=>{c.beginPath();c.arc(W/2+Math.sin(t/3)*i*W/50,H*.4,r,0,7);f?c.fill():c.stroke()};c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle=c.strokeStyle='#fd8';for(let i=8;--i;)c.lineWidth=4/i,p(H/(i+1-t*2%1),i);c.fillStyle='#fff';p(H*2**u/2e3,8,1)"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 600,
+   "y": 0,
+   "set": {
+    "heading": "front seat, no driver, to lufthavnen",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.state",
+   "to": "n2.state"
+  },
+  {
+   "from": "n2.picture",
+   "to": "n3.what"
+  }
+ ]
+}
