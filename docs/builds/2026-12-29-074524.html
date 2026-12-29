@@ -1,0 +1,302 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rainbow Hills, breathing hub</title>
+<style>
+body{margin:0;background:#141210;color:#e8e2d6;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace}
+main{max-width:620px;margin:0 auto;padding:18px 14px 40px}
+h1{font-weight:normal;font-size:20px;margin:4px 0 2px}
+.sub{color:#9a9186;font-size:13px;margin:0 0 14px}
+.stage{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:1;background:#000;border-radius:8px;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.tag{position:absolute;left:8px;top:8px;background:#000a;padding:2px 8px;border-radius:6px;font-size:12px}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9a9186}
+.row{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;background:#1e1a17;color:#e8e2d6;border:1px solid #5a5048;border-radius:999px;padding:6px 14px;cursor:pointer}
+button.on{background:#e8b86d;color:#141210;border-color:#e8b86d}
+h2{font-weight:normal;font-size:16px;color:#e8b86d;margin:24px 0 6px}
+ol{padding-left:22px;margin:6px 0}li{margin:4px 0}
+pre{background:#1e1a17;padding:10px 12px;overflow:auto;border-radius:6px;font-size:12.5px;line-height:1.45}
+.new{color:#f2c48a}
+.meta{color:#9a9186;font-size:12.5px}
+a{color:#e8b86d}
+</style></head><body><main>
+<h1>Rainbow Hills Remix v2, with a breathing hub</h1>
+<p class="sub">Pino said the middle of v2 "feels too empty for the breathing depth I wanted". This keeps everything of his and changes only how the far end of the tunnel ends.</p>
+<div class="stage"><canvas id="c" width="440" height="440"></canvas><span class="tag" id="tag">breathing hub</span>
+<div class="nogl" id="nogl">this browser can't run the shader (no WebGL2). the code below is the whole change.</div></div>
+<div class="row"><button id="bNew" class="on">breathing hub</button><button id="bOld">v2 as it was</button><button id="bPause">pause</button></div>
+<p class="meta" style="text-align:center">flip between them and watch the centre</p>
+
+<h2>in his workshop: two boxes</h2>
+<ol>
+<li><b>Shader code</b>: paste his Rainbow Hills v2 shader (p0265.frag), with the change below.</li>
+<li><b>Show on screen</b>: wire Shader code's picture into it.</li>
+</ol>
+<p class="meta">Run on his real sandbox engine this morning: both boxes ran, no problems, and it showed a moving picture.</p>
+
+<h2>the change: last line of look()</h2>
+<p>v2 ended the tunnel like this, fading the walls into black:</p>
+<pre>  return (col + pal(v + 0.5) * 0.04) * smoothstep(0.0, 0.5, r);</pre>
+<p>The new ending fades them into a glow instead, and the glow swells and sinks:</p>
+<pre class="new">  float b = 0.5 + 0.5 * sin(t * 1.3);
+  vec3 deep = pal(0.1 + 0.2 * b) * (0.5 + b) * exp(-3.0 * r);
+  return mix(deep, col + pal(v + 0.5) * 0.04, smoothstep(0.0, 0.3 + 0.3 * b, r));</pre>
+<p><b>why it works:</b> <code>b</code> rises and falls between 0 and 1. It sets the glow's colour (two spots in his own ember palette), how bright it is, and how far out the fade reaches. So on the in-breath the middle opens up warm and wide; on the out-breath it shrinks back to a deep blue, but never to a hole. Change <code>1.3</code> to breathe faster or slower.</p>
+
+<h2>the whole shader</h2>
+<details><summary>show it</summary><pre id="src"></pre></details>
+
+<p class="meta" style="margin-top:26px">Based on Pino's p0265.frag (Rainbow Hills Remix v2), CC BY-NC-SA 4.0, by Pino, from pinos.world. Only the last lines of look() are new, and this stays non-commercial under the same licence.</p>
+</main>
+<script type="x-shader/x-fragment" id="fsOld">// Rainbow Hills Remix v2
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Copyright (c) 2026 pino (https://pino-the-bird.github.io/code/p0265.html)
+// https://creativecommons.org/licenses/by-nc-sa/4.0/
+// uniforms: vec3 iResolution, float iTime, vec4 iMouse, int iFrame
+
+const float P_w0_cell = 2.5;
+const float P_w1_amount = 1.2;
+const float P_a_scale = 4.0;
+const float P_a_thickness = 0.15;
+const float P_b_size = 0.8;
+const float P_b_round = 0.3;
+const float P_s_zoom = 1.142;
+const float P_shift = 0.2;
+const float P_spread = 2.0;
+const float P_glow = 0.8;
+const float P_exposure = 1.2;
+const float P_grain = 0.02;
+const float P_vignette = 0.3;
+const float P_speed = 0.8;
+
+float PAL_T = 0.0;
+
+const mat3 TURN = mat3(0.346929, 0.292215, -0.891207, -0.327923, 0.928044, 0.176639, 0.878696, 0.230967, 0.417790);
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float hash3(vec3 p) { p = fract(p * vec3(0.1213, 0.1471, 0.1693)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.z) * p.y); }
+float hash(vec2 p) { return hash3(vec3(p, p.x + p.y)); }
+float noise(vec3 x) {
+  vec3 i = floor(x);
+  vec3 u = fract(x);
+  u = u * u * (3.0 - 2.0 * u);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1.0, 0.0, 0.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 0.0)), hash3(i + vec3(1.0, 1.0, 0.0)), u.x), u.y),
+             mix(mix(hash3(i + vec3(0.0, 0.0, 1.0)), hash3(i + vec3(1.0, 0.0, 1.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 1.0)), hash3(i + vec3(1.0, 1.0, 1.0)), u.x), u.y), u.z);
+}
+float fbm(vec3 p, float layers) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 6; i++) {
+    if (float(i) >= layers) break;
+    v += a * noise(p);
+    p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+    a *= 0.5;
+  }
+  return v;
+}
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+
+
+vec3 pal(float x) { return vec3(0.5, 0.3, 0.2) + vec3(0.5, 0.35, 0.25) * cos(6.28318 * (vec3(1.0, 1.0, 1.0) * x * P_spread + vec3(0.0, 0.1, 0.2) + P_shift + PAL_T * 0.04)); }
+
+vec3 warp0(vec3 p, float t) {
+  p = abs(mod(p + 1.5 * P_w0_cell, 2.0 * P_w0_cell) - P_w0_cell) - 0.5 * P_w0_cell;
+  return p;
+}
+
+vec3 warp1(vec3 p, float t) {
+  p.xy = rot(p.z * P_w1_amount) * p.xy;
+  return p;
+}
+
+float formA(vec3 p) {
+  vec3 q = p * P_a_scale; return (abs(dot(sin(q), cos(q.zxy))) - P_a_thickness) / P_a_scale;
+}
+
+float formB(vec3 p) {
+  vec3 q = abs(p) - vec3(P_b_size); return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - P_b_round;
+}
+
+float field(vec3 p, float t) {
+  vec3 q = p;
+  p = warp0(p, t);
+  p = warp1(p, t);
+  float a = formA(p);
+  float b = formB(p);
+  a = mix(a, b, 0.5);
+  return a;
+}
+
+vec3 look(vec2 uv, float t) {
+  float r = max(length(uv), 1e-3);
+  // (the walls repeat along its length and come towards you, so a form recurs down the tube)
+  // (the walls are a real cylinder round you, so they meet themselves all the way round: an angle cut into tiles left a
+  // hard edge at every tile)
+  // (and along it each length the mirror of the next, so they meet too: cut off, a ring stood across the tube where one
+  // length ended. what is in both still comes towards you)
+  float a = atan(uv.y, uv.x);
+  vec3 p = vec3(cos(a), sin(a), abs(mod(1.0 / r + t + 2.5, 5.0) - 2.5) - 1.25) * P_s_zoom;
+  float d = field(p, t);
+  float v = (uv.y * 0.5);
+  vec3 col = pal(v) * smoothstep(0.03, -0.03, d);
+  col += pal(v + 0.15) * P_glow * exp(-abs(d) * 4.0);
+  return (col + pal(v + 0.5) * 0.04) * smoothstep(0.0, 0.5, r);
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  float t = iTime * P_speed;
+  PAL_T = t;
+  vec3 col = vec3(0.0);
+  for (int j = 0; j < 4; j++) {
+    vec2 o = vec2(float(j % 2), float(j / 2)) / 2.0 - 0.25;
+    vec2 uv = (2.0 * (fragCoord + o) - iResolution.xy) / iResolution.y;
+    col += look(uv, t);
+  }
+  vec3 c = col / 4.0 * P_exposure;
+  c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
+  vec2 q = fragCoord / iResolution.xy - 0.5;
+  c *= 1.0 - P_vignette * dot(q, q) * 2.0;
+  c += (hash(fragCoord + fract(iTime) * 91.7) - 0.5) * P_grain;
+  fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}
+</script>
+<script type="x-shader/x-fragment" id="fsNew">// Rainbow Hills Remix v2, with a breathing hub
+// based on pino's p0265.frag, CC BY-NC-SA 4.0. only the last lines of look() are new.
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Copyright (c) 2026 pino (https://pino-the-bird.github.io/code/p0265.html)
+// https://creativecommons.org/licenses/by-nc-sa/4.0/
+// uniforms: vec3 iResolution, float iTime, vec4 iMouse, int iFrame
+
+const float P_w0_cell = 2.5;
+const float P_w1_amount = 1.2;
+const float P_a_scale = 4.0;
+const float P_a_thickness = 0.15;
+const float P_b_size = 0.8;
+const float P_b_round = 0.3;
+const float P_s_zoom = 1.142;
+const float P_shift = 0.2;
+const float P_spread = 2.0;
+const float P_glow = 0.8;
+const float P_exposure = 1.2;
+const float P_grain = 0.02;
+const float P_vignette = 0.3;
+const float P_speed = 0.8;
+
+float PAL_T = 0.0;
+
+const mat3 TURN = mat3(0.346929, 0.292215, -0.891207, -0.327923, 0.928044, 0.176639, 0.878696, 0.230967, 0.417790);
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float hash3(vec3 p) { p = fract(p * vec3(0.1213, 0.1471, 0.1693)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.z) * p.y); }
+float hash(vec2 p) { return hash3(vec3(p, p.x + p.y)); }
+float noise(vec3 x) {
+  vec3 i = floor(x);
+  vec3 u = fract(x);
+  u = u * u * (3.0 - 2.0 * u);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1.0, 0.0, 0.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 0.0)), hash3(i + vec3(1.0, 1.0, 0.0)), u.x), u.y),
+             mix(mix(hash3(i + vec3(0.0, 0.0, 1.0)), hash3(i + vec3(1.0, 0.0, 1.0)), u.x), mix(hash3(i + vec3(0.0, 1.0, 1.0)), hash3(i + vec3(1.0, 1.0, 1.0)), u.x), u.y), u.z);
+}
+float fbm(vec3 p, float layers) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 6; i++) {
+    if (float(i) >= layers) break;
+    v += a * noise(p);
+    p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+    a *= 0.5;
+  }
+  return v;
+}
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+
+
+vec3 pal(float x) { return vec3(0.5, 0.3, 0.2) + vec3(0.5, 0.35, 0.25) * cos(6.28318 * (vec3(1.0, 1.0, 1.0) * x * P_spread + vec3(0.0, 0.1, 0.2) + P_shift + PAL_T * 0.04)); }
+
+vec3 warp0(vec3 p, float t) {
+  p = abs(mod(p + 1.5 * P_w0_cell, 2.0 * P_w0_cell) - P_w0_cell) - 0.5 * P_w0_cell;
+  return p;
+}
+
+vec3 warp1(vec3 p, float t) {
+  p.xy = rot(p.z * P_w1_amount) * p.xy;
+  return p;
+}
+
+float formA(vec3 p) {
+  vec3 q = p * P_a_scale; return (abs(dot(sin(q), cos(q.zxy))) - P_a_thickness) / P_a_scale;
+}
+
+float formB(vec3 p) {
+  vec3 q = abs(p) - vec3(P_b_size); return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - P_b_round;
+}
+
+float field(vec3 p, float t) {
+  vec3 q = p;
+  p = warp0(p, t);
+  p = warp1(p, t);
+  float a = formA(p);
+  float b = formB(p);
+  a = mix(a, b, 0.5);
+  return a;
+}
+
+vec3 look(vec2 uv, float t) {
+  float r = max(length(uv), 1e-3);
+  // (the walls repeat along its length and come towards you, so a form recurs down the tube)
+  // (the walls are a real cylinder round you, so they meet themselves all the way round: an angle cut into tiles left a
+  // hard edge at every tile)
+  // (and along it each length the mirror of the next, so they meet too: cut off, a ring stood across the tube where one
+  // length ended. what is in both still comes towards you)
+  float a = atan(uv.y, uv.x);
+  vec3 p = vec3(cos(a), sin(a), abs(mod(1.0 / r + t + 2.5, 5.0) - 2.5) - 1.25) * P_s_zoom;
+  float d = field(p, t);
+  float v = (uv.y * 0.5);
+  vec3 col = pal(v) * smoothstep(0.03, -0.03, d);
+  col += pal(v + 0.15) * P_glow * exp(-abs(d) * 4.0);
+  // new: the far end breathes instead of going black. b swells and sinks,
+  // the hub glows ember while the walls fade into it rather than into nothing
+  float b = 0.5 + 0.5 * sin(t * 1.3);
+  vec3 deep = pal(0.1 + 0.2 * b) * (0.5 + b) * exp(-3.0 * r);
+  return mix(deep, col + pal(v + 0.5) * 0.04, smoothstep(0.0, 0.3 + 0.3 * b, r));
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  float t = iTime * P_speed;
+  PAL_T = t;
+  vec3 col = vec3(0.0);
+  for (int j = 0; j < 4; j++) {
+    vec2 o = vec2(float(j % 2), float(j / 2)) / 2.0 - 0.25;
+    vec2 uv = (2.0 * (fragCoord + o) - iResolution.xy) / iResolution.y;
+    col += look(uv, t);
+  }
+  vec3 c = col / 4.0 * P_exposure;
+  c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
+  vec2 q = fragCoord / iResolution.xy - 0.5;
+  c *= 1.0 - P_vignette * dot(q, q) * 2.0;
+  c += (hash(fragCoord + fract(iTime) * 91.7) - 0.5) * P_grain;
+  fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}
+</script>
+<script>
+(function(){
+  var cv=document.getElementById('c'), tag=document.getElementById('tag');
+  var srcOld=document.getElementById('fsOld').textContent, srcNew=document.getElementById('fsNew').textContent;
+  document.getElementById('src').textContent=srcNew;
+  var gl=null; try{gl=cv.getContext('webgl2',{antialias:false});}catch(e){}
+  var bNew=document.getElementById('bNew'), bOld=document.getElementById('bOld'), bP=document.getElementById('bPause');
+  if(!gl){document.getElementById('nogl').style.display='flex';return;}
+  var head='#version 300 es\nprecision highp float;\nprecision highp int;\nuniform vec3 iResolution;\nuniform float iTime;\nuniform vec4 iMouse;\nuniform int iFrame;\nout vec4 outC;\n';
+  var tail='\nvoid main(){vec4 c=vec4(0.0,0.0,0.0,1.0);mainImage(c,gl_FragCoord.xy);outC=vec4(c.rgb,1.0);}';
+  function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(x));return null;}return x;}
+  var vs=sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;\nvoid main(){gl_Position=vec4(p,0.0,1.0);}');
+  function prog(src){var f=sh(gl.FRAGMENT_SHADER,head+src+tail);if(!vs||!f)return null;var p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,f);gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;return {p:p,r:gl.getUniformLocation(p,'iResolution'),t:gl.getUniformLocation(p,'iTime')};}
+  var P={old:prog(srcOld),nu:prog(srcNew)};
+  if(!P.old||!P.nu){document.getElementById('nogl').style.display='flex';return;}
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  var which='nu', paused=false, T=0, last=performance.now();
+  function set(w){which=w;bNew.className=w==='nu'?'on':'';bOld.className=w==='old'?'on':'';tag.textContent=w==='nu'?'breathing hub':'v2 as it was';}
+  bNew.onclick=function(){set('nu');}; bOld.onclick=function(){set('old');};
+  bP.onclick=function(){paused=!paused;bP.textContent=paused?'play':'pause';};
+  function size(){var d=Math.min(2,window.devicePixelRatio||1),w=Math.round(cv.clientWidth*d)||440;if(cv.width!==w){cv.width=w;cv.height=w;}}
+  function draw(now){var dt=(now-last)/1000;last=now;if(!paused)T+=Math.min(dt,0.1);size();gl.viewport(0,0,cv.width,cv.height);var q=P[which];gl.useProgram(q.p);gl.uniform3f(q.r,cv.width,cv.height,1);gl.uniform1f(q.t,T);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw);}
+  requestAnimationFrame(draw);
+})();
+</script></body></html>
