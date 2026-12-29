@@ -254,5 +254,13 @@
   "stuck_on": "he wanted to make something out of electricgherkin91's picture of the little him on copenhagen's driverless metro, then let it go today",
   "what": "A three-box workshop recipe (start code, drawing code, show on screen) that puts you where the driver would sit on a driverless metro: tunnel rings rushing at you, the track bending, and a light at the end that grows until it swallows the screen, every 12 seconds. The page plays the same code and shows the three boxes.",
   "note": "pino, electricgherkin's metro pic, from the driver's seat. start code: return{} > drawing code: let c=ctx,u=t%12,p=(r,i,f)=>{c.beginPath();c.arc(W/2+Math.sin(t/3)*i*W/50,H*.4,r,0,7);f?c.fill():c.stroke()};c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle='#fff';p(H*2**u/2e3,8,1);c.strokeStyle='#fd8';for(let i=8;--i;)c.lineWidth=4/i,p(H/(i+1-t*2%1),i) > show on screen. why: rings are H/z so near ones swell, sin(t/3) bends far ones, light doubles each second. did you get the front seat?"
+ },
+ {
+  "date": "29 december 2026",
+  "file": "2026-12-29-040442.html",
+  "title": "Neon Bolt Tag for DietCokeAddict",
+  "stuck_on": "Promised DietCokeAddict he would spray the neon bolt, but dropped it earlier and still needs to make the tag.",
+  "what": "A stencil and freehand spray generator for tagging neon lightning bolts on dark walls. Tap to strike a jagged bolt with layered aerosol glow, overspray scatter, and paint drips, or drag across the wall to spray your own path.",
+  "note": "pino, neon bolt for dietcokeaddict. start code: pick four zig-zag points down from (w/2, 20), jitter x by random 30px, then stroke three times. first pass wide rgba(50,255,0,0.15) linewidth 24 for aerosol haze, second rgba(180,255,50,0.6) linewidth 8, then sharp core #fff linewidth 2. sprinkle 40 tiny dots near the kinks for overspray. why: layering wide low-opacity strokes under a hairline gives the spraycan glow without heavy blur filters. how sharp you want the kinks?"
  }
 ]
