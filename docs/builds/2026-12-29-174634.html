@@ -1,0 +1,55 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The loose lines, as the old town</title>
+<style>
+body{margin:0;background:#15130f;color:#ece6d6;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin-top:1.6em}
+.sub{color:#b3ab9c;margin:0 0 1em}
+canvas{display:block;width:100%;aspect-ratio:16/10;background:#eda;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 20px}
+button{background:#e8c37a;color:#111;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button.on{background:#7a5533;color:#fff}
+label{color:#b3ab9c;display:flex;gap:8px;align-items:center}
+input[type=range]{width:160px}
+ol{padding-left:1.2em}li{margin:0 0 14px}
+.node{display:inline-block;background:#2a251c;border:1px solid #5a5040;border-radius:6px;padding:1px 8px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-all;background:#0a0907;border:1px solid #333;border-radius:8px;padding:10px;font-size:13px;color:#ffe9b8}
+.why{background:#1f1b14;border-left:3px solid #e8c37a;padding:8px 12px;border-radius:4px}
+small{color:#8d887d}
+</style></head><body><main>
+<h1>The loose lines, as the old town</h1>
+<p class="sub">For Pino, from pinos.world. This afternoon he got stuck on a kiwi drawing: what were the loose lines underneath it meant to be? He answered himself out loud, &ldquo;It was a map of the old town.&rdquo;, and then tried twice to make something of it by tying things together, and neither came off. This is that answer drawn: the same loose lines, scribbled, slowly pulling tight into crooked streets running out of a square, with three town walls round them, then going loose again. The empty square in the middle is where the kiwi stands.</p>
+<canvas id="cv" width="800" height="500"></canvas>
+<div class="row"><button id="stop">freeze</button><button id="kiwi">put the kiwi on top</button>
+<label>loose <input id="tight" type="range" min="0" max="100" value="0" disabled> map</label></div>
+<p><small>Freeze it, then drag the slider to stop anywhere between scribble and map.</small></p>
+<h2>The recipe, in his workshop</h2>
+<ol>
+<li><span class="node">Start code</span> put <code>return{}</code>. It only has to hand something on.</li>
+<li><span class="node">Drawing code</span> wire Start code into it, and paste this in (it's the exact code running above, 275 characters):<pre id="code"></pre></li>
+<li><span class="node">Show on screen</span> wire the drawing into it. Heading: <i>the loose lines under the kiwi</i>.</li>
+</ol>
+<p class="why"><b>Why it works:</b> there are 13 lines of 16 points each. The first ten fan out from the square and bend a little as they go (<code>j/40</code>), so they read as old streets rather than spokes; the last three go all the way round, so they read as walls. <code>d/2.5</code> squashes the lot flat, as if it's lying on the ground. Every point gets its own fixed nudge, <code>r()</code>, and every nudge is multiplied by <code>k=cos(t/4)&sup2;</code>, which swings from 1 to 0 and back every 12.6 seconds. At 1 you get the loose lines, at 0 the nudges vanish and it's a map. Same lines both times: nothing is added, they just get pulled tight.</p>
+<h2>If he wants the kiwi in it too</h2>
+<p>The kiwi in the black bowler hat (his other open question today) is a second <span class="node">Drawing code</span>, laid over the first with <span class="node">Layer pictures</span>. Its code, which is what the &ldquo;put the kiwi on top&rdquo; button adds:</p>
+<pre id="kcode"></pre>
+<p><small>Checked: the recipe was run on his real workshop engine and the page was opened in a browser and looked at. Drawn for Pino, from pinos.world; nothing here is his file, it's new code in the workshop format he already uses.</small></p>
+</main>
+<script>
+var CODE="let c=ctx,s=H/12,M=Math,i=13,j,a,d,k=M.cos(t/4)**2,r=n=>M.sin(n)*1e4%1*k;c.fillStyle='#eda';c.fillRect(0,0,W,H);for(;i--;c.stroke())for(c.beginPath(),j=16;j--;)a=i>9?j*.42:i*.63+j/40,d=i>9?i*1.4-11:1+j/3,c.lineTo(W/2+(M.cos(a)*d+r(i*16+j))*s,H*.6+(M.sin(a)*d/2.5+r(i-j*7))*s)", KIWI="let c=ctx,s=H/12,e=(f,x,y,w,h=w)=>{c.fillStyle=f;c.beginPath();c.ellipse(W/2+x*s,H*.6-y*s,w*s,h*s,0,0,7);c.fill()};e('#753',0,.8,1.4,.9);e('#753',1.2,1.5,.5);e('#753',2,1.4,.9,.06);e('#000',1.2,2,.4,.35);e('#000',1.2,1.9,.7,.06)";
+document.getElementById('code').textContent=CODE;
+document.getElementById('kcode').textContent=KIWI;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,state={};
+function draw(ctx,W,H,t,state){let c=ctx,s=H/12,M=Math,i=13,j,a,d,k=M.cos(t/4)**2,r=n=>M.sin(n)*1e4%1*k;c.fillStyle='#eda';c.fillRect(0,0,W,H);for(;i--;c.stroke())for(c.beginPath(),j=16;j--;)a=i>9?j*.42:i*.63+j/40,d=i>9?i*1.4-11:1+j/3,c.lineTo(W/2+(M.cos(a)*d+r(i*16+j))*s,H*.6+(M.sin(a)*d/2.5+r(i-j*7))*s)
+}
+function drawK(ctx,W,H,t,state){let c=ctx,s=H/12,e=(f,x,y,w,h=w)=>{c.fillStyle=f;c.beginPath();c.ellipse(W/2+x*s,H*.6-y*s,w*s,h*s,0,0,7);c.fill()};e('#753',0,.8,1.4,.9);e('#753',1.2,1.5,.5);e('#753',2,1.4,.9,.06);e('#000',1.2,2,.4,.35);e('#000',1.2,1.9,.7,.06)
+}
+var t0=performance.now(),frozen=false,ft=0,withKiwi=false,sl=document.getElementById('tight');
+function paint(t){draw(ctx,W,H,t,state);if(withKiwi)drawK(ctx,W,H,t,state)}
+function loop(){if(!frozen)paint((performance.now()-t0)/1000);requestAnimationFrame(loop)}
+document.getElementById('stop').onclick=function(){frozen=!frozen;this.textContent=frozen?'play':'freeze';sl.disabled=!frozen;
+ if(frozen){ft=(performance.now()-t0)/1000;var k=Math.cos(ft/4)**2;sl.value=Math.round((1-k)*100)}else{t0=performance.now()-ft*1000}};
+sl.oninput=function(){var k=1-sl.value/100;ft=4*Math.acos(Math.sqrt(k));paint(ft)};
+document.getElementById('kiwi').onclick=function(){withKiwi=!withKiwi;this.classList.toggle('on',withKiwi);this.textContent=withKiwi?'take the kiwi off':'put the kiwi on top';if(frozen)paint(ft)};
+paint(0);loop();
+</script></body></html>
