@@ -1,0 +1,42 @@
+{
+ "nodes": [
+  {
+   "id": "n1",
+   "kind": "code_setup",
+   "x": 0,
+   "y": 0,
+   "set": {
+    "code": "return{}"
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "code_draw",
+   "x": 300,
+   "y": 0,
+   "set": {
+    "code": "let c=ctx,s=H/12,M=Math,i=13,j,a,d,k=M.cos(t/4)**2,r=n=>M.sin(n)*1e4%1*k;c.fillStyle='#eda';c.fillRect(0,0,W,H);for(;i--;c.stroke())for(c.beginPath(),j=16;j--;)a=i>9?j*.42:i*.63+j/40,d=i>9?i*1.4-11:1+j/3,c.lineTo(W/2+(M.cos(a)*d+r(i*16+j))*s,H*.6+(M.sin(a)*d/2.5+r(i-j*7))*s)"
+   }
+  },
+  {
+   "id": "n3",
+   "kind": "show",
+   "x": 600,
+   "y": 0,
+   "set": {
+    "heading": "the loose lines under the kiwi",
+    "as": "as it comes"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": "n1.state",
+   "to": "n2.state"
+  },
+  {
+   "from": "n2.picture",
+   "to": "n3.what"
+  }
+ ]
+}
