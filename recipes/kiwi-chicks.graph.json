@@ -1,0 +1,15 @@
+{
+ "nodes": [
+  {"id": "n1", "kind": "code_own", "x": 0, "y": 0, "set": {"code": "// 20 chicks with no stoat traps: 1 grows up (5%)\n// 20 chicks with traps: 12 grow up (60%)\n// grew up = 9, didn't = 1\nlet r = []\nfor (let i = 0; i < 40; i++) {\n  let traps = i >= 20, k = i % 20\n  let up = traps ? (k * 7) % 20 < 12 : k == 13\n  r.push({ label: (traps ? 'traps, chick ' : 'no traps, chick ') + (k + 1), value: up ? 9 : 1 })\n}\nreturn r"}},
+  {"id": "n2", "kind": "tune", "x": 280, "y": 0, "set": {"scale": "five notes", "voice": "bell", "speed": 150, "from": "number"}},
+  {"id": "n3", "kind": "show", "x": 560, "y": 0, "set": {"heading": "forty kiwi chicks, a note each", "as": "as it comes"}},
+  {"id": "n4", "kind": "chart", "x": 280, "y": 170, "set": {"as": "bars"}},
+  {"id": "n5", "kind": "show", "x": 560, "y": 170, "set": {"heading": "tall bar = grew up", "as": "as it comes"}}
+ ],
+ "wires": [
+  {"from": "n1.list", "to": "n2.list"},
+  {"from": "n2.sound", "to": "n3.what"},
+  {"from": "n1.list", "to": "n4.list"},
+  {"from": "n4.picture", "to": "n5.what"}
+ ]
+}
