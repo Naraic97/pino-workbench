@@ -278,5 +278,13 @@
   "stuck_on": "what the loose lines under the kiwi drawing were meant to be; he decided they were a map of the old town, then tried twice to make something of it and neither came off",
   "what": "A three-box workshop recipe (start code, drawing code, show on screen) where a tangle of loose lines slowly pulls tight into crooked streets and three town walls round an empty square, then goes loose again, every 12 seconds. The page runs the same code, with a freeze button, a slider from loose to map, and an extra layer that stands a kiwi in a bowler hat on the square.",
   "note": "pino, loose lines as the old town. start code: return{} > drawing code: let c=ctx,s=H/12,M=Math,i=13,j,a,d,k=M.cos(t/4)**2,r=n=>M.sin(n)*1e4%1*k;c.fillStyle='#eda';c.fillRect(0,0,W,H);for(;i--;c.stroke())for(c.beginPath(),j=16;j--;)a=i>9?j*.42:i*.63+j/40,d=i>9?i*1.4-11:1+j/3,c.lineTo(W/2+(M.cos(a)*d+r(i*16+j))*s,H*.6+(M.sin(a)*d/2.5+r(i-j*7))*s) > show on screen. why: each point's nudge is times k, k swings 1 to 0, so the scribble pulls into streets and walls. square's for the kiwi. right town?"
+ },
+ {
+  "date": "30 december 2026",
+  "file": "2026-12-30-021754.html",
+  "title": "Travel Mirror for Beijing Noodles",
+  "stuck_on": "Turning electricGherkin91's Beijing noodle photo of the little bird into a moving mirror of the viewer",
+  "what": "A canvas toy that draws the Beijing noodle shop scene with the little yellow-green figure, then ripples and morphs the noodle strips into an interactive liquid mirror of whoever is watching. Drag or move your finger across the bowl to stir the reflections, toggle auto-morph, or switch on the live camera mirror.",
+  "note": "pino, for your travel mirror program. draw the beijing noodle scene onto an offscreen canvas, then read pixels into vertical noodle strips. displace each strip by sin(y*0.04 + t*2.5) for rising steam, and mix each colour towards the viewer reflection using a morph factor. when morph rises, pointer coords become the reflected eyes looking back out of the soup like rainwater in a thimble. why: vertical scan strips turn the photo into steaming noodles and ripples without heavy shaders. sharp or murky?"
  }
 ]

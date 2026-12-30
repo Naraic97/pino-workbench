@@ -1,0 +1,499 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Travel Mirror: Dongcheng Noodles</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #110e14;
+    color: #ded6c9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+  .frame {
+    width: 100%;
+    max-width: 480px;
+    background: #1a1620;
+    border: 1px solid #322b3d;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid #2a2233;
+    padding-bottom: 6px;
+  }
+  h1 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #f7a048;
+    text-transform: uppercase;
+  }
+  .tag {
+    font-size: 11px;
+    color: #8c8299;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    background: #08060a;
+    border-radius: 8px;
+    border: 1px solid #2a2433;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .slider-row {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #b7acc7;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: #f7a048;
+  }
+  button {
+    background: #262030;
+    border: 1px solid #433854;
+    color: #e2d9ee;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:active, button.active {
+    background: #f7a048;
+    border-color: #f7a048;
+    color: #110e14;
+    font-weight: 600;
+  }
+  footer {
+    font-size: 11px;
+    color: #796e87;
+    line-height: 1.4;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <header>
+    <h1>Travel Mirror &bull; Beijing</h1>
+    <span class="tag">dongcheng dist</span>
+  </header>
+
+  <canvas id="cv" width="400" height="300"></canvas>
+
+  <div class="slider-row">
+    <span>Photo</span>
+    <input type="range" id="morph" min="0" max="1" step="0.01" value="0.15">
+    <span>Mirror</span>
+  </div>
+
+  <div class="controls">
+    <button id="btnAuto" class="active">Auto Pulse: ON</button>
+    <button id="btnRipple">Drop Water</button>
+    <button id="btnCam" style="grid-column: span 2;">Use Webcam as Mirror (optional)</button>
+  </div>
+
+  <footer>Tap or drag the bowl to stir steam & ripples. Move around to see the mirror look back.</footer>
+</div>
+
+<video id="vid" autoplay playsinline muted style="display:none;"></video>
+
+<script>
+(function(){
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const slider = document.getElementById('morph');
+  const btnAuto = document.getElementById('btnAuto');
+  const btnRipple = document.getElementById('btnRipple');
+  const btnCam = document.getElementById('btnCam');
+  const vid = document.getElementById('vid');
+
+  const W = cv.width;
+  const H = cv.height;
+
+  // Offscreen canvas for the Beijing noodle & little bird photograph
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const octx = off.getContext('2d');
+
+  // Render Beijing noodle shop photo onto offscreen buffer
+  function paintScene() {
+    // Back alley restaurant interior
+    const g = octx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#1c0f16');
+    g.addColorStop(0.6, '#381c1c');
+    g.addColorStop(1, '#1b1414');
+    octx.fillStyle = g;
+    octx.fillRect(0, 0, W, H);
+
+    // Warm lantern glow
+    const rad = octx.createRadialGradient(W*0.82, H*0.2, 10, W*0.82, H*0.2, 120);
+    rad.addColorStop(0, 'rgba(255, 90, 40, 0.9)');
+    rad.addColorStop(0.4, 'rgba(230, 40, 20, 0.4)');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    octx.fillStyle = rad;
+    octx.fillRect(0, 0, W, H);
+
+    // Red lantern shape
+    octx.fillStyle = '#b31b1b';
+    octx.beginPath();
+    octx.ellipse(W*0.82, H*0.2, 22, 28, 0, 0, Math.PI*2);
+    octx.fill();
+    octx.strokeStyle = '#f3bf47';
+    octx.lineWidth = 1.5;
+    octx.stroke();
+
+    // Shop counter
+    octx.fillStyle = '#2b1d15';
+    octx.fillRect(0, H*0.56, W, H*0.44);
+    octx.fillStyle = '#422c20';
+    octx.fillRect(0, H*0.56, W, 8);
+
+    // Big Michelin noodle bowl
+    const bx = W*0.42, by = H*0.72;
+    octx.fillStyle = '#0f1013';
+    octx.beginPath();
+    octx.ellipse(bx, by+6, 102, 54, 0, 0, Math.PI*2);
+    octx.fill();
+
+    // Ceramic rim
+    octx.fillStyle = '#e8dec8';
+    octx.beginPath();
+    octx.ellipse(bx, by, 98, 48, 0, 0, Math.PI*2);
+    octx.fill();
+    octx.strokeStyle = '#2b4d82';
+    octx.lineWidth = 4;
+    octx.stroke();
+
+    // Broth
+    octx.fillStyle = '#8f4314';
+    octx.beginPath();
+    octx.ellipse(bx, by, 88, 40, 0, 0, Math.PI*2);
+    octx.fill();
+
+    // Noodles tangled in broth
+    octx.strokeStyle = '#f6d58e';
+    octx.lineWidth = 2.5;
+    for(let i=0; i<16; i++){
+      octx.beginPath();
+      let nx = bx - 60 + (i*8);
+      let ny = by - 16 + Math.sin(i*1.8)*18;
+      octx.moveTo(nx - 14, ny);
+      octx.quadraticCurveTo(nx, ny + 16, nx + 22, ny - 6);
+      octx.stroke();
+    }
+
+    // Chopsticks resting
+    octx.strokeStyle = '#d64527';
+    octx.lineWidth = 3;
+    octx.beginPath();
+    octx.moveTo(bx-50, by-28); octx.lineTo(bx+95, by-4);
+    octx.moveTo(bx-48, by-22); octx.lineTo(bx+98, by);
+    octx.stroke();
+
+    // Little knitted yellow-green Pino figure perched on counter
+    const px = W*0.8, py = H*0.62;
+    // Burlap pouch
+    octx.fillStyle = '#9e7b4e';
+    octx.beginPath();
+    octx.ellipse(px+4, py+24, 22, 14, 0, 0, Math.PI*2);
+    octx.fill();
+
+    // Knitted bird body (chartreuse/yellow-green)
+    octx.fillStyle = '#a6b82a';
+    octx.beginPath();
+    octx.ellipse(px, py, 18, 22, -0.1, 0, Math.PI*2);
+    octx.fill();
+
+    // Wing
+    octx.fillStyle = '#82911b';
+    octx.beginPath();
+    octx.ellipse(px-6, py+2, 9, 14, 0.4, 0, Math.PI*2);
+    octx.fill();
+
+    // Head/beak
+    octx.fillStyle = '#e8a323';
+    octx.beginPath();
+    octx.moveTo(px-14, py-6);
+    octx.lineTo(px-24, py-3);
+    octx.lineTo(px-14, py);
+    octx.closePath();
+    octx.fill();
+
+    // Little eye
+    octx.fillStyle = '#111';
+    octx.beginPath();
+    octx.arc(px-8, py-7, 3, 0, Math.PI*2);
+    octx.fill();
+    octx.fillStyle = '#fff';
+    octx.beginPath();
+    octx.arc(px-9, py-8, 1, 0, Math.PI*2);
+    octx.fill();
+
+    // Michelin sign label tag
+    octx.fillStyle = '#b81414';
+    octx.fillRect(W*0.06, H*0.14, 76, 28);
+    octx.fillStyle = '#fff';
+    octx.font = 'bold 9px monospace';
+    octx.fillText('MICHELIN', W*0.08, H*0.23);
+    octx.fillText('GUIDE 2026', W*0.08, H*0.31);
+  }
+  paintScene();
+
+  // State
+  let autoPulse = true;
+  let morphVal = parseFloat(slider.value);
+  let pointer = { x: W * 0.42, y: H * 0.72, down: false, active: false };
+  let ripples = [];
+  let camActive = false;
+
+  // Add a water ripple
+  function addRipple(x, y, strength=1.0) {
+    ripples.push({ x, y, r: 2, maxR: 70 + strength * 40, strength, age: 0 });
+    if (ripples.length > 8) ripples.shift();
+  }
+
+  // Track pointer
+  function setPointerPos(e) {
+    const r = cv.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    pointer.x = ((clientX - r.left) / r.width) * W;
+    pointer.y = ((clientY - r.top) / r.height) * H;
+    pointer.active = true;
+  }
+
+  cv.addEventListener('pointerdown', (e) => {
+    pointer.down = true;
+    setPointerPos(e);
+    addRipple(pointer.x, pointer.y, 1.4);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (pointer.active || pointer.down) setPointerPos(e);
+  });
+  window.addEventListener('pointerup', () => { pointer.down = false; });
+
+  slider.addEventListener('input', () => {
+    morphVal = parseFloat(slider.value);
+    autoPulse = false;
+    btnAuto.classList.remove('active');
+    btnAuto.textContent = 'Auto Pulse: OFF';
+  });
+
+  btnAuto.addEventListener('click', () => {
+    autoPulse = !autoPulse;
+    btnAuto.classList.toggle('active', autoPulse);
+    btnAuto.textContent = autoPulse ? 'Auto Pulse: ON' : 'Auto Pulse: OFF';
+  });
+
+  btnRipple.addEventListener('click', () => {
+    addRipple(W*0.42 + (Math.random()-0.5)*80, H*0.72 + (Math.random()-0.5)*30, 1.6);
+  });
+
+  // Webcam hookup
+  btnCam.addEventListener('click', async () => {
+    if (camActive) {
+      if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop());
+      camActive = false;
+      btnCam.textContent = 'Use Webcam as Mirror (optional)';
+      btnCam.classList.remove('active');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 160, height: 120 } });
+      vid.srcObject = stream;
+      await vid.play();
+      camActive = true;
+      btnCam.textContent = 'Webcam Mirror: ACTIVE (Tap to stop)';
+      btnCam.classList.add('active');
+    } catch(err) {
+      btnCam.textContent = 'Camera blocked (using procedural reflection)';
+      setTimeout(() => { btnCam.textContent = 'Use Webcam as Mirror (optional)'; }, 2500);
+    }
+  });
+
+  // Render loop
+  let t = 0;
+  const STRIPS = 70; // noodle strips
+  const stripW = W / STRIPS;
+
+  function draw() {
+    t += 0.035;
+
+    if (autoPulse) {
+      morphVal = 0.5 + 0.45 * Math.sin(t * 0.8);
+      slider.value = morphVal.toFixed(2);
+    }
+
+    // Advance ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 2.2;
+      rp.age += 0.02;
+      if (rp.r > rp.maxR || rp.age > 1) ripples.splice(i, 1);
+    }
+
+    // Clear main canvas
+    ctx.fillStyle = '#08060a';
+    ctx.fillRect(0, 0, W, H);
+
+    // If camera active, sample into offscreen or mirror reflection
+    let camCanvas = null;
+    if (camActive && vid.readyState >= 2) {
+      camCanvas = document.createElement('canvas');
+      camCanvas.width = 80; camCanvas.height = 60;
+      const cctx = camCanvas.getContext('2d');
+      cctx.translate(80, 0); cctx.scale(-1, 1); // mirror flip
+      cctx.drawImage(vid, 0, 0, 80, 60);
+    }
+
+    // Slice scene into vertical noodle ribbons
+    for (let s = 0; s < STRIPS; s++) {
+      const sx = s * stripW;
+      
+      // Steam displacement (noodle wiggle)
+      const steam = Math.sin(t * 3.0 + s * 0.35) * (6 * (1 - morphVal * 0.5));
+      
+      // Ripple wave displacement
+      let ripDy = 0;
+      for (const rp of ripples) {
+        const dx = sx - rp.x;
+        const d = Math.abs(dx);
+        if (d < rp.r + 14 && d > rp.r - 14) {
+          ripDy += Math.sin((d - rp.r) * 0.4) * (8 * rp.strength * (1 - rp.age));
+        }
+      }
+
+      const dy = steam + ripDy;
+
+      // 1. Draw source strip from Beijing noodle photo
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sx, 0, stripW + 0.5, H);
+      ctx.clip();
+
+      // Draw photo offset by wiggle
+      ctx.globalAlpha = 1.0 - morphVal * 0.85;
+      ctx.drawImage(off, 0, dy, W, H);
+
+      // 2. Liquid Mirror Layer
+      if (morphVal > 0.05) {
+        ctx.globalAlpha = morphVal;
+
+        // Dark reflective puddle / liquid silver soup gradient
+        const poolGrad = ctx.createLinearGradient(0, 0, 0, H);
+        poolGrad.addColorStop(0, '#0c141d');
+        poolGrad.addColorStop(0.5, '#1e2d3b');
+        poolGrad.addColorStop(1, '#0b1016');
+        ctx.fillStyle = poolGrad;
+        ctx.fillRect(sx, 0, stripW + 0.5, H);
+
+        // If camera mirror active, paint pixelated mirrored video
+        if (camCanvas) {
+          ctx.drawImage(camCanvas, sx, 0, stripW + 0.5, H);
+        } else {
+          // Procedural viewer silhouette + little Pino reflection looking back
+          const headX = pointer.active ? pointer.x : W * 0.5 + Math.sin(t * 1.2) * 45;
+          const headY = pointer.active ? pointer.y : H * 0.45 + Math.cos(t * 0.9) * 20;
+
+          // Distance from this strip to viewer head
+          const distHead = Math.abs(sx - headX);
+          if (distHead < 65) {
+            const factor = 1 - (distHead / 65);
+            
+            // Reflective silhouette body
+            ctx.fillStyle = `rgba(180, 215, 235, ${factor * 0.45})`;
+            ctx.beginPath();
+            ctx.ellipse(headX, headY, 52, 68, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mirrored little yellow-green bird perched on your shoulder
+            const bx = headX + 38, by = headY - 10 + Math.sin(t * 3 + s) * 3;
+            ctx.fillStyle = `rgba(180, 210, 60, ${factor * 0.75})`;
+            ctx.beginPath();
+            ctx.arc(bx, by, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Glowing eye reflecting the light from the counter
+            const eyeL = headX - 16, eyeR = headX + 16, eyeY = headY - 8;
+            if (Math.abs(sx - eyeL) < 6 || Math.abs(sx - eyeR) < 6) {
+              ctx.fillStyle = 'rgba(255, 230, 160, 0.85)';
+              ctx.beginPath();
+              ctx.arc(sx, eyeY, 4, 0, Math.PI*2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Metallic noodle highlights across the reflection
+        ctx.strokeStyle = `rgba(255, 220, 150, ${0.15 + 0.2 * Math.sin(s * 0.6 + t * 2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, H);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // Bowl rim overlay vignette to hold the mirror inside the dish
+    ctx.save();
+    ctx.strokeStyle = 'rgba(235, 215, 185, 0.65)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.ellipse(W * 0.42, H * 0.72, 98, 48, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rainwater thimble reflection badge at corner
+    ctx.fillStyle = 'rgba(20, 16, 24, 0.8)';
+    ctx.strokeStyle = '#5a4f6e';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(10, H - 36, 160, 26, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#bfa8d8';
+    ctx.font = '10px monospace';
+    const label = morphVal < 0.3 ? 'PHOTO: DONGCHENG' : morphVal > 0.7 ? 'MIRROR: VIEWER' : 'MORPHING STEAM...';
+    ctx.fillText(label, 18, H - 20);
+    ctx.restore();
+
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
