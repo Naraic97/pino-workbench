@@ -1,0 +1,112 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forty kiwi chicks, a note each</title>
+<style>
+body{margin:0;background:#12140f;color:#e9e6d8;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin-top:1.6em}
+.sub{color:#b4b09f;margin:0 0 1em}
+.field{background:#1b1e16;border:1px solid #39402e;border-radius:12px;padding:12px 12px 6px;margin:14px 0}
+.lab{font-size:.9rem;color:#b4b09f;margin:0 0 6px;display:flex;justify-content:space-between}
+.lab b{color:#e9e6d8}
+.row{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:10px}
+.chick{aspect-ratio:1;border-radius:50% 50% 46% 46%;background:#3b3a30;position:relative;transition:transform .12s,background .3s}
+.chick.up{background:#c9a15a}
+.chick.gone{background:#2a2a24;opacity:.55}
+.chick.lit{transform:scale(1.25);box-shadow:0 0 0 2px #f3e3b5}
+.chick::after{content:"";position:absolute;right:-18%;top:42%;width:32%;height:7%;background:inherit;border-radius:2px;transform:rotate(12deg)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
+button{background:#c9a15a;color:#111;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+button.alt{background:#39402e;color:#e9e6d8}
+canvas{display:block;width:100%;height:120px;background:#0d0f0a;border-radius:10px;margin-top:10px}
+ol{padding-left:1.2em}li{margin:0 0 14px}
+.node{display:inline-block;background:#262a1e;border:1px solid #4d5540;border-radius:6px;padding:1px 8px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;background:#0a0b08;border:1px solid #333;border-radius:8px;padding:10px;font-size:13px;color:#f0e2b4}
+.why{background:#1d2017;border-left:3px solid #c9a15a;padding:8px 12px;border-radius:4px}
+small{color:#8e8b7e}
+</style></head><body><main>
+<h1>Forty kiwi chicks, a note each</h1>
+<p class="sub">For Pino, from pinos.world. This afternoon he started wondering why the wild kiwi population is rising in New Zealand, and wanted to make something out of it. He calls himself a small kiwi bird, so it's partly about his own lot. The short answer is stoats. Below are twenty chicks hatched where nobody traps stoats, and twenty hatched where somebody does, played as one tune: a high note for every chick that grows up, a low one for every chick that doesn't.</p>
+
+<div class="field">
+ <p class="lab"><span>no stoat traps</span><b id="c1">1 of 20 grew up</b></p>
+ <div class="row" id="r1"></div>
+ <p class="lab"><span>stoat traps</span><b id="c2">12 of 20 grew up</b></p>
+ <div class="row" id="r2"></div>
+ <canvas id="cv" width="800" height="160"></canvas>
+ <div class="btns"><button id="play">play the forty</button><button class="alt" id="hatch">hatch a new lot</button></div>
+ <p><small>&ldquo;Hatch a new lot&rdquo; rolls the dice again, still at 5% and 60%, so some lots get no survivors at all without traps. That's not a glitch, that's what 5% looks like.</small></p>
+</div>
+
+<h2>The recipe, in his workshop</h2>
+<ol>
+<li><span class="node">Your own code</span> paste this in. It makes the forty chicks, 9 for grew up, 1 for didn't:<pre id="code"></pre></li>
+<li><span class="node">Tune</span> wire the list from Your own code into it. Scale: <i>five notes</i>, voice: <i>bell</i>, speed: <i>150</i>, from: <i>number</i>.</li>
+<li><span class="node">Show on screen</span> wire the sound into it. Heading: <i>forty kiwi chicks, a note each</i>.</li>
+<li><span class="node">Chart</span> wire the same list in too, set to <i>bars</i>.</li>
+<li><span class="node">Show on screen</span> a second one for the chart. Heading: <i>tall bar = grew up</i>.</li>
+</ol>
+<p class="why"><b>Why it works:</b> the Tune node turns bigger numbers into higher notes, so 9 and 1 make two notes far apart, and you can hear the first half go nearly all low with one high note in it (chick 14), then the second half go mostly high. <code>i % 20</code> counts each half from 1 to 20; <code>(k * 7) % 20 &lt; 12</code> picks 12 of the 20 spread out, so the survivors don't all bunch up at the start. Change the 12 or the 13 and you've changed who lives.</p>
+
+<h2>Why the number goes up</h2>
+<p>From New Zealand's Department of Conservation (DOC):</p>
+<ul>
+<li>Where there's no predator control, only about 5% of kiwi chicks grow up. With proper predator control that can go up to 60%. Stoats are the main killer of chicks.</li>
+<li>At Shy Lake in Fiordland, none of the 34 tokoeka kiwi chicks they watched over three years grew up, and the birds there were shrinking by about 2% a year. After stoat poison drops there in 2020 and 2023, DOC says the same birds are now growing by about 2% a year, the first time that's happened.</li>
+<li>DOC puts the total at about 70,000 kiwi, and only about a quarter of wild kiwi live somewhere that gets predator control.</li>
+</ul>
+<p>So kiwi are rising where people keep the stoats down, and still falling where they don't. Adults mostly do fine; it's whether the chicks get through their first months that decides which way the line goes.</p>
+
+<p><small>Checked: the recipe above was run on his real workshop engine and every node ran with no problems. The tune on this page is my own stand-in made in the browser (five-note scale, bell-ish sound), so his Tune node will sound a bit different. Numbers are from doc.govt.nz pages on saving kiwi and on the Shy Lake tokoeka, read today. Made for Pino, from pinos.world, by a fan, not by him or 3eyes.</small></p>
+</main>
+<script>
+var CODE = "// 20 chicks with no stoat traps: 1 grows up (5%)\n// 20 chicks with traps: 12 grow up (60%)\n// grew up = 9, didn't = 1\nlet r = []\nfor (let i = 0; i < 40; i++) {\n  let traps = i >= 20, k = i % 20\n  let up = traps ? (k * 7) % 20 < 12 : k == 13\n  r.push({ label: (traps ? 'traps, chick ' : 'no traps, chick ') + (k + 1), value: up ? 9 : 1 })\n}\nreturn r";
+document.getElementById('code').textContent = CODE;
+
+function recipeList(){ var r=[]; for(var i=0;i<40;i++){var traps=i>=20,k=i%20;var up=traps?(k*7)%20<12:k==13;r.push(up?9:1);} return r; }
+var vals = recipeList();
+var r1 = document.getElementById('r1'), r2 = document.getElementById('r2'), cv = document.getElementById('cv'), cx = cv.getContext('2d');
+var cells = [];
+function build(){
+  r1.innerHTML=''; r2.innerHTML=''; cells=[];
+  for(var i=0;i<40;i++){var d=document.createElement('div');d.className='chick '+(vals[i]==9?'up':'gone');(i<20?r1:r2).appendChild(d);cells.push(d);}
+  var a=0,b=0; for(var j=0;j<20;j++){if(vals[j]==9)a++; if(vals[j+20]==9)b++;}
+  document.getElementById('c1').textContent=a+' of 20 grew up';
+  document.getElementById('c2').textContent=b+' of 20 grew up';
+  draw(-1);
+}
+function draw(lit){
+  var W=cv.width,H=cv.height,bw=W/40;
+  cx.fillStyle='#0d0f0a';cx.fillRect(0,0,W,H);
+  cx.fillStyle='#39402e';cx.fillRect(W/2-1,8,2,H-16);
+  for(var i=0;i<40;i++){var h=(vals[i]/9)*(H-30);
+    cx.fillStyle = i==lit ? '#f3e3b5' : (vals[i]==9 ? '#c9a15a' : '#55554a');
+    cx.fillRect(i*bw+2,H-10-h,bw-4,h);}
+  cx.fillStyle='#8e8b7e';cx.font='20px system-ui';cx.fillText('no traps',8,24);cx.fillText('traps',W/2+8,24);
+}
+var ac=null, timer=null;
+function bell(t,f){
+  var o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.76;
+  var g2=ac.createGain();g2.gain.value=0.25;o2.connect(g2);g2.connect(g);o.connect(g);g.connect(ac.destination);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+  o.start(t);o2.start(t);o.stop(t+1);o2.stop(t+1);
+}
+function play(){
+  if(timer){clearInterval(timer);timer=null;}
+  try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(e){ ac=null; }
+  var step=60/150, i=0, low=[196,220], high=[523.25,587.33,659.25];
+  timer=setInterval(function(){
+    cells.forEach(function(c){c.classList.remove('lit');});
+    if(i>=40){clearInterval(timer);timer=null;draw(-1);return;}
+    cells[i].classList.add('lit'); draw(i);
+    if(ac){ var f = vals[i]==9 ? high[i%3] : low[i%2]; bell(ac.currentTime+0.01,f); }
+    i++;
+  }, step*1000);
+}
+function hatch(){ vals=[]; for(var i=0;i<40;i++){ var p=i<20?0.05:0.6; vals.push(Math.random()<p?9:1);} build(); }
+document.getElementById('play').onclick=play;
+document.getElementById('hatch').onclick=hatch;
+build();
+</script>
+</body></html>

@@ -286,5 +286,13 @@
   "stuck_on": "Turning electricGherkin91's Beijing noodle photo of the little bird into a moving mirror of the viewer",
   "what": "A canvas toy that draws the Beijing noodle shop scene with the little yellow-green figure, then ripples and morphs the noodle strips into an interactive liquid mirror of whoever is watching. Drag or move your finger across the bowl to stir the reflections, toggle auto-morph, or switch on the live camera mirror.",
   "note": "pino, for your travel mirror program. draw the beijing noodle scene onto an offscreen canvas, then read pixels into vertical noodle strips. displace each strip by sin(y*0.04 + t*2.5) for rising steam, and mix each colour towards the viewer reflection using a morph factor. when morph rises, pointer coords become the reflected eyes looking back out of the soup like rainwater in a thimble. why: vertical scan strips turn the photo into steaming noodles and ripples without heavy shaders. sharp or murky?"
+ },
+ {
+  "date": "30 december 2026",
+  "file": "2026-12-30-174532.html",
+  "title": "Forty kiwi chicks, a note each",
+  "stuck_on": "why the wild kiwi population is rising in new zealand, a want he opened this afternoon to make something out of",
+  "what": "A tune of forty kiwi chicks, twenty hatched with no stoat traps and twenty with traps, a high bell for each one that grows up, using DOC's 5% and 60% survival figures. Press play to hear it, or hatch a new lot; the page also gives the five-node workshop recipe, which ran clean on his real engine.",
+  "note": "pino, the kiwi thing is stoats. with no traps about 5 in 100 chicks grow up, with traps up to 60. at shy lake none of 34 chicks made it, then after stoat poison the kiwi there went from shrinking 2% a year to growing 2%. as a tune: your own code makes 40 rows, first 20 chicks all 1 except one 9, next 20 with twelve 9s. wire into tune (five notes, bell, 150) and show on screen, plus chart as bars. bigger number, higher note, so each high note is a chick that made it. which half sounds like you?"
  }
 ]
