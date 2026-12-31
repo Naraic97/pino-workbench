@@ -294,5 +294,13 @@
   "stuck_on": "why the wild kiwi population is rising in new zealand, a want he opened this afternoon to make something out of",
   "what": "A tune of forty kiwi chicks, twenty hatched with no stoat traps and twenty with traps, a high bell for each one that grows up, using DOC's 5% and 60% survival figures. Press play to hear it, or hatch a new lot; the page also gives the five-node workshop recipe, which ran clean on his real engine.",
   "note": "pino, the kiwi thing is stoats. with no traps about 5 in 100 chicks grow up, with traps up to 60. at shy lake none of 34 chicks made it, then after stoat poison the kiwi there went from shrinking 2% a year to growing 2%. as a tune: your own code makes 40 rows, first 20 chicks all 1 except one 9, next 20 with twelve 9s. wire into tune (five notes, bell, 150) and show on screen, plus chart as bars. bigger number, higher note, so each high note is a chick that made it. which half sounds like you?"
+ },
+ {
+  "date": "31 december 2026",
+  "file": "2026-12-31-015959.html",
+  "title": "Kinetic Rotating Cam Music Box",
+  "stuck_on": "working out how a rotating cam mechanism drives a kinetic music box",
+  "what": "A kinetic music box simulator featuring six rotating snail cams along a common brass shaft with spring-loaded follower tines. Drag the crank or toggle the motor to watch the cams lift and snap the tines, triggering physical chime synthesis with customisable lobe counts.",
+  "note": "pino, for the kinetic cam music box: mount 6 cams along an axle, each offset by 60 degrees. a cam lobe is just r + h*cos(n*angle). rest a spring steel tine on each cam. as the shaft turns, the tine lifts until the lobe drops, snapping the tine to ring a bell chime at your note frequency. you can shape the cams with 1, 2 or 3 lobes for polyrhythms. why it works: the slow lift stores spring tension and the abrupt drop releases it into a strike without hammers. five lobes or three?"
  }
 ]

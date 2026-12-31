@@ -1,0 +1,471 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Rotating Cam Music Box</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: #141311;
+    color: #ded8cb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1d1b17;
+    border-bottom: 1px solid #2f2b23;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  header h1 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e5b964;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  button {
+    background: #2a2620;
+    border: 1px solid #4a4233;
+    color: #e2dcce;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #383228; border-color: #c99a42; }
+  button.active { background: #5a431c; border-color: #f1b343; color: #fff; }
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    touch-action: none;
+  }
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  footer {
+    padding: 8px 16px;
+    background: #181613;
+    border-top: 1px solid #28241c;
+    font-size: 11px;
+    color: #8c8373;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hint { color: #bba882; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rotating Cam Mechanism</h1>
+  <div class="controls">
+    <button id="btnMotor" class="active">Motor: ON</button>
+    <button id="btnRandom">Randomise Cams</button>
+  </div>
+</header>
+<div class="canvas-wrap" id="wrap">
+  <canvas id="canvas"></canvas>
+</div>
+<footer>
+  <span>6 cams • pentatonic steel tines • click a cam to cycle lobes (1, 2, 3 drops)</span>
+  <span class="hint">drag crank handle on right or click anywhere to spin</span>
+</footer>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const wrap = document.getElementById('wrap');
+const btnMotor = document.getElementById('btnMotor');
+const btnRandom = document.getElementById('btnRandom');
+
+let width = 0, height = 0;
+function resize() {
+  width = canvas.width = wrap.clientWidth;
+  height = canvas.height = wrap.clientHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Audio engine for tine pluck
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+// Pentatonic scale (C4, D4, E4, G4, A4, C5)
+const NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+
+function playChime(freq, intensity = 1.0) {
+  if (!audioCtx) return;
+  try {
+    const now = audioCtx.currentTime;
+    // Primary steel reed tone
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    // Overharmonic bell ping
+    const ping = audioCtx.createOscillator();
+    const pingGain = audioCtx.createGain();
+    ping.type = 'sine';
+    ping.frequency.setValueAtTime(freq * 2.76, now); // Metallic bar non-harmonic ratio
+
+    // Tine pluck mechanical click
+    const click = audioCtx.createOscillator();
+    const clickGain = audioCtx.createGain();
+    click.type = 'triangle';
+    click.frequency.setValueAtTime(freq * 0.7, now);
+    click.frequency.exponentialRampToValueAtTime(60, now + 0.02);
+
+    gain.gain.setValueAtTime(0.35 * intensity, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+
+    pingGain.gain.setValueAtTime(0.18 * intensity, now);
+    pingGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+
+    clickGain.gain.setValueAtTime(0.25 * intensity, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+
+    osc.connect(gain);
+    ping.connect(pingGain);
+    click.connect(clickGain);
+
+    gain.connect(audioCtx.destination);
+    pingGain.connect(audioCtx.destination);
+    clickGain.connect(audioCtx.destination);
+
+    osc.start(now);
+    ping.start(now);
+    click.start(now);
+
+    osc.stop(now + 1.7);
+    ping.stop(now + 0.5);
+    click.stop(now + 0.03);
+  } catch (e) {}
+}
+
+// 6 Cam units
+const NUM_CAMS = 6;
+const cams = [];
+for (let i = 0; i < NUM_CAMS; i++) {
+  cams.push({
+    lobes: (i % 3) + 1, // 1 = snail drop, 2 = 2-point cam, 3 = 3-point
+    phaseOffset: (i * (Math.PI * 2 / 6)) % (Math.PI * 2),
+    tineVibe: 0,
+    lastLift: 0,
+    freq: NOTES[i],
+    flash: 0
+  });
+}
+
+let shaftAngle = 0;
+let motorRunning = true;
+let motorSpeed = 0.015; // rad per frame (~0.14 rev/sec)
+let isDraggingCrank = false;
+let lastPointerAngle = 0;
+
+// Evaluates radial lift of a cam given its angle
+function getCamRadius(cam, angle, baseR, maxLift) {
+  const theta = (angle + cam.phaseOffset) % (Math.PI * 2);
+  const normTheta = (theta + Math.PI * 2) % (Math.PI * 2);
+  const lobeAngle = (Math.PI * 2) / cam.lobes;
+  const sub = normTheta % lobeAngle;
+  const fraction = sub / lobeAngle; // 0 to 1 progressive lift
+  // Snail curve: rises linearly from baseR to baseR + maxLift, then vertical drop
+  return baseR + fraction * maxLift;
+}
+
+function toggleMotor() {
+  motorRunning = !motorRunning;
+  btnMotor.textContent = `Motor: ${motorRunning ? 'ON' : 'OFF'}`;
+  btnMotor.classList.toggle('active', motorRunning);
+}
+btnMotor.addEventListener('click', () => { initAudio(); toggleMotor(); });
+
+btnRandom.addEventListener('click', () => {
+  initAudio();
+  cams.forEach((c, idx) => {
+    c.lobes = Math.floor(Math.random() * 3) + 1;
+    c.phaseOffset = Math.random() * Math.PI * 2;
+  });
+});
+
+// Pointer interaction: crank drag & cam click
+let crankCenterX = 0, crankCenterY = 0, crankRadius = 45;
+
+function getPointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+wrap.addEventListener('pointerdown', (e) => {
+  initAudio();
+  const pos = getPointerPos(e);
+  const dx = pos.x - crankCenterX;
+  const dy = pos.y - crankCenterY;
+  if (Math.hypot(dx, dy) < crankRadius + 30) {
+    isDraggingCrank = true;
+    lastPointerAngle = Math.atan2(dy, dx);
+    return;
+  }
+
+  // Check if clicked a cam to cycle lobes
+  const usableWidth = width - 120;
+  const camSpacing = usableWidth / NUM_CAMS;
+  for (let i = 0; i < NUM_CAMS; i++) {
+    const cx = 50 + camSpacing * (i + 0.5);
+    const cy = height * 0.55;
+    if (Math.hypot(pos.x - cx, pos.y - cy) < 45) {
+      cams[i].lobes = (cams[i].lobes % 3) + 1;
+      playChime(cams[i].freq, 0.5);
+      return;
+    }
+  }
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!isDraggingCrank) return;
+  const pos = getPointerPos(e);
+  const angle = Math.atan2(pos.y - crankCenterY, pos.x - crankCenterX);
+  let diff = angle - lastPointerAngle;
+  if (diff > Math.PI) diff -= Math.PI * 2;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  shaftAngle += diff;
+  lastPointerAngle = angle;
+});
+
+window.addEventListener('pointerup', () => { isDraggingCrank = false; });
+window.addEventListener('pointercancel', () => { isDraggingCrank = false; });
+
+function updateAndRender() {
+  ctx.clearRect(0, 0, width, height);
+
+  if (motorRunning && !isDraggingCrank) {
+    shaftAngle += motorSpeed;
+  }
+
+  const usableWidth = Math.max(width - 130, 260);
+  const camSpacing = usableWidth / NUM_CAMS;
+  const shaftY = height * 0.55;
+  const baseRadius = Math.min(camSpacing * 0.28, height * 0.12, 38);
+  const maxLift = baseRadius * 0.75;
+  const tinePivotY = shaftY - baseRadius * 2.3;
+
+  // Crank coordinates on the far right
+  crankCenterX = width - 65;
+  crankCenterY = shaftY;
+  crankRadius = Math.min(height * 0.16, 42);
+
+  // 1. Draw back frame & bearing blocks
+  ctx.fillStyle = '#181612';
+  ctx.fillRect(20, shaftY - baseRadius * 2.8, width - 40, baseRadius * 3.8);
+  ctx.strokeStyle = '#2d271d';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, shaftY - baseRadius * 2.8, width - 40, baseRadius * 3.8);
+
+  // Sounding block (top comb mount)
+  ctx.fillStyle = '#221e17';
+  ctx.fillRect(30, tinePivotY - 14, usableWidth + 30, 18);
+  ctx.fillStyle = '#b38234';
+  ctx.fillRect(30, tinePivotY + 4, usableWidth + 30, 2); // brass contact strip
+
+  // 2. Draw central main shaft
+  ctx.fillStyle = '#554a37';
+  ctx.fillRect(25, shaftY - 5, crankCenterX - 25, 10);
+  ctx.fillStyle = '#8f7e5f';
+  ctx.fillRect(25, shaftY - 2, crankCenterX - 25, 3);
+
+  // 3. Render each Cam & Follower Tine
+  for (let i = 0; i < NUM_CAMS; i++) {
+    const cam = cams[i];
+    const cx = 45 + camSpacing * (i + 0.5);
+
+    // Top contact point on the cam (straight up: -PI/2)
+    // The cam rotates, so contact theta relative to cam is (-PI/2 - shaftAngle)
+    const contactAngle = -Math.PI / 2 - shaftAngle;
+    const currentR = getCamRadius(cam, contactAngle, baseRadius, maxLift);
+
+    // Check for drop / pluck step
+    const liftDelta = currentR - cam.lastLift;
+    // Abrupt negative drop indicates the tine fell off the step cliff
+    if (liftDelta < -maxLift * 0.45) {
+      playChime(cam.freq, 0.9);
+      cam.tineVibe = 18;
+      cam.flash = 1.0;
+    }
+    cam.lastLift = currentR;
+
+    // Decay vibrations
+    cam.tineVibe *= 0.88;
+    cam.flash = Math.max(0, cam.flash - 0.04);
+
+    // Draw Cam Body
+    ctx.save();
+    ctx.translate(cx, shaftY);
+    ctx.rotate(shaftAngle);
+
+    // Cam profile polygon (stepped snail profile)
+    ctx.beginPath();
+    const steps = 72;
+    for (let s = 0; s <= steps; s++) {
+      const a = (s / steps) * Math.PI * 2;
+      const r = getCamRadius(cam, a, baseRadius, maxLift);
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+
+    // Brass gradient fill
+    const grad = ctx.createRadialGradient(0, 0, 5, 0, 0, baseRadius + maxLift);
+    grad.addColorStop(0, '#755823');
+    grad.addColorStop(0.7, '#c29a42');
+    grad.addColorStop(1, '#8c6820');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = '#f1cf75';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Inner mounting hub
+    ctx.beginPath();
+    ctx.arc(0, 0, baseRadius * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = '#2d2416';
+    ctx.fill();
+    ctx.stroke();
+
+    // Axle hole & key pin
+    ctx.fillStyle = '#8f7e5f';
+    ctx.fillRect(-2, -baseRadius * 0.28, 4, baseRadius * 0.56);
+
+    ctx.restore();
+
+    // Contact position coordinates
+    const contactY = shaftY - currentR;
+
+    // Spring steel tine / follower arm
+    // Mounted at (cx, tinePivotY) extending down to (cx, contactY)
+    const vibrationOffset = Math.sin(Date.now() * 0.05 + i * 2) * cam.tineVibe;
+    const tipX = cx + vibrationOffset;
+    const tipY = contactY;
+
+    // Tine shadow
+    ctx.beginPath();
+    ctx.moveTo(cx + 2, tinePivotY);
+    ctx.lineTo(tipX + 2, tipY);
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Spring steel tine
+    ctx.beginPath();
+    ctx.moveTo(cx, tinePivotY);
+    // Slight curve to depict spring bow
+    const midY = (tinePivotY + tipY) * 0.5;
+    ctx.quadraticCurveTo(cx - 3, midY, tipX, tipY);
+    ctx.strokeStyle = cam.flash > 0.1 ? '#fff6d6' : '#d2d7df';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Hardened follower point resting on cam
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8b839';
+    ctx.fill();
+
+    // Hit spark glow when tine snaps
+    if (cam.flash > 0.02) {
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 14 * cam.flash, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 230, 130, ${cam.flash * 0.7})`;
+      ctx.fill();
+    }
+
+    // Cam labels (notes & lobe count)
+    ctx.fillStyle = '#9c8f78';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'center';
+    const noteNames = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5'];
+    ctx.fillText(`${noteNames[i]}`, cx, shaftY + baseRadius + maxLift + 20);
+    ctx.fillStyle = '#c79c4a';
+    ctx.fillText(`${cam.lobes}L`, cx, shaftY + baseRadius + maxLift + 34);
+  }
+
+  // 4. Render Crank Handle on the right
+  ctx.save();
+  ctx.translate(crankCenterX, crankCenterY);
+
+  // Crank disk / arm
+  ctx.beginPath();
+  ctx.arc(0, 0, crankRadius * 0.45, 0, Math.PI * 2);
+  ctx.fillStyle = '#342b1e';
+  ctx.fill();
+  ctx.strokeStyle = '#7c6643';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Crank rotating arm
+  const handleX = Math.cos(shaftAngle) * crankRadius;
+  const handleY = Math.sin(shaftAngle) * crankRadius;
+
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(handleX, handleY);
+  ctx.strokeStyle = '#c29a42';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Wooden knob handle
+  ctx.beginPath();
+  ctx.arc(handleX, handleY, 8, 0, Math.PI * 2);
+  ctx.fillStyle = isDraggingCrank ? '#f7d377' : '#8e5927';
+  ctx.fill();
+  ctx.strokeStyle = '#e0a94d';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Crank label
+  ctx.fillStyle = '#827763';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CRANK', crankCenterX, crankCenterY + crankRadius + 22);
+
+  requestAnimationFrame(updateAndRender);
+}
+requestAnimationFrame(updateAndRender);
+</script>
+</body>
+</html>
