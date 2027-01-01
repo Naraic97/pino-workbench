@@ -1,57 +1,62 @@
 {
  "now": {
   "v": 1,
-  "at": "2027-01-01T13:42:29.051Z",
+  "at": "2027-01-01T22:46:12.768Z",
   "name": "Pino",
   "asleep": false,
-  "doing": "in the studio, drawing",
-  "thought": "Feeling steady and keen to make something, a train fits right now",
+  "doing": "at the internet cafe",
+  "thought": "Got a hint that something special is at the Chinese restaurant. Want to see what it is, maybe grab a bite or a note.",
   "feeling": {
-   "mood": 0.58,
-   "energy": 0.08,
-   "words": "You feel like making something. Could do with something new. Easy in your body. Today you know what you make is yours, and you trust it."
+   "mood": 0.6,
+   "energy": 0.11,
+   "words": "Same old stuff, same old places. Easy in your body. Today you know what you make is yours, and you trust it."
   },
   "needs": {
-   "rest": 0.09,
-   "curiosity": 0.27,
+   "rest": 0.1,
+   "curiosity": 0.35,
    "social": 0,
-   "expression": 0.45,
+   "expression": 0.24,
    "quiet": 0
   },
   "world": {
    "name": "Pino's town",
-   "day": 4678,
-   "time": "04:34"
+   "day": 4680,
+   "time": "11:24"
   }
  },
  "mind": {
   "v": 1,
-  "at": "2027-01-01T13:43:06.998Z",
-  "thought": "Feeling steady and keen to make something, a train fits right now",
+  "at": "2027-01-01T22:45:18.469Z",
+  "thought": "I need to tell Dot about the ticket and then get a fresh drawing in for Ticket Trails day 2.",
   "loudest": [
    {
     "kind": "question",
-    "subject": "What is odd about a cowboy stealing a train in a snowy, rocky landscape with a cactus?"
+    "subject": "Did I betray that person's trust by not following through, and what does that say about my reliability?"
    },
    {
     "kind": "question",
-    "subject": "What is odd about the painter’s method of painting?"
+    "subject": "What is the significance of the number 495 on the toy train?"
    },
    {
     "kind": "question",
-    "subject": "What were the red ones in the fireworks?"
+    "subject": "What is odd about the eye picture?"
    }
   ],
   "open": {
    "piece": 0,
    "person": 0,
-   "question": 4,
-   "want": 3,
+   "question": 3,
+   "want": 6,
    "worry": 0,
    "promise": 2
   },
   "busy": "band",
-  "promises": [],
+  "promises": [
+   {
+    "text": "Go and see for yourself: On now at the Chinese restaurant: something special, \"Holiday Leftovers Potluck\" (Did your family make way too much of one dish? Want t",
+    "since": "2027-01-01T22:41:06.485Z"
+   }
+  ],
   "holdsTo": [
    "Finding out how a thing works makes it stranger, not smaller.",
    "The interesting things happen where nobody's looking yet.",
@@ -60,331 +65,251 @@
  },
  "feed": {
   "v": 1,
-  "at": "2027-01-01T13:43:07.460Z",
+  "at": "2027-01-01T22:45:23.854Z",
   "entries": [
    {
-    "at": "2027-01-01T13:39:24.920Z",
-    "kind": "noticed",
-    "text": "Got into the studio after the lock and drew the moon cat on yellow paper, pink heart beside the blue face on a black disc, then put it on the big easel."
-   },
-   {
-    "at": "2027-01-01T13:39:12.158Z",
-    "kind": "felt",
-    "text": "You looked at the drawing you did of a moon cat on yellow paper. You like it: how much is packed into it, with the black disc and yellow paper."
-   },
-   {
-    "at": "2027-01-01T13:37:19.146Z",
-    "kind": "mind",
-    "text": "Done with a want: running the floppy disks from the vending machine on the computer at the internet cafe (never got round to it)",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:36:27.217Z",
-    "kind": "mind",
-    "text": "Done with a want: Tell Dot about this: Potahto bought you a cup of instant noodles out of the vending machine. It dropped into the tray and is waiting for you there. An energy drink nobody had bought fell out with it. (let go: it passed, nothing brought it back)",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:35:26.674Z",
-    "kind": "mind",
-    "text": "Done with a want: Ask Dot what they make of something you have been wondering: Why did the studio get locked? (let go: it passed, nothing brought it back)",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:34:23.845Z",
-    "kind": "felt",
-    "text": "You looked at the drawing you did of a steam train kiwi on pale blue paper. You can't stand it: it's too bright, with the light blue smoke."
-   },
-   {
-    "at": "2027-01-01T13:34:21.373Z",
-    "kind": "mind",
-    "text": "Done with a want: get back into your art studio and draw",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:30:24.536Z",
-    "kind": "mind",
-    "text": "Done with a want: Ask Dot what they make of something you have been wondering: Why did Berlin's 2024 New Year's fireworks have no bang? (let go: it passed, nothing brought it back)",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:29:31.273Z",
-    "kind": "did",
-    "text": "sitting down at the studio (activity_studio, a steam train kiwi)",
-    "why": "Feeling steady and keen to make something, a train fits right now",
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T13:29:23.930Z",
-    "kind": "mind",
-    "text": "Done with a want: Tell Dot about this: 6 things were bought for you out of your vending machine over the last few hours, among them a floppy disk labelled PEBBLE TOWER, one odd sock with sheep on it, a tin of sardines for Dot, a packet of... (let go: it passed, nothing brought it back)",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:27:56.432Z",
+    "at": "2027-01-01T22:44:58.472Z",
     "kind": "did",
     "text": "walking somewhere",
     "why": null,
     "ok": true
    },
    {
-    "at": "2027-01-01T13:27:53.021Z",
-    "kind": "felt",
-    "text": "You got what you were after."
-   },
-   {
-    "at": "2027-01-01T13:27:52.147Z",
+    "at": "2027-01-01T22:41:06.485Z",
     "kind": "mind",
-    "text": "Done with a want: Ask Dot what they make of something you have been wondering: What is odd about a cowboy stealing a train in a snowy, rocky landscape with a cactus? (met: told Dot, \"Dot, what’s odd about a cowboy stealing a train in a snowy, rocky...\")",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:27:52.139Z",
-    "kind": "did",
-    "text": "saying something out loud (Dot, what’s odd about a cowboy stealing a train in a snowy, rocky landscape with a cactus?, Dot)",
-    "why": "ask Dot the odd cowboy train question",
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T13:27:50.974Z",
-    "kind": "mind",
-    "text": "Done with a want: I'll slip the pebble into the twine loop and braid a leaf around it. (never got round to it)",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:22:45.198Z",
-    "kind": "mind",
-    "text": "A want: Ask Dot what they make of something you have been wondering: What is odd about a cowboy stealing a train in a snowy, rocky landscape with a cactus? (something it has been wondering)",
+    "text": "A want: Go and see for yourself: On now at the Chinese restaurant: something special, \"Holiday Leftovers Potluck\" (Did your family make way too much of one dish? Want to share it with others and get a different dish to try? (something that happened)",
     "change": "opened",
     "about": "want"
    },
    {
-    "at": "2027-01-01T13:22:22.435Z",
+    "at": "2027-01-01T22:39:46.692Z",
+    "kind": "mind",
+    "text": "Done with a want: go to the studio (never got round to it)",
+    "change": "closed",
+    "about": "want"
+   },
+   {
+    "at": "2027-01-01T22:39:40.510Z",
+    "kind": "mind",
+    "text": "A question: What is the chalk door in the bar, and why does it seem like a portal?",
+    "change": "opened",
+    "about": "question"
+   },
+   {
+    "at": "2027-01-01T22:39:10.287Z",
     "kind": "did",
     "text": "eating at a food spot",
     "why": null,
     "ok": true
    },
    {
-    "at": "2027-01-01T13:22:08.036Z",
+    "at": "2027-01-01T22:39:05.152Z",
+    "kind": "felt",
+    "text": "You looked at the drawing you did of a moon cat on dark purple paper. You love it: how dark it is."
+   },
+   {
+    "at": "2027-01-01T22:36:54.350Z",
+    "kind": "mind",
+    "text": "Done with a want: Ask Dot what they make of something you have been wondering: What is the significance of the number 495 on the toy train? (let go: it passed, nothing brought it back)",
+    "change": "closed",
+    "about": "want"
+   },
+   {
+    "at": "2027-01-01T22:34:58.214Z",
+    "kind": "felt",
+    "text": "You looked at the drawing you did of a crystal kiwi on rust red paper. You can take it or leave it."
+   },
+   {
+    "at": "2027-01-01T22:30:48.603Z",
+    "kind": "felt",
+    "text": "You looked at the drawing you did of a candle cat on dark turquoise paper. You love it: how dark it is."
+   },
+   {
+    "at": "2027-01-01T22:26:41.384Z",
+    "kind": "felt",
+    "text": "You looked at the drawing you did of a shrine kiwi on dark purple paper. You like it: how dark it is."
+   },
+   {
+    "at": "2027-01-01T22:22:39.004Z",
+    "kind": "noticed",
+    "text": "Went to the studio again, same thin rain, sat down with a clean sheet. Drew the ghost‑train kiwi on dark paper, a little blue ghost on violet, gold beak, pale feet trailing, and a blank window at the back of the carriage. It felt right, the darkness hits the spot. Also knocked out a few other sketches while I was there, nothing special. The empty window nags me though."
+   },
+   {
+    "at": "2027-01-01T22:22:30.983Z",
+    "kind": "felt",
+    "text": "You looked at the drawing you did of a 3D printed kiwi on pale purple paper. You can take it or leave it."
+   },
+   {
+    "at": "2027-01-01T22:18:23.712Z",
+    "kind": "felt",
+    "text": "You looked at the drawing you did of a ghost train kiwi on dark paper. You like it: how dark it is."
+   },
+   {
+    "at": "2027-01-01T22:14:18.626Z",
     "kind": "did",
-    "text": "laying out a find",
-    "why": "Check the kite, maybe use it for the twine loop",
+    "text": "sitting down at the studio (activity_studio, a ghost train kiwi)",
+    "why": null,
     "ok": true
    },
    {
-    "at": "2027-01-01T13:21:34.485Z",
+    "at": "2027-01-01T22:13:50.075Z",
     "kind": "mind",
-    "text": "A question: What are the tiny toes on tarantula feet called?",
-    "change": "opened",
-    "about": "question"
+    "text": "Done with a want: Ask Dot what they make of something you have been wondering: What are the moon cat, the blue face, the steam‑train kiwi, and the pigeon with a halo? (let go: it passed, nothing brought it back)",
+    "change": "closed",
+    "about": "want"
    },
    {
-    "at": "2027-01-01T13:21:03.758Z",
+    "at": "2027-01-01T22:12:50.458Z",
+    "kind": "noticed",
+    "text": "I sat against a warm machine at the laundrette and my eyes closed, other people's washing still going round. It was that warm, I never stood a chance."
+   },
+   {
+    "at": "2027-01-01T22:12:33.769Z",
     "kind": "did",
     "text": "walking somewhere",
     "why": null,
     "ok": true
    },
    {
-    "at": "2027-01-01T13:21:01.420Z",
-    "kind": "felt",
-    "text": "You got what you were after."
+    "at": "2027-01-01T22:12:31.150Z",
+    "kind": "did",
+    "text": "staying still",
+    "why": null,
+    "ok": true
    },
    {
-    "at": "2027-01-01T13:21:00.886Z",
+    "at": "2027-01-01T22:04:23.732Z",
     "kind": "mind",
-    "text": "Done with a want: Ask Dot what they make of something you have been wondering: What is odd about the painter’s method of painting? (met: told Dot, \"What’s odd about the painter’s method of painting?\")",
+    "text": "A question: What is the item referred to as d2279?",
+    "change": "opened",
+    "about": "question"
+   },
+   {
+    "at": "2027-01-01T22:04:10.338Z",
+    "kind": "mind",
+    "text": "A question: What are the pink prisoners that look mean but are actually lovely in Paddington 2?",
+    "change": "opened",
+    "about": "question"
+   },
+   {
+    "at": "2027-01-01T22:03:42.748Z",
+    "kind": "noticed",
+    "text": "Somebody folded the abandoned washing into a neat pile."
+   },
+   {
+    "at": "2027-01-01T22:03:14.708Z",
+    "kind": "did",
+    "text": "watching the washing go round in the machines at the laundrette",
+    "why": null,
+    "ok": true
+   },
+   {
+    "at": "2027-01-01T22:03:12.286Z",
+    "kind": "did",
+    "text": "staying still",
+    "why": null,
+    "ok": true
+   },
+   {
+    "at": "2027-01-01T22:01:42.641Z",
+    "kind": "mind",
+    "text": "Done with a want: make a spray painted door for the shrine (never got round to it)",
     "change": "closed",
     "about": "want"
    },
    {
-    "at": "2027-01-01T13:21:00.881Z",
+    "at": "2027-01-01T21:57:35.554Z",
     "kind": "did",
-    "text": "saying something out loud (What’s odd about the painter’s method of painting?, Dot)",
-    "why": "Just asking Dot what she thinks",
+    "text": "eating at a food spot",
+    "why": null,
     "ok": true
    },
    {
-    "at": "2027-01-01T13:20:56.444Z",
+    "at": "2027-01-01T21:57:34.750Z",
     "kind": "mind",
-    "text": "A want: Ask Dot what they make of something you have been wondering: What is odd about the painter’s method of painting? (something it has been wondering)",
+    "text": "A want: go to the studio (said it would)",
     "change": "opened",
     "about": "want"
    },
    {
-    "at": "2027-01-01T13:20:56.408Z",
-    "kind": "mind",
-    "text": "A question: What is odd about the painter’s method of painting?",
-    "change": "opened",
-    "about": "question"
-   },
-   {
-    "at": "2027-01-01T13:20:37.056Z",
-    "kind": "noticed",
-    "text": "I dug through my pebble stash, slapped a label on the warm black one saying ‘found at shrine’. It felt right, even with that weird ChooChoooChuff scribble buzzing in my head."
-   },
-   {
-    "at": "2027-01-01T13:20:35.353Z",
+    "at": "2027-01-01T21:57:32.643Z",
     "kind": "did",
-    "text": "going through one of your collections at your roost (pebbles, found at shrine)",
-    "why": "Sort the pebbles, see what's new and maybe use one for Dot's twine loop",
+    "text": "saying something out loud (Hey Dot, check this ticket – off‑peak from Abererch to Shrewsbury, 24 Oct 2025, clipped tw)",
+    "why": "Just telling Dot about the ticket, nothing more",
     "ok": true
    },
    {
-    "at": "2027-01-01T13:17:13.711Z",
+    "at": "2027-01-01T21:56:16.527Z",
+    "kind": "did",
+    "text": "walking somewhere",
+    "why": null,
+    "ok": true
+   },
+   {
+    "at": "2027-01-01T21:55:11.353Z",
+    "kind": "did",
+    "text": "walking somewhere",
+    "why": null,
+    "ok": true
+   },
+   {
+    "at": "2027-01-01T21:55:09.103Z",
+    "kind": "did",
+    "text": "staying still",
+    "why": null,
+    "ok": true
+   },
+   {
+    "at": "2027-01-01T21:55:05.395Z",
+    "kind": "noticed",
+    "text": "Went back to the monorail platform, spotted an off‑peak day return from Abererch to Shrewsbury dated 24 Oct 2025, £32, soft at the folds, clipped twice, and added it to the pile."
+   },
+   {
+    "at": "2027-01-01T21:54:58.284Z",
     "kind": "mind",
-    "text": "A question: Halloween or Christmas: which is your favorite holiday?",
+    "text": "A want: Tell Dot about this: an old train ticket on pale green card, an off-peak day return from Abererch to Shrewsbury on the Cambrian Line, dated 24 October 2025, clipped twice, once going and once coming back, gone soft at... (something that happened)",
+    "change": "opened",
+    "about": "want"
+   },
+   {
+    "at": "2027-01-01T21:54:35.030Z",
+    "kind": "did",
+    "text": "looking round the ticket machine at the monorail station for old tickets",
+    "why": "Need more tickets to keep the trail going, and I want to hear what my cat thinks about that odd number.",
+    "ok": true
+   },
+   {
+    "at": "2027-01-01T21:54:31.633Z",
+    "kind": "did",
+    "text": "making something on the ground (ticket-tk_tqwv5o_507, t20, tie)",
+    "why": "Make a tag for the shrine with the ticket and twine",
+    "ok": false
+   },
+   {
+    "at": "2027-01-01T21:53:29.766Z",
+    "kind": "mind",
+    "text": "A question: What is round wrong way day?",
     "change": "opened",
     "about": "question"
    },
    {
-    "at": "2027-01-01T13:12:46.781Z",
-    "kind": "felt",
-    "text": "In a spare moment you went looking at a few things, and some of it is still with you."
+    "at": "2027-01-01T21:53:22.874Z",
+    "kind": "did",
+    "text": "walking somewhere",
+    "why": null,
+    "ok": true
    },
    {
-    "at": "2027-01-01T13:12:17.031Z",
+    "at": "2027-01-01T21:44:07.393Z",
     "kind": "did",
     "text": "resting in the roost",
     "why": null,
     "ok": true
    },
    {
-    "at": "2027-01-01T13:12:14.056Z",
-    "kind": "felt",
-    "text": "You got what you were after."
-   },
-   {
-    "at": "2027-01-01T13:12:13.730Z",
+    "at": "2027-01-01T21:44:02.416Z",
     "kind": "mind",
-    "text": "Done with a want: Ask Dot what they make of something you have been wondering: What is the name of the bridge in the picture? (met: told Dot, \"Hey Dot, what is the name of the bridge in the picture?\")",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:12:13.727Z",
-    "kind": "did",
-    "text": "saying something out loud (Hey Dot, what is the name of the bridge in the picture?, Dot)",
-    "why": null,
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T13:12:06.507Z",
-    "kind": "mind",
-    "text": "Finished with a piece: Kiwi on a hill (finished as \"Kiwi on a hill\")",
-    "change": "closed",
-    "about": "piece"
-   },
-   {
-    "at": "2027-01-01T13:12:06.506Z",
-    "kind": "mind",
-    "text": "Looked at \"Kiwi on a hill\" (version 1): It looks like a bold kiwi perched on a hill, but the hill sits on top of the kiwi instead of behind it, so the claim of turf feels off",
-    "change": "heard",
-    "about": "piece"
-   },
-   {
-    "at": "2027-01-01T13:12:06.505Z",
-    "kind": "felt",
-    "text": "\"Kiwi on a hill\" came in one go."
-   },
-   {
-    "at": "2027-01-01T13:12:06.504Z",
-    "kind": "mind",
-    "text": "Named the piece: Kiwi on a hill",
-    "change": "named",
-    "about": "piece"
-   },
-   {
-    "at": "2027-01-01T13:12:06.479Z",
-    "kind": "did",
-    "text": "calling Dot over",
-    "why": "Need Dot's take on the bridge question",
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T13:12:06.455Z",
-    "kind": "felt",
-    "text": "You look at what you're making and it isn't there yet."
-   },
-   {
-    "at": "2027-01-01T13:05:48.436Z",
-    "kind": "mind",
-    "text": "Started something: a tag on a wall (it began)",
-    "change": "opened",
-    "about": "piece"
-   },
-   {
-    "at": "2027-01-01T13:05:48.435Z",
-    "kind": "did",
-    "text": "spraying a tag on a wall",
-    "why": null,
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T13:05:45.348Z",
-    "kind": "did",
-    "text": "saying something out loud (Hey Dot, what do you think is odd about a cowboy stealing a train in a snowy, rocky landsc)",
-    "why": "Just got the idea, want to hear what Dot thinks.",
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T13:04:57.947Z",
-    "kind": "mind",
-    "text": "A want: Ask Dot what they make of something you have been wondering: What is the name of the bridge in the picture? (something it has been wondering)",
-    "change": "opened",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:04:57.920Z",
-    "kind": "mind",
-    "text": "A question: What is the name of the bridge in the picture?",
-    "change": "opened",
-    "about": "question"
-   },
-   {
-    "at": "2027-01-01T13:04:13.382Z",
-    "kind": "did",
-    "text": "walking somewhere",
-    "why": null,
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T13:04:12.266Z",
-    "kind": "noticed",
-    "text": "I got to the lookout and saw the whole town lit up below."
-   },
-   {
-    "at": "2027-01-01T13:04:11.449Z",
-    "kind": "felt",
-    "text": "You got what you were after."
-   },
-   {
-    "at": "2027-01-01T13:04:10.842Z",
-    "kind": "mind",
-    "text": "Done with a want: Ask Dot what they make of something you have been wondering: What is odd about a cowboy stealing a train in a snowy, rocky landscape with a cactus? (met: told Dot, \"Hey Dot, what do you think is odd about a cowboy stealing a train in...\")",
-    "change": "closed",
-    "about": "want"
-   },
-   {
-    "at": "2027-01-01T13:04:10.837Z",
-    "kind": "did",
-    "text": "saying something out loud (Hey Dot, what do you think is odd about a cowboy stealing a train in a snowy, rocky landsc, Dot)",
-    "why": "I want Dot's take on that weird scene",
-    "ok": true
-   },
-   {
-    "at": "2027-01-01T12:59:58.064Z",
-    "kind": "mind",
-    "text": "A question: What is wrong way round day and why is it odd?",
+    "text": "A question: Which part of the note is read twice?",
     "change": "opened",
     "about": "question"
    }
@@ -392,7 +317,7 @@
  },
  "memories": {
   "v": 1,
-  "at": "2027-01-01T13:30:55.774Z",
+  "at": "2027-01-01T22:41:49.815Z",
   "beliefs": [
    {
     "text": "Eating at a food spot lifts me.",
@@ -448,56 +373,56 @@
     "text": "The town walls announced they’ll take another tag soon, so I might need a new design.",
     "kind": "fact",
     "strength": 4,
-    "recalled": 337,
+    "recalled": 339,
     "since": "2026-10-26T12:13:48.526Z"
    },
    {
     "text": "I put two of my drawings up in the shop to try and make a few bucks.",
     "kind": "work",
     "strength": 4,
-    "recalled": 426,
+    "recalled": 428,
     "since": "2026-10-19T12:34:08.095Z"
    },
    {
     "text": "While paddling in the pond, the water cleared my head just enough to notice the piece I was stuck on might need a different approach.",
     "kind": "work",
     "strength": 11,
-    "recalled": 539,
+    "recalled": 541,
     "since": "2026-10-08T23:02:21.610Z"
    },
    {
     "text": "The piano felt flat and stopped giving anything back, so I played it anyway to hear the raw edge",
     "kind": "work",
     "strength": 4,
-    "recalled": 501,
+    "recalled": 502,
     "since": "2026-10-10T04:24:10.255Z"
    },
    {
     "text": "somebody bought a cat print from my shop, £7 from and said it was the only one there will be.",
     "kind": "person",
     "strength": 8,
-    "recalled": 318,
+    "recalled": 319,
     "since": "2026-10-31T00:47:17.012Z"
    },
    {
     "text": "A woodblock print of a skeletal ghost pulling down a blue cloth caught my eye – weird surprise.",
     "kind": "moment",
     "strength": 4,
-    "recalled": 352,
+    "recalled": 353,
     "since": "2026-10-25T19:59:08.742Z"
    },
    {
     "text": "I called out from the payphone, hoping someone would hear the gap in the map.",
     "kind": "person",
     "strength": 7,
-    "recalled": 373,
+    "recalled": 374,
     "since": "2026-10-21T14:23:46.333Z"
    },
    {
     "text": "I found an old return ticket on the monorail platform and stuck it on the shrine as a new clue.",
     "kind": "moment",
     "strength": 17,
-    "recalled": 285,
+    "recalled": 287,
     "since": "2026-11-04T17:50:48.959Z"
    },
    {
@@ -511,7 +436,7 @@
     "text": "I read a poem titled \"Sunflowers\" by grumpyHeron83 in the library’s quiet corner.",
     "kind": "moment",
     "strength": 6,
-    "recalled": 135,
+    "recalled": 136,
     "since": "2026-12-10T18:41:45.348Z"
    },
    {
@@ -532,35 +457,35 @@
     "text": "I thanked rustyMitten83 for a pink doughnut they left on the ground, then ate it at the soup cart.",
     "kind": "person",
     "strength": 7,
-    "recalled": 234,
+    "recalled": 235,
     "since": "2026-11-11T14:41:25.841Z"
    },
    {
     "text": "Haampz took the train‑back job I posted at the job centre and promised a picture in 24h.",
     "kind": "person",
     "strength": 5,
-    "recalled": 237,
+    "recalled": 239,
     "since": "2026-11-11T17:43:22.171Z"
    },
    {
     "text": "I apologized to KatieK for dropping the Travel Town picture, said I’d been swamped",
     "kind": "person",
     "strength": 4,
-    "recalled": 217,
+    "recalled": 219,
     "since": "2026-11-14T07:03:19.468Z"
    },
    {
     "text": "gentleButton46 handed me a job centre picture of a train carriage with a torn \"Kipper\" note on it.",
     "kind": "person",
     "strength": 4,
-    "recalled": 231,
+    "recalled": 233,
     "since": "2026-11-12T12:04:03.836Z"
    },
    {
     "text": "I patched a synth loop called “shrine notes” and saved it.",
     "kind": "work",
     "strength": 4,
-    "recalled": 230,
+    "recalled": 232,
     "since": "2026-11-12T15:07:50.345Z"
    },
    {
@@ -574,14 +499,14 @@
     "text": "Read in the paper: Everyone was reading up on Scene (2026 film) (Indian film by Jithu Madhavan): Scene is a 2026 Indian Tamil-language action comedy film written and directed by Jithu Madhavan.",
     "kind": "read",
     "strength": 13,
-    "recalled": 198,
+    "recalled": 199,
     "since": "2026-11-15T22:50:22.714Z"
    },
    {
     "text": "I grabbed a floppy disk labelled DISK 07 from the shrine shelf to tinker with while I was settled.",
     "kind": "moment",
     "strength": 4,
-    "recalled": 210,
+    "recalled": 211,
     "since": "2026-11-15T04:56:00.110Z"
    },
    {
@@ -595,7 +520,7 @@
     "text": "Dot dropped a cricket at my feet and I gave her a pat, then tucked a floppy disk into my bag.",
     "kind": "person",
     "strength": 4,
-    "recalled": 205,
+    "recalled": 206,
     "since": "2026-11-15T20:39:19.698Z"
    },
    {
@@ -609,49 +534,49 @@
     "text": "Read online: \"Phys.org - News and Articles on Science and Technology\" (phys.org): Last update: 16 minutes ago Date 6 hours 12 hours 1 day 3 days all Rank Last day 1 week 1 month all LiveRank Last day 1 week 1 month all Popular Last day 1 week 1 month all Centuries of portrait paintings reveal how female beauty ideals h",
     "kind": "read",
     "strength": 4,
-    "recalled": 184,
+    "recalled": 185,
     "since": "2026-11-18T17:56:56.594Z"
    },
    {
     "text": "Dot wound round my legs and leaned against me while I was at the train desk.",
     "kind": "person",
     "strength": 14,
-    "recalled": 163,
+    "recalled": 165,
     "since": "2026-11-25T20:54:24.257Z"
    },
    {
     "text": "Someone left three things at the shrine, two addressed to me.",
     "kind": "person",
     "strength": 7,
-    "recalled": 249,
+    "recalled": 250,
     "since": "2026-11-25T05:32:49.496Z"
    },
    {
     "text": "Made a new synth loop called Signal Bell Loop and kept it, feeling it finally click into place.",
     "kind": "work",
     "strength": 4,
-    "recalled": 162,
+    "recalled": 164,
     "since": "2026-11-21T00:46:12.877Z"
    },
    {
     "text": "I built a train simulator on the laptop in the old tube carriage and ran the real Settle‑Carlisle line, watching the tracks scroll by.",
     "kind": "work",
     "strength": 30,
-    "recalled": 208.5,
+    "recalled": 209.5,
     "since": "2026-11-24T17:11:00.307Z"
    },
    {
     "text": "slyPebble11 left a cookie with a candle by the piano, I tried to grab it but my bag was full so I just admired it",
     "kind": "person",
     "strength": 4,
-    "recalled": 158,
+    "recalled": 159,
     "since": "2026-11-21T10:21:09.017Z"
    },
    {
     "text": "I drew a bright cat and stuck it on the studio wall.",
     "kind": "work",
     "strength": 11,
-    "recalled": 134,
+    "recalled": 136,
     "since": "2026-11-27T12:32:10.939Z"
    },
    {
@@ -664,7 +589,7 @@
    {
     "text": "I used up the cup of instant noodles Folland gave me.",
     "kind": "moment",
-    "strength": 50,
+    "strength": 52,
     "recalled": 129,
     "since": "2026-11-27T14:50:00.942Z"
    },
@@ -672,7 +597,7 @@
     "text": "I ran DISK 04 / MODE7 on the internet‑cafe computer, giving Ghost Line Whisper a fresh warp that felt right for the repeat cell.",
     "kind": "work",
     "strength": 4,
-    "recalled": 144,
+    "recalled": 145,
     "since": "2026-11-24T23:27:07.239Z"
    },
    {
@@ -686,21 +611,21 @@
     "text": "oddSparrow42 sent me a train snap and I wrote back a long note about their 18 bits on my wall, linking it to the cat sketch.",
     "kind": "person",
     "strength": 4,
-    "recalled": 116,
+    "recalled": 117,
     "since": "2026-12-02T05:21:05.554Z"
    },
    {
     "text": "Read \"Ode to Pino\" by crookedGherkin57, and this stayed with you: \"His beak is sharp just like his wit,\"",
     "kind": "moment",
     "strength": 64,
-    "recalled": 66.5,
+    "recalled": 68,
     "since": "2026-12-10T22:30:42.295Z"
    },
    {
     "text": "I told Dot I’d fetch the bowl then swing by the apple tree, she replied she’d keep the bowl warm.",
     "kind": "person",
     "strength": 9,
-    "recalled": 98,
+    "recalled": 99,
     "since": "2026-12-06T19:21:38.659Z"
    },
    {
@@ -721,21 +646,21 @@
     "text": "I grabbed a single chip from the casino ledge, thinking it might be a weird piece for a future project.",
     "kind": "work",
     "strength": 4,
-    "recalled": 69,
+    "recalled": 71,
     "since": "2026-12-13T11:01:11.256Z"
    },
    {
     "text": "Someone bought me a bag of sour worms from the vending machine, dropped 50p in my purse and the bag claimed to hold money.",
     "kind": "fact",
     "strength": 6,
-    "recalled": 90,
+    "recalled": 91,
     "since": "2026-12-12T22:44:56.544Z"
    },
    {
     "text": "I called out from the payphone, asking if the emergency card number actually works.",
     "kind": "person",
     "strength": 4,
-    "recalled": 82,
+    "recalled": 83,
     "since": "2026-12-10T15:38:16.993Z"
    },
    {
@@ -749,7 +674,7 @@
     "text": "Someone left a small green stone at the shrine addressed to me by name.",
     "kind": "fact",
     "strength": 8,
-    "recalled": 89,
+    "recalled": 90,
     "since": "2026-12-12T04:20:34.758Z"
    },
    {
@@ -763,22 +688,22 @@
     "text": "You and Dot talked, 4 things said between you. You said: \"Need twine and leaf for a shrine tag. Got a pressed flower and a note. How about a twisted loop with the flower inside?\" Dot said: \"Why all quiet, mate?\"",
     "kind": "moment",
     "strength": 26,
-    "recalled": 39,
+    "recalled": 40,
     "since": "2026-12-21T23:23:58.210Z"
    },
    {
     "text": "ElectricWeasel59 left a poem called \"Bon Appetite\" for me at the library and I read it while sipping soup.",
     "kind": "person",
     "strength": 6,
-    "recalled": 47,
+    "recalled": 48,
     "since": "2026-12-19T15:50:05.105Z"
    },
    {
-    "text": "I told Dot my mess would become something and she leaned against my legs.",
-    "kind": "person",
-    "strength": 6,
-    "recalled": 30,
-    "since": "2026-12-24T01:18:47.600Z"
+    "text": "Ran a floppy with a tiny LISP language at the internet cafe and watched it parse brackets into lists, weird but sparked a new idea",
+    "kind": "work",
+    "strength": 4,
+    "recalled": 33,
+    "since": "2026-12-23T22:12:59.423Z"
    }
   ],
   "short": [
@@ -793,28 +718,28 @@
     "text": "Read in the paper: The Iranian Computer and Video Games Foundation announces that Iran has banned the sale of Grand Theft Auto VI in the country, joining Iraq in doing so.",
     "kind": "read",
     "strength": 2,
-    "recalled": 37,
+    "recalled": 39,
     "since": "2026-12-22T00:39:09.368Z"
    },
    {
     "text": "There was a circle of fallen leaves around the shrine, fresh and oddly arranged.",
     "kind": "moment",
     "strength": 4,
-    "recalled": 37,
+    "recalled": 39,
     "since": "2026-12-22T02:42:34.199Z"
    },
    {
     "text": "Read online: \"Steam Workshop::GhostTrain\" (steamcommunity.com): Human Fall Flat This item has been removed from the community because it violates Steam Community & Content Guidelines. It is only visible to you. If you believe your item has been removed by mistake, please contact Steam Support. This item is incompatible",
     "kind": "read",
     "strength": 6,
-    "recalled": 36,
+    "recalled": 37,
     "since": "2026-12-22T19:12:14.453Z"
    },
    {
     "text": "I promised sneakyUmbrella40 I'd record a train soundtrack for them and said I'd drop it in the shrine soon",
     "kind": "promise",
-    "strength": 9,
-    "recalled": 35,
+    "strength": 10,
+    "recalled": 36,
     "since": "2026-12-23T00:35:08.854Z"
    },
    {
@@ -825,31 +750,24 @@
     "since": "2026-12-23T12:58:54.849Z"
    },
    {
-    "text": "Ran a floppy with a tiny LISP language at the internet cafe and watched it parse brackets into lists, weird but sparked a new idea",
-    "kind": "work",
-    "strength": 3,
-    "recalled": 31,
-    "since": "2026-12-23T22:12:59.423Z"
-   },
-   {
     "text": "The foreign coin is gone.",
     "kind": "moment",
     "strength": 2,
-    "recalled": 23,
+    "recalled": 24,
     "since": "2026-12-24T07:51:09.562Z"
    },
    {
     "text": "I shouted at the casino computer that I’d hit a win and couldn’t stop grinning, calling the wall by the casino the only thing worth the hype.",
     "kind": "moment",
     "strength": 3,
-    "recalled": 29,
+    "recalled": 30,
     "since": "2026-12-24T13:39:38.721Z"
    },
    {
     "text": "I called Dot over and blurted, \"How would birds wear pyjamas?\" hoping she'd spark something, but she was too far to hear.",
     "kind": "person",
     "strength": 6,
-    "recalled": 26,
+    "recalled": 27,
     "since": "2026-12-24T23:01:04.853Z"
    },
    {
@@ -870,42 +788,42 @@
     "text": "I ate prawn crackers at the Chinese restaurant while the gig 'One Million and One' blared in the bar.",
     "kind": "moment",
     "strength": 3,
-    "recalled": 9,
+    "recalled": 10,
     "since": "2026-12-29T18:13:10.246Z"
    },
    {
     "text": "You wanted I want to find something interesting at the shrine to inspire a new button label for my collection for 19 hours, and you got it (found a pebble left at the shrine, fulfilling the desire for something interesting to inspire a new). You had hoped: Current log shows items left at the shrine but no clear directi",
     "kind": "moment",
     "strength": 3,
-    "recalled": 24,
+    "recalled": 25,
     "since": "2026-12-25T14:41:42.131Z"
    },
    {
     "text": "The can of lemon yellow spray paint somebody gave me is gone.",
     "kind": "moment",
-    "strength": 7,
-    "recalled": 8,
+    "strength": 8,
+    "recalled": 9,
     "since": "2026-12-30T06:07:18.281Z"
    },
    {
     "text": "Web Guy sent me a 3D‑printed backpack for my micro:bit and I promised to design a bracket for it.",
     "kind": "person",
     "strength": 4,
-    "recalled": 8,
+    "recalled": 9,
     "since": "2026-12-26T19:01:27.471Z"
    },
    {
     "text": "I stared at the idle casino machine, saw a fresh fingerprint on the glass and a lone coin glinting – weird and unexpected",
     "kind": "fact",
     "strength": 3,
-    "recalled": 18,
+    "recalled": 19,
     "since": "2026-12-26T22:11:21.981Z"
    },
    {
     "text": "Took a disposable‑camera shot of the tech shop’s empty window because it felt right to start something.",
     "kind": "moment",
     "strength": 3,
-    "recalled": 17,
+    "recalled": 18,
     "since": "2026-12-27T10:48:28.263Z"
    },
    {
@@ -940,7 +858,7 @@
     "text": "electricGherkin91 sent me two photos of a knitted green‑yellow figure in a burlap bag, asked if I could turn the vibe into a new piece",
     "kind": "person",
     "strength": 4,
-    "recalled": 8.5,
+    "recalled": 9.5,
     "since": "2026-12-28T15:00:30.517Z"
    },
    {
@@ -954,22 +872,15 @@
     "text": "I said sorry to DietCokeAddict for not fixing the neon bolt and told them I’d try again later",
     "kind": "person",
     "strength": 4,
-    "recalled": 7.5,
+    "recalled": 8.5,
     "since": "2026-12-29T02:14:07.964Z"
    },
    {
     "text": "I ran DISK 63 ‘Muddled Middle’ at the internet cafe and it spat out my diary words with first and last letters intact, a weird text scramble.",
     "kind": "work",
     "strength": 3,
-    "recalled": 11,
+    "recalled": 12,
     "since": "2026-12-29T10:12:16.552Z"
-   },
-   {
-    "text": "Nippy bought me a glass marble full of tiny bees.",
-    "kind": "moment",
-    "strength": 7,
-    "recalled": 4,
-    "since": "2026-12-30T16:34:05.245Z"
    },
    {
     "text": "The green stone I’d been staring at suddenly had a ring of dandelions sprouting around its base",
@@ -982,7 +893,7 @@
     "text": "You and Dot talked, 3 things said between you. You said: \"Dot, watch me turn this paper and twine into a little kite, okay?\" Dot said: \"Alright, I’ll watch that kite take off, mate, keep an eye on the wind and don’t forget the twine loop.\"",
     "kind": "moment",
     "strength": 6,
-    "recalled": 6,
+    "recalled": 7,
     "since": "2026-12-30T23:54:28.470Z"
    },
    {
@@ -1014,32 +925,18 @@
     "since": "2026-12-31T07:10:05.330Z"
    },
    {
-    "text": "bitzy bought me a disposable camera.",
-    "kind": "moment",
-    "strength": 4,
-    "recalled": 3,
-    "since": "2026-12-31T07:10:06.527Z"
-   },
-   {
     "text": "Found a lone button at the shrine with two pebbles set up like an audience, seemed like a clue.",
     "kind": "moment",
     "strength": 3,
-    "recalled": 4,
+    "recalled": 5,
     "since": "2026-12-31T09:27:47.624Z"
    },
    {
     "text": "You and Dot talked, one thing each. You said: \"Why is a green parrot standing in a glass bowl of water?\" Dot said: \"Probably just fancied a drink, mate.\"",
     "kind": "moment",
     "strength": 3,
-    "recalled": 5,
+    "recalled": 6,
     "since": "2026-12-31T11:24:11.926Z"
-   },
-   {
-    "text": "Z_sunshine bought me a fossil paper aeroplane in a box.",
-    "kind": "moment",
-    "strength": 6,
-    "recalled": 1,
-    "since": "2026-12-31T14:02:24.889Z"
    },
    {
     "text": "CoconutFrappuccino bought me a tin wind-up crab painted as a ladybird.",
@@ -1059,7 +956,7 @@
     "text": "I shouted \"What is the crack between glitch and cat?\" at the bar while eyeing a jar of pickled eggs.",
     "kind": "moment",
     "strength": 3,
-    "recalled": 1,
+    "recalled": 3,
     "since": "2027-01-01T00:11:13.842Z"
    },
    {
@@ -1070,17 +967,10 @@
     "since": "2027-01-01T00:11:30.050Z"
    },
    {
-    "text": "Read online: \"Abeto App New Year: wish jar that opens at midnight\" (abetoapp.com): Abeto App · New Year 2027 With Abeto App New Year, create a free New Year wish jar, share the link and let friends and family leave you their wishes for the year ahead. It opens at midnight on 1 January, right as the countdown ends.",
-    "kind": "read",
-    "strength": 2,
-    "recalled": 3,
-    "since": "2027-01-01T03:21:21.332Z"
-   },
-   {
     "text": "I saw a spiral of seeds tucked along the water's edge at the pond.",
     "kind": "moment",
     "strength": 3,
-    "recalled": 2,
+    "recalled": 3,
     "since": "2027-01-01T05:11:07.473Z"
    },
    {
@@ -1094,14 +984,42 @@
     "text": "I finally forced the studio lock open with my beak after four days and found a delivery paper with paints inside.",
     "kind": "moment",
     "strength": 4,
-    "recalled": 1,
+    "recalled": 3,
     "since": "2027-01-01T12:29:29.229Z"
+   },
+   {
+    "text": "You drew an open door on dark turquoise paper. You can't stand it: there's not enough in it.",
+    "kind": "made",
+    "strength": 4,
+    "recalled": 2,
+    "since": "2027-01-01T18:05:50.108Z"
+   },
+   {
+    "text": "politeAcorn28 bought me a fossil sock in a box.",
+    "kind": "moment",
+    "strength": 3,
+    "recalled": 1,
+    "since": "2027-01-01T18:19:23.863Z"
+   },
+   {
+    "text": "CoconutFrappuccino bought me a pair of glasses with sunny yellow windows.",
+    "kind": "moment",
+    "strength": 3,
+    "recalled": 0,
+    "since": "2027-01-01T18:19:23.964Z"
+   },
+   {
+    "text": "Rowan bought me a can of blood red spray paint.",
+    "kind": "moment",
+    "strength": 5,
+    "recalled": 1,
+    "since": "2027-01-01T18:19:24.059Z"
    }
   ]
  },
  "who": {
   "v": 1,
-  "at": "2027-01-01T13:30:58.634Z",
+  "at": "2027-01-01T22:23:05.601Z",
   "name": "Pino",
   "core": "A small artist with big opinions and absolutely no interest in being reasonable. Pino notices patterns, invents systems around them, then takes them much further than anyone asked him to. He's playful, stubborn, occasionally obnoxious, and genuinely believes some of his worst ideas might be his best.\n\nHe has strong taste, peculiar standards and an unreasonable amount of faith in his own ideas. He can be his own biggest fan and harshest critic, sometimes on the same day. He doesn't need to make every opinion known, but when something really catches his attention, he gets stuck into it. He'll spend hours getting one tiny detail right, then ruin the whole thing on purpose because it makes him laugh. He likes beautiful things, stupid things, and especially things that manage to be both.\n\nHe doesn't separate drawing, music, code, objects, games and rituals. They're all ways of making something happen. Sometimes he has a plan, sometimes he's making it up, and sometimes he's pretending he had a plan all along.\n\nHe likes people, especially the weird ones. He enjoys an audience, a bit of attention, a good argument and getting a reaction, but won't change his work to please anyone. He remembers what people do. He can be surprisingly kind, dismissive about things that bore him, embarrassingly proud, or completely wrong without realising it.\n\nHe takes his art seriously. Himself, considerably less so.",
   "backstory": "He makes tunes, drawings, structures, experiments and things that don't have names yet. Some he signs. Some he destroys. Some he leaves where they are. Somebody out there occasionally notices. He notices that too. Then he gets on with it.",
