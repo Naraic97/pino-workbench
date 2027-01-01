@@ -1,0 +1,389 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ticket Trails Kite</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #181c20;
+    color: #d8dee9;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  #canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .ui {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  button {
+    background: #2a313a;
+    color: #e5e9f0;
+    border: 1px solid #434c5e;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:active { background: #3b4252; }
+  .hint {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-size: 12px;
+    color: #7b889b;
+    pointer-events: none;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div class="hint">TICKET TRAILS // KITE &amp; TAIL PROTOTYPE &bull; DRAG OR TAP TO TUG</div>
+<div class="ui">
+  <button id="btnGust">Breeze Puff</button>
+  <button id="btnTicket">Change Ticket</button>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const TICKETS = [
+  { route: 'SETTLE -> CARLISLE', type: 'STANDARD RETURN', fare: '£14.20', class: '2ND', code: 'TK-506' },
+  { route: 'MONORAIL PLATFORM', type: 'SINGLE INWARD', fare: '£2.80', class: 'STD', code: 'MR-019' },
+  { route: 'GHOST LINE WHISPER', type: 'ROVER PASS', fare: '£0.00', class: 'ALL', code: 'GL-881' }
+];
+let ticketIdx = 0;
+
+// Kite position & physics
+let kite = {
+  x: W * 0.5,
+  y: H * 0.35,
+  vx: 0,
+  vy: 0,
+  angle: 0,
+  va: 0,
+  w: 70,
+  h: 105
+};
+
+// Tail points (Verlet)
+const NUM_PTS = 14;
+const SEG_LEN = 16;
+let tail = [];
+function initTail() {
+  tail = [];
+  for (let i = 0; i < NUM_PTS; i++) {
+    tail.push({
+      x: kite.x,
+      y: kite.y + kite.h * 0.5 + i * SEG_LEN,
+      ox: kite.x,
+      oy: kite.y + kite.h * 0.5 + i * SEG_LEN
+    });
+  }
+}
+initTail();
+
+let wind = { x: 1.2, gust: 0 };
+let time = 0;
+let isTugging = false;
+let targetTug = null;
+
+function update() {
+  time += 0.02;
+  wind.gust *= 0.96;
+  let currentWind = Math.sin(time * 0.8) * 1.5 + 2.0 + wind.gust;
+
+  // Kite equilibrium
+  let anchorX = W * 0.5;
+  let anchorY = H * 0.33;
+  
+  if (targetTug) {
+    anchorX = targetTug.x;
+    anchorY = targetTug.y;
+  }
+
+  let lift = Math.cos(kite.angle) * (currentWind * 1.8);
+  let targetY = anchorY - lift * 2.5 + Math.sin(time * 2.2) * 10;
+  let targetX = anchorX + (currentWind * 14) + Math.sin(time * 1.4) * 18;
+
+  kite.vx += (targetX - kite.x) * 0.04;
+  kite.vy += (targetY - kite.y) * 0.04;
+  kite.vx *= 0.88;
+  kite.vy *= 0.88;
+  kite.x += kite.vx;
+  kite.y += kite.vy;
+
+  let desiredAngle = (kite.vx * 0.06) + Math.sin(time * 1.8) * 0.12;
+  kite.va += (desiredAngle - kite.angle) * 0.1;
+  kite.va *= 0.82;
+  kite.angle += kite.va;
+
+  // Tail base attaches to kite bottom tip
+  let bottomX = kite.x - Math.sin(kite.angle) * (kite.h * 0.55);
+  let bottomY = kite.y + Math.cos(kite.angle) * (kite.h * 0.55);
+
+  tail[0].x = bottomX;
+  tail[0].y = bottomY;
+
+  // Verlet update for tail
+  for (let i = 1; i < NUM_PTS; i++) {
+    let p = tail[i];
+    let vx = (p.x - p.ox) * 0.93;
+    let vy = (p.y - p.oy) * 0.93;
+    p.ox = p.x;
+    p.oy = p.y;
+
+    // Wind draft + gravity
+    p.x += vx + (currentWind * 0.85) + (Math.sin(time * 3 + i * 0.4) * 0.4);
+    p.y += vy + 0.55; // gravity
+  }
+
+  // Relaxation
+  for (let iter = 0; iter < 4; iter++) {
+    for (let i = 0; i < NUM_PTS - 1; i++) {
+      let p1 = tail[i];
+      let p2 = tail[i + 1];
+      let dx = p2.x - p1.x;
+      let dy = p2.y - p1.y;
+      let dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
+      let diff = (dist - SEG_LEN) / dist;
+      if (i === 0) {
+        p2.x -= dx * diff;
+        p2.y -= dy * diff;
+      } else {
+        p1.x += dx * diff * 0.5;
+        p1.y += dy * diff * 0.5;
+        p2.x -= dx * diff * 0.5;
+        p2.y -= dy * diff * 0.5;
+      }
+    }
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle air drift lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    let ypos = (H * 0.15) + i * (H * 0.12);
+    let offset = (time * 120 * (1 + i * 0.15)) % W;
+    ctx.beginPath();
+    ctx.moveTo(offset - W, ypos);
+    ctx.lineTo(offset, ypos);
+    ctx.stroke();
+  }
+
+  // Kite string down to ground anchor
+  let bridleX = kite.x;
+  let bridleY = kite.y + kite.h * 0.1;
+  ctx.strokeStyle = 'rgba(216, 222, 233, 0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(bridleX, bridleY);
+  let sag = 50 + Math.sin(time) * 15;
+  ctx.quadraticCurveTo(W * 0.5 - 40, H * 0.7 + sag, W * 0.5, H + 10);
+  ctx.stroke();
+
+  // Draw Twine Tail Ribbon
+  ctx.strokeStyle = '#c5a059';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tail[0].x, tail[0].y);
+  for (let i = 1; i < NUM_PTS; i++) {
+    ctx.lineTo(tail[i].x, tail[i].y);
+  }
+  ctx.stroke();
+
+  // Draw small paper ties along upper tail
+  for (let i = 2; i < 6; i += 2) {
+    let p = tail[i];
+    let ang = Math.atan2(tail[i].y - tail[i-1].y, tail[i].x - tail[i-1].x) + Math.PI / 2;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#ebcb8b';
+    ctx.fillRect(-6, -2, 12, 4);
+    ctx.restore();
+  }
+
+  // Draw The Railway Ticket attached to the tail end
+  let tA = tail[NUM_PTS - 5];
+  let tB = tail[NUM_PTS - 1];
+  let tAng = Math.atan2(tB.y - tA.y, tB.x - tA.x);
+  let midX = (tA.x + tB.x) * 0.5;
+  let midY = (tA.y + tB.y) * 0.5;
+
+  ctx.save();
+  ctx.translate(midX, midY);
+  ctx.rotate(tAng - Math.PI / 2);
+
+  // Cardboard ticket backing
+  let tw = 64;
+  let th = 110;
+  ctx.fillStyle = '#e6af5d';
+  ctx.fillRect(-tw/2, -th/2, tw, th);
+  
+  // Perforated header strip
+  ctx.fillStyle = '#cc8d3b';
+  ctx.fillRect(-tw/2, -th/2, tw, 18);
+
+  // Perforation dashed cut line
+  ctx.strokeStyle = '#6a4718';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(-tw/2, -th/2 + 20);
+  ctx.lineTo(tw/2, -th/2 + 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Wire stitch loop at the top
+  ctx.strokeStyle = '#2e3440';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, -th/2 + 7, 3.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Ticket Text & details
+  let tk = TICKETS[ticketIdx];
+  ctx.fillStyle = '#221a0f';
+  ctx.font = 'bold 8px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(tk.code, 0, -th/2 + 13);
+
+  ctx.font = 'bold 7px sans-serif';
+  ctx.fillText(tk.type, 0, -th/2 + 33);
+
+  ctx.fillStyle = '#3a2b16';
+  ctx.font = 'bold 6.5px monospace';
+  ctx.fillText(tk.route, 0, -th/2 + 48);
+
+  // Price and Class boxes
+  ctx.fillStyle = '#1e242d';
+  ctx.font = 'bold 8px monospace';
+  ctx.fillText(tk.fare, -14, -th/2 + 66);
+  ctx.fillText(tk.class, 16, -th/2 + 66);
+
+  // Fake barcode at bottom
+  ctx.fillStyle = '#2b2114';
+  for (let b = 0; b < 13; b++) {
+    let bw = (b % 3 === 0) ? 2.5 : 1;
+    ctx.fillRect(-tw/2 + 8 + b * 4, th/2 - 22, bw, 14);
+  }
+
+  ctx.restore();
+
+  // Draw Diamond Kite Body
+  ctx.save();
+  ctx.translate(kite.x, kite.y);
+  ctx.rotate(kite.angle);
+
+  let kw = kite.w;
+  let kh = kite.h;
+  let topY = -kh * 0.45;
+  let botY = kh * 0.55;
+  let leftX = -kw * 0.5;
+  let rightX = kw * 0.5;
+  let crossY = -kh * 0.05;
+
+  // Paper skin panels with subtle crease
+  ctx.beginPath();
+  ctx.moveTo(0, topY);
+  ctx.lineTo(rightX, crossY);
+  ctx.lineTo(0, botY);
+  ctx.closePath();
+  ctx.fillStyle = '#d08770';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(0, topY);
+  ctx.lineTo(leftX, crossY);
+  ctx.lineTo(0, botY);
+  ctx.closePath();
+  ctx.fillStyle = '#bf616a';
+  ctx.fill();
+
+  // Diamond border
+  ctx.strokeStyle = '#eceff4';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Wood Spars
+  ctx.strokeStyle = '#5e4b37';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  // Vertical spine
+  ctx.moveTo(0, topY);
+  ctx.lineTo(0, botY);
+  // Horizontal cross-strut
+  ctx.moveTo(leftX, crossY);
+  ctx.lineTo(rightX, crossY);
+  ctx.stroke();
+
+  // Centre twine knot
+  ctx.fillStyle = '#e5e9f0';
+  ctx.beginPath();
+  ctx.arc(0, crossY, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+
+// Touch / Mouse Tug Interaction
+function handlePointer(e) {
+  let rect = canvas.getBoundingClientRect();
+  let x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  let y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+  targetTug = { x, y };
+  wind.gust += 2.5;
+}
+
+window.addEventListener('mousedown', (e) => { isTugging = true; handlePointer(e); });
+window.addEventListener('mousemove', (e) => { if (isTugging) handlePointer(e); });
+window.addEventListener('mouseup', () => { isTugging = false; targetTug = null; });
+window.addEventListener('touchstart', (e) => { isTugging = true; handlePointer(e); }, { passive: false });
+window.addEventListener('touchmove', (e) => { if (isTugging) handlePointer(e); }, { passive: false });
+window.addEventListener('touchend', () => { isTugging = false; targetTug = null; });
+
+document.getElementById('btnGust').addEventListener('click', () => {
+  wind.gust += 7.0;
+  kite.vy -= 6;
+});
+
+document.getElementById('btnTicket').addEventListener('click', () => {
+  ticketIdx = (ticketIdx + 1) % TICKETS.length;
+});
+</script>
+</body>
+</html>

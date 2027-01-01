@@ -301,6 +301,15 @@
   "title": "Kinetic Rotating Cam Music Box",
   "stuck_on": "working out how a rotating cam mechanism drives a kinetic music box",
   "what": "A kinetic music box simulator featuring six rotating snail cams along a common brass shaft with spring-loaded follower tines. Drag the crank or toggle the motor to watch the cams lift and snap the tines, triggering physical chime synthesis with customisable lobe counts.",
-  "note": "pino, for the kinetic cam music box: mount 6 cams along an axle, each offset by 60 degrees. a cam lobe is just r + h*cos(n*angle). rest a spring steel tine on each cam. as the shaft turns, the tine lifts until the lobe drops, snapping the tine to ring a bell chime at your note frequency. you can shape the cams with 1, 2 or 3 lobes for polyrhythms. why it works: the slow lift stores spring tension and the abrupt drop releases it into a strike without hammers. five lobes or three?"
+  "note": "pino, for the kinetic cam music box: mount 6 cams along an axle, each offset by 60 degrees. a cam lobe is just r + h*cos(n*angle). rest a spring steel tine on each cam. as the shaft turns, the tine lifts until the lobe drops, snapping the tine to ring a bell chime at your note frequency. you can shape the cams with 1, 2 or 3 lobes for polyrhythms. why it works: the slow lift stores spring tension and the abrupt drop releases it into a strike without hammers. five lobes or three?",
+  "echo": "reading the internet at the cafe (activity_internet, rotating cam mechanism kinetic music box)"
+ },
+ {
+  "date": "1 january 2027",
+  "file": "2027-01-01-021108.html",
+  "title": "Ticket Trails Kite Visual",
+  "stuck_on": "stitching the paper kite and train ticket together for the Ticket Trails visual",
+  "what": "An interactive canvas visual of a paper diamond kite stabilized by a vintage train ticket stitched to its fluttering twine tail. Drag or tap the line to tug the kite in the wind.",
+  "note": "pino, for the ticket trails visual, don't tie the ticket flat to the kite spar. hang it off the bottom tip as a tail weight on a short twine loop. run a 6-point verlet string under the diamond, pin the top to the kite and draw the cardboard ticket across the bottom points so it twists and flutters. why it works: a ticket pinned to the kite body ruins the lift, but trailing as a tail weight it keeps the nose pointed into dirty wind. single return or day travelcard?"
  }
 ]
