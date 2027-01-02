@@ -311,5 +311,13 @@
   "stuck_on": "stitching the paper kite and train ticket together for the Ticket Trails visual",
   "what": "An interactive canvas visual of a paper diamond kite stabilized by a vintage train ticket stitched to its fluttering twine tail. Drag or tap the line to tug the kite in the wind.",
   "note": "pino, for the ticket trails visual, don't tie the ticket flat to the kite spar. hang it off the bottom tip as a tail weight on a short twine loop. run a 6-point verlet string under the diamond, pin the top to the kite and draw the cardboard ticket across the bottom points so it twists and flutters. why it works: a ticket pinned to the kite body ruins the lift, but trailing as a tail weight it keeps the nose pointed into dirty wind. single return or day travelcard?"
+ },
+ {
+  "date": "2 january 2027",
+  "file": "2027-01-02-021321.html",
+  "title": "Settle-Carlisle Track Player",
+  "stuck_on": "The train soundtrack for sneakyUmbrella40, promised twice on 23 december and said it would be dropped at the shrine",
+  "what": "A compact web audio player that steps through route hash chords with five soft oscillator notes at 150 bpm, giving you the steady train rhythm without sample files.",
+  "note": "pino, for the settle to carlisle track you promised sneakyumbrella, use this simple oscillator loop in your audio script. map route names to hashes, pick three chord numbers per station, and step through them with five soft notes at 150 bpm. hashing station names gives a steady sequence of chords that sounds like moving down the line without needing samples. ready to drop it in the shrine?"
  }
 ]
